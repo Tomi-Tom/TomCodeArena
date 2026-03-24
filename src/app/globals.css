@@ -1,26 +1,663 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: #030303;
+  --color-foreground: #e8e4d9;
+  --color-arena-green: #d4af37;
+  --color-arena-red: #c0392b;
+  --color-arena-yellow: #d4af37;
+  --color-arena-blue: #8a7d5a;
+  --color-arena-purple: #a0845c;
+  --color-arena-dark: #080808;
+  --color-arena-card: #0d0d0d;
+  --color-arena-border: rgba(212, 175, 55, 0.12);
+  --color-arena-muted: rgba(232, 228, 217, 0.35);
+  --color-arena-cyan: #d4af37;
+  --color-gold: #d4af37;
+  --color-gold-dim: rgba(212, 175, 55, 0.55);
+  --color-gold-ghost: rgba(212, 175, 55, 0.08);
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.15) #080808;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+
+/* Subtle void grain */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(212, 175, 55, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Remove CRT scanlines — clean void aesthetic */
+body::after {
+  display: none;
+}
+
+::selection {
+  background: rgba(212, 175, 55, 0.25);
+  color: #fff;
+}
+
+/* ── Animations ────────────────────────────────────────── */
+
+@keyframes gold-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.3); }
+  50% { box-shadow: 0 0 15px 2px rgba(212, 175, 55, 0.1); }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(212, 175, 55, 0.4)); }
+  50% { filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.6)); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes typing-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes timer-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.85; }
+}
+
+@keyframes timer-critical {
+  0%, 100% { transform: scale(1); color: var(--color-arena-red); text-shadow: 0 0 6px rgba(192, 57, 43, 0.4); }
+  25% { transform: scale(1.12); }
+  50% { transform: scale(1.08); color: var(--color-gold); text-shadow: 0 0 12px rgba(212, 175, 55, 0.5); }
+  75% { transform: scale(1.15); }
+}
+
+@keyframes timer-shake {
+  0%, 100% { transform: translateX(0); }
+  10% { transform: translateX(-2px) rotate(-1deg); }
+  20% { transform: translateX(2px) rotate(1deg); }
+  30% { transform: translateX(-2px); }
+  40% { transform: translateX(2px); }
+  50% { transform: translateX(0); }
+}
+
+@keyframes fire-trail {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes checkmark-draw {
+  0% { stroke-dashoffset: 20; opacity: 0; }
+  50% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes cross-draw {
+  0% { stroke-dashoffset: 20; opacity: 0; }
+  50% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes victory-reveal {
+  0% { opacity: 0; transform: scale(0.6); filter: blur(8px); }
+  60% { transform: scale(1.05); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes defeat-reveal {
+  0% { opacity: 0; transform: scale(1.2); filter: blur(8px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes particle-float {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-100px) translateX(var(--particle-x, 20px)) scale(0); opacity: 0; }
+}
+
+@keyframes medal-bounce {
+  0% { transform: translateY(-20px) scale(0); opacity: 0; }
+  60% { transform: translateY(5px) scale(1.1); opacity: 1; }
+  80% { transform: translateY(-3px) scale(0.95); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes flame-flicker {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  25% { transform: scaleY(1.08) scaleX(0.92); }
+  50% { transform: scaleY(0.96) scaleX(1.04); }
+  75% { transform: scaleY(1.06) scaleX(0.96); }
+}
+
+@keyframes border-glow {
+  0%, 100% { border-color: rgba(212, 175, 55, 0.12); }
+  50% { border-color: rgba(212, 175, 55, 0.35); }
+}
+
+@keyframes opponent-typing {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@keyframes result-pop {
+  0% { transform: scale(0.9) translateY(8px); opacity: 0; }
+  60% { transform: scale(1.01) translateY(-1px); }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes hero-glow {
+  0%, 100% { text-shadow: 0 0 20px rgba(212, 175, 55, 0.2); }
+  50% { text-shadow: 0 0 30px rgba(212, 175, 55, 0.4), 0 0 60px rgba(212, 175, 55, 0.1); }
+}
+
+.animate-slide-in {
+  opacity: 0;
+  animation: slide-in 0.5s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.animate-fade-in {
+  opacity: 0;
+  animation: fade-in 0.3s ease-out forwards;
+}
+
+.animate-scale-in {
+  opacity: 0;
+  animation: scale-in 0.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.animate-pulse-green {
+  animation: pulse-green 2.5s ease-in-out infinite;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2.5s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-typing-cursor {
+  animation: typing-cursor 0.8s step-end infinite;
+}
+
+.animate-timer-pulse {
+  animation: timer-pulse 1s ease-in-out infinite;
+}
+
+.animate-timer-critical {
+  animation: timer-critical 0.5s ease-in-out infinite;
+}
+
+.animate-timer-shake {
+  animation: timer-shake 0.4s ease-in-out infinite, timer-critical 0.3s ease-in-out infinite;
+}
+
+.animate-victory {
+  animation: victory-reveal 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.animate-defeat {
+  animation: defeat-reveal 0.5s ease-out forwards;
+}
+
+.animate-medal-bounce {
+  animation: medal-bounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-flame {
+  animation: flame-flicker 0.4s ease-in-out infinite;
+}
+
+.animate-result-pop {
+  opacity: 0;
+  animation: result-pop 0.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.animate-hero-glow {
+  animation: hero-glow 3s ease-in-out infinite;
+}
+
+/* ── Void card hover ─────────────────────────────────── */
+
+.holo-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s, box-shadow 0.2s;
+}
+
+.holo-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--holo-rotate, 135deg),
+    transparent 30%,
+    rgba(212, 175, 55, 0.03) 50%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.holo-card:hover::before {
+  opacity: 1;
+}
+
+.holo-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(212, 175, 55, 0.25) !important;
+  box-shadow: 0 0 6px rgba(212, 175, 55, 0.08);
+}
+
+/* ── Difficulty badge glow ────────────────────────────── */
+
+.badge-glow-green {
+  text-shadow: 0 0 6px rgba(212, 175, 55, 0.4);
+  box-shadow: 0 0 6px rgba(212, 175, 55, 0.1);
+}
+
+.badge-glow-yellow {
+  text-shadow: 0 0 6px rgba(212, 175, 55, 0.4);
+  box-shadow: 0 0 6px rgba(212, 175, 55, 0.1);
+}
+
+.badge-glow-red {
+  text-shadow: 0 0 6px rgba(192, 57, 43, 0.4);
+  box-shadow: 0 0 6px rgba(192, 57, 43, 0.1);
+}
+
+.badge-glow-blue {
+  text-shadow: 0 0 6px rgba(138, 125, 90, 0.4);
+  box-shadow: 0 0 6px rgba(138, 125, 90, 0.1);
+}
+
+.badge-glow-purple {
+  text-shadow: 0 0 6px rgba(160, 132, 92, 0.4);
+  box-shadow: 0 0 6px rgba(160, 132, 92, 0.1);
+}
+
+/* ── Fire trail progress bar ──────────────────────────── */
+
+.fire-trail {
+  position: relative;
+  overflow: visible;
+}
+
+.fire-trail::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  bottom: -2px;
+  width: 12px;
+  background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.6), rgba(212, 175, 55, 0.2), transparent);
+  border-radius: 50%;
+  filter: blur(2px);
+  animation: flame-flicker 0.3s ease-in-out infinite;
+}
+
+/* ── Code editor ─────────────────────────────────────── */
+
+.editor-line-highlight {
+  background: rgba(212, 175, 55, 0.03);
+  border-left: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.editor-cursor-blink {
+  caret-color: var(--color-gold);
+  animation: typing-cursor 1s step-end infinite;
+}
+
+.matching-bracket {
+  background: rgba(212, 175, 55, 0.12);
+  border-bottom: 1px solid var(--color-gold);
+}
+
+/* ── Victory/defeat overlay ───────────────────────────── */
+
+.victory-overlay {
+  background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.06), transparent 70%);
+}
+
+.defeat-overlay {
+  background: radial-gradient(ellipse at center, rgba(192, 57, 43, 0.06), transparent 70%);
+}
+
+/* ── Particles ────────────────────────────────────────── */
+
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  animation: particle-float 1.5s ease-out forwards;
+  pointer-events: none;
+}
+
+/* ── Streak flame ─────────────────────────────────────── */
+
+.streak-flame {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+.streak-flame-icon {
+  animation: flame-flicker 0.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 3px rgba(212, 175, 55, 0.5));
+}
+
+/* ── Podium styles ────────────────────────────────────── */
+
+.podium-1 {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), rgba(212, 175, 55, 0.02));
+  border-color: rgba(212, 175, 55, 0.35);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.06);
+}
+
+.podium-2 {
+  background: linear-gradient(135deg, rgba(192, 192, 192, 0.06), rgba(192, 192, 192, 0.01));
+  border-color: rgba(192, 192, 192, 0.25);
+}
+
+.podium-3 {
+  background: linear-gradient(135deg, rgba(160, 132, 92, 0.06), rgba(160, 132, 92, 0.01));
+  border-color: rgba(160, 132, 92, 0.25);
+}
+
+/* ── Mobile tab bar ───────────────────────────────────── */
+
+.mobile-tab {
+  position: relative;
+  transition: color 0.2s;
+}
+
+.mobile-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 20%;
+  right: 20%;
+  height: 1px;
+  background: var(--color-gold);
+}
+
+/* ── Syntax highlighting ───────────────────────────────── */
+
+.hl-keyword {
+  color: #d4af37;
+  font-weight: 600;
+}
+
+.hl-string {
+  color: #8a7d5a;
+}
+
+.hl-number {
+  color: #a0845c;
+}
+
+.hl-comment {
+  color: rgba(232, 228, 217, 0.25);
+  font-style: italic;
+}
+
+.hl-bracket {
+  color: rgba(212, 175, 55, 0.55);
+}
+
+/* ── Podium rise animations ───────────────────────────── */
+
+@keyframes podium-rise-1 {
+  0% { height: 0; opacity: 0; }
+  60% { height: 180px; opacity: 1; }
+  80% { height: 168px; }
+  100% { height: 176px; opacity: 1; }
+}
+@keyframes podium-rise-2 {
+  0% { height: 0; opacity: 0; }
+  60% { height: 130px; opacity: 1; }
+  80% { height: 120px; }
+  100% { height: 128px; opacity: 1; }
+}
+@keyframes podium-rise-3 {
+  0% { height: 0; opacity: 0; }
+  60% { height: 100px; opacity: 1; }
+  80% { height: 90px; }
+  100% { height: 96px; opacity: 1; }
+}
+
+.podium-bar-1 {
+  animation: podium-rise-1 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation-delay: 0.2s;
+  height: 0;
+}
+.podium-bar-2 {
+  animation: podium-rise-2 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation-delay: 0.4s;
+  height: 0;
+}
+.podium-bar-3 {
+  animation: podium-rise-3 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation-delay: 0.6s;
+  height: 0;
+}
+
+@keyframes medal-shine {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.medal-gold {
+  background: linear-gradient(135deg, #d4af37, #b8962e, #d4af37);
+  background-size: 200% auto;
+  animation: medal-shine 4s linear infinite;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
+}
+
+.medal-silver {
+  background: linear-gradient(135deg, #999, #ccc, #999);
+  background-size: 200% auto;
+  animation: medal-shine 4s linear infinite;
+  animation-delay: 0.5s;
+}
+
+.medal-bronze {
+  background: linear-gradient(135deg, #8a6d3b, #a0845c, #8a6d3b);
+  background-size: 200% auto;
+  animation: medal-shine 4s linear infinite;
+  animation-delay: 1s;
+}
+
+/* ── Opponent ring ────────────────────────────────────── */
+
+@keyframes opponent-pulse-ring {
+  0% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.25); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+.opponent-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold-dim);
+  animation: opponent-pulse-ring 2s ease-out infinite;
+}
+
+/* ── Particle burst ───────────────────────────────────── */
+
+@keyframes particle-burst {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  50% { opacity: 0.7; }
+  100% { transform: translate(var(--particle-x, 30px), var(--particle-y, -80px)) scale(0); opacity: 0; }
+}
+
+@keyframes particle-sparkle {
+  0%, 100% { opacity: 0; transform: scale(0); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.particle-burst {
+  position: absolute;
+  border-radius: 50%;
+  animation: particle-burst 1.8s ease-out forwards;
+  pointer-events: none;
+}
+
+.particle-sparkle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--color-gold);
+  animation: particle-sparkle 0.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ── Focus & accessibility ─────────────────────────────── */
+
+:focus-visible {
+  outline: 1px solid rgba(212, 175, 55, 0.45);
+  outline-offset: 3px;
+}
+
+textarea::placeholder {
+  color: rgba(232, 228, 217, 0.2);
+}
+
+/* ── Smooth transitions ────────────────────────────────── */
+
+a, button {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Shimmer text — gold ──────────────────────────────── */
+
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--color-gold) 0%,
+    #f0d78c 30%,
+    var(--color-gold) 50%,
+    #b8962e 70%,
+    var(--color-gold) 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+/* ── Mobile fixes ────────────────────────────────────── */
+
+@media (max-width: 1024px) {
+  textarea {
+    font-size: 14px !important;
+    -webkit-text-size-adjust: 100%;
+  }
+  pre {
+    font-size: 14px !important;
+  }
+}
+
+textarea {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── Neon border — gold ───────────────────────────────── */
+
+.neon-border-green {
+  box-shadow: 0 0 4px rgba(212, 175, 55, 0.2), 0 0 12px rgba(212, 175, 55, 0.06);
+}
+
+.neon-border-blue {
+  box-shadow: 0 0 4px rgba(138, 125, 90, 0.2), 0 0 12px rgba(138, 125, 90, 0.06);
+}
+
+/* ── Glass — void panel ───────────────────────────────── */
+
+.glass {
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(212, 175, 55, 0.12);
+}
+
+/* ── Font utility classes ─────────────────────────────── */
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
 }
