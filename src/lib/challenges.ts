@@ -83,13 +83,20 @@ export const TIER_COLORS: Record<TierName, { text: string; bg: string; border: s
 
 /** Map any difficulty string to its tier info */
 export function getDifficultyInfo(difficulty: string): { level: number; label: string; tier: TierName } {
-  // Handle new 20-level format (e.g. "7-intermediate")
+  // Exact match first
   const found = DIFFICULTY_TIERS.find(t => t.name === difficulty);
   if (found) return { level: found.level, label: found.label, tier: found.tier };
   // Handle legacy easy/medium/hard
   if (difficulty === "easy") return { level: 4, label: "Easy", tier: "Beginner" };
   if (difficulty === "medium") return { level: 7, label: "Intermediate", tier: "Intermediate" };
   if (difficulty === "hard") return { level: 13, label: "Expert", tier: "Expert" };
+  // Extract level number from variants like "11-advanced-plus", "14-senior", etc.
+  const levelMatch = difficulty.match(/^(\d+)-/);
+  if (levelMatch) {
+    const level = Math.max(1, Math.min(20, Number(levelMatch[1])));
+    const tier = DIFFICULTY_TIERS.find(t => t.level === level);
+    if (tier) return { level: tier.level, label: tier.label, tier: tier.tier };
+  }
   return { level: 1, label: difficulty, tier: "Beginner" };
 }
 
@@ -105,7 +112,7 @@ const baseChallenges: Challenge[] = [
     id: "fizzbuzz",
     title: "FizzBuzz",
     difficulty: "easy",
-    category: "Loops",
+    category: "Arrays",
     description:
       "Write a function that takes an integer n and returns a string array where: for multiples of 3 use 'Fizz', for multiples of 5 use 'Buzz', for multiples of both use 'FizzBuzz', otherwise the number as a string.",
     examples: [
@@ -669,7 +676,7 @@ const baseChallenges: Challenge[] = [
     id: "deep-clone",
     title: "Deep Clone Object",
     difficulty: "easy",
-    category: "Objects",
+    category: "Hash Maps",
     description: "Write a function that creates a deep copy of a data structure. The copy should not share any references with the original. Handle nested associative structures and arrays.",
     examples: ['deepClone({a: 1, b: {c: 2}}) => {a: 1, b: {c: 2}}'],
     constraints: ["Structure contains only primitive values, arrays, and nested associative structures"],
@@ -686,7 +693,7 @@ const baseChallenges: Challenge[] = [
     id: "pick-keys",
     title: "Pick Keys from Object",
     difficulty: "easy",
-    category: "Objects",
+    category: "Hash Maps",
     description: "Write a function that creates a new object with only the specified keys from the original object.",
     examples: ['pick({a:1, b:2, c:3}, ["a","c"]) => {a:1, c:3}'],
     constraints: ["Keys array contains strings"],
@@ -703,7 +710,7 @@ const baseChallenges: Challenge[] = [
     id: "omit-keys",
     title: "Omit Keys from Object",
     difficulty: "easy",
-    category: "Objects",
+    category: "Hash Maps",
     description: "Write a function that creates a new object without the specified keys.",
     examples: ['omit({a:1, b:2, c:3}, ["b"]) => {a:1, c:3}'],
     constraints: ["Keys array contains strings"],
@@ -720,7 +727,7 @@ const baseChallenges: Challenge[] = [
     id: "invert-object",
     title: "Invert Object",
     difficulty: "easy",
-    category: "Objects",
+    category: "Hash Maps",
     description: "Write a function that creates an object with the keys and values of the input object swapped.",
     examples: ['invertObject({a: "1", b: "2"}) => {"1": "a", "2": "b"}'],
     constraints: ["Values are strings or numbers"],
@@ -844,7 +851,7 @@ const baseChallenges: Challenge[] = [
     id: "binary-search",
     title: "Binary Search",
     difficulty: "medium",
-    category: "Search",
+    category: "Sorting & Searching",
     description:
       "Implement binary search on a sorted array. Return the index of the target, or -1 if not found.",
     examples: [
@@ -890,7 +897,7 @@ const baseChallenges: Challenge[] = [
     id: "valid-parentheses",
     title: "Valid Parentheses",
     difficulty: "medium",
-    category: "Stacks",
+    category: "Stacks & Queues",
     description:
       "Given a string containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid. Open brackets must be closed by the same type in order.",
     examples: ['isValid("()[]{}") => true', 'isValid("(]") => false'],
@@ -1123,7 +1130,7 @@ const baseChallenges: Challenge[] = [
     id: "decode-string",
     title: "Decode String",
     difficulty: "medium",
-    category: "Stacks",
+    category: "Stacks & Queues",
     description: "Given an encoded string like '3[a2[c]]', decode it. The encoding rule is: k[encoded_string], where the encoded_string is repeated k times.",
     examples: ['decodeString("3[a]2[bc]") => "aaabcbc"', 'decodeString("3[a2[c]]") => "accaccacc"'],
     constraints: ["String is always valid", "1 <= k <= 300"],
@@ -1324,7 +1331,7 @@ const baseChallenges: Challenge[] = [
     id: "island-count",
     title: "Number of Islands",
     difficulty: "medium",
-    category: "Graph",
+    category: "Graphs",
     description: "Given a 2D grid of '1's (land) and '0's (water), count the number of islands. An island is surrounded by water and formed by connecting adjacent lands horizontally or vertically.",
     examples: ['numIslands(grid) => 3'],
     constraints: ["1 <= m, n <= 300"],
@@ -1374,7 +1381,7 @@ const baseChallenges: Challenge[] = [
     id: "search-rotated-array",
     title: "Search in Rotated Sorted Array",
     difficulty: "medium",
-    category: "Search",
+    category: "Sorting & Searching",
     description: "Given a rotated sorted array of unique integers and a target, return the index of the target or -1 if not found. Must be O(log n).",
     examples: ["searchRotated([4,5,6,7,0,1,2], 0) => 4"],
     constraints: ["All elements are unique"],
@@ -1519,7 +1526,7 @@ const baseChallenges: Challenge[] = [
     id: "find-peak-element",
     title: "Find Peak Element",
     difficulty: "medium",
-    category: "Search",
+    category: "Sorting & Searching",
     description: "A peak element is an element strictly greater than its neighbors. Given an integer array, find a peak element and return its index. The array may have multiple peaks; return the index of any one.",
     examples: ["findPeakElement([1,2,3,1]) => 2"],
     constraints: ["1 <= nums.length <= 1000", "nums[i] != nums[i+1] for all valid i"],
@@ -1606,7 +1613,7 @@ const baseChallenges: Challenge[] = [
     id: "longest-substring",
     title: "Longest Substring Without Repeating",
     difficulty: "hard",
-    category: "Sliding Window",
+    category: "Two Pointers",
     description:
       "Given a string, find the length of the longest substring without repeating characters.",
     examples: ['lengthOfLongest("abcabcbb") => 3', 'lengthOfLongest("bbbbb") => 1'],
@@ -1779,7 +1786,7 @@ const baseChallenges: Challenge[] = [
     id: "topological-sort",
     title: "Topological Sort",
     difficulty: "hard",
-    category: "Graph",
+    category: "Graphs",
     description: "Given a number of courses (0 to numCourses-1) and prerequisite pairs [a,b] meaning you must take course b before course a, return a valid ordering to finish all courses. If impossible (cycle), return an empty array.",
     examples: ["topoSort(4, [[1,0],[2,0],[3,1],[3,2]]) => [0,1,2,3] or [0,2,1,3]"],
     constraints: ["1 <= numCourses <= 2000"],
@@ -1907,7 +1914,7 @@ const baseChallenges: Challenge[] = [
     id: "min-window-substring",
     title: "Minimum Window Substring",
     difficulty: "hard",
-    category: "Sliding Window",
+    category: "Two Pointers",
     description: "Given two strings s and t, return the minimum window substring of s that contains all characters of t (including duplicates). If no such window exists, return empty string.",
     examples: ['minWindow("ADOBECODEBANC", "ABC") => "BANC"'],
     constraints: ["1 <= s.length, t.length <= 10000"],
@@ -1959,7 +1966,7 @@ const baseChallenges: Challenge[] = [
     id: "max-rectangle-histogram",
     title: "Largest Rectangle in Histogram",
     difficulty: "hard",
-    category: "Stacks",
+    category: "Stacks & Queues",
     description: "Given an array of integers representing histogram bar heights (each bar has width 1), find the area of the largest rectangle in the histogram.",
     examples: ["largestRectangle([2,1,5,6,2,3]) => 10"],
     constraints: ["1 <= heights.length <= 10000"],
@@ -1976,7 +1983,7 @@ const baseChallenges: Challenge[] = [
     id: "word-ladder",
     title: "Word Ladder",
     difficulty: "hard",
-    category: "Graph",
+    category: "Graphs",
     description: "Given two words (beginWord and endWord) and a word list, find the length of the shortest transformation sequence from beginWord to endWord, such that only one letter can be changed at a time and each intermediate word must exist in the word list. Return 0 if no such sequence exists.",
     examples: ['wordLadder("hit", "cog", ["hot","dot","dog","lot","log","cog"]) => 5'],
     constraints: ["All words have same length", "All words contain only lowercase a-z"],
