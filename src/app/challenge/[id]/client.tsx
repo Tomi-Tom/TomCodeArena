@@ -338,6 +338,14 @@ export default function ChallengePage() {
     setStreak(getStreak());
   }, [challenge, currentLang, getStarterCode]);
 
+  // Auto-start challenge on mount
+  useEffect(() => {
+    if (challenge && !started && !finished) {
+      startChallenge();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [challenge]);
+
   const handleLanguageChange = useCallback((newLangId: string) => {
     setLanguageId(newLangId);
     try { localStorage.setItem("codearena_language", newLangId); } catch { /* noop */ }
@@ -411,8 +419,6 @@ export default function ChallengePage() {
 
   const handleRun = useCallback(async () => {
     if (!challenge) return;
-    if (!started) startChallenge();
-
     setRunning(true);
     setExpandedTest(null);
     setMobileTab("results");
