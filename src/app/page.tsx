@@ -7,6 +7,11 @@ import { getBestForChallenge, getPlayerScore, getStreak, getSolvedChallengeIds }
 
 const TIERS: TierName[] = ["Beginner", "Intermediate", "Advanced", "Expert", "Master"];
 
+const LANGUAGE_CATEGORIES = new Set([
+  "C Language", "C++ & OOP", "JavaScript", "Python", "React", "Rust",
+  "DevOps & Systems", "Networking",
+]);
+
 function StreakFlame({ count }: { count: number }) {
   const size = Math.min(16 + count * 3, 36);
   const intensity = Math.min(0.4 + count * 0.1, 1);
@@ -123,6 +128,9 @@ export default function Home() {
     }
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
   }, [filtered]);
+
+  const themeCategories = useMemo(() => groupedByCategory.filter(([cat]) => !LANGUAGE_CATEGORIES.has(cat)), [groupedByCategory]);
+  const languageCategories = useMemo(() => groupedByCategory.filter(([cat]) => LANGUAGE_CATEGORIES.has(cat)), [groupedByCategory]);
 
   const solved = Object.values(bests).filter((v) => v !== null).length;
 
@@ -293,51 +301,108 @@ export default function Home() {
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pb-8 flex-1 flex gap-6">
         {/* Category sidebar — desktop */}
         <nav className="hidden lg:block w-48 shrink-0">
-          <div className="sticky top-20">
-            <div className="font-display text-[0.6rem] text-arena-muted mb-3 font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Categories</div>
-            <div className="space-y-0.5 max-h-[calc(100vh-120px)] overflow-y-auto">
-              {groupedByCategory.map(([category, cats]) => {
-                const isActive = activeCategory === category;
-                const solvedCount = mounted ? cats.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
-                return (
-                  <button
-                    key={category}
-                    onClick={() => scrollToCategory(category)}
-                    className={`w-full text-left px-3 py-1.5 text-xs transition-all flex items-center justify-between gap-2 ${
-                      isActive
-                        ? "text-arena-green border-l border-arena-green bg-gold-ghost"
-                        : "text-arena-muted hover:text-foreground border-l border-transparent hover:border-arena-border"
-                    }`}
-                  >
-                    <span className="truncate">{category}</span>
-                    <span className="tabular-nums shrink-0 opacity-50">{solvedCount > 0 ? `${solvedCount}/` : ""}{cats.length}</span>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="sticky top-20 space-y-5 max-h-[calc(100vh-120px)] overflow-y-auto pr-1">
+            {themeCategories.length > 0 && (
+              <div>
+                <div className="font-display text-[0.6rem] text-arena-muted mb-2 font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Themes</div>
+                <div className="space-y-0.5">
+                  {themeCategories.map(([category, cats]) => {
+                    const isActive = activeCategory === category;
+                    const solvedCount = mounted ? cats.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
+                    return (
+                      <button
+                        key={category}
+                        onClick={() => scrollToCategory(category)}
+                        className={`w-full text-left px-3 py-1.5 text-xs transition-all flex items-center justify-between gap-2 ${
+                          isActive
+                            ? "text-arena-green border-l border-arena-green bg-gold-ghost"
+                            : "text-arena-muted hover:text-foreground border-l border-transparent hover:border-arena-border"
+                        }`}
+                      >
+                        <span className="truncate">{category}</span>
+                        <span className="tabular-nums shrink-0 opacity-50">{solvedCount > 0 ? `${solvedCount}/` : ""}{cats.length}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {languageCategories.length > 0 && (
+              <div>
+                <div className="font-display text-[0.6rem] text-arena-muted mb-2 font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Languages</div>
+                <div className="space-y-0.5">
+                  {languageCategories.map(([category, cats]) => {
+                    const isActive = activeCategory === category;
+                    const solvedCount = mounted ? cats.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
+                    return (
+                      <button
+                        key={category}
+                        onClick={() => scrollToCategory(category)}
+                        className={`w-full text-left px-3 py-1.5 text-xs transition-all flex items-center justify-between gap-2 ${
+                          isActive
+                            ? "text-arena-green border-l border-arena-green bg-gold-ghost"
+                            : "text-arena-muted hover:text-foreground border-l border-transparent hover:border-arena-border"
+                        }`}
+                      >
+                        <span className="truncate">{category}</span>
+                        <span className="tabular-nums shrink-0 opacity-50">{solvedCount > 0 ? `${solvedCount}/` : ""}{cats.length}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </nav>
 
         {/* Category nav — mobile (horizontal scroll) */}
         <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-arena-border glass">
           <div className="flex overflow-x-auto py-2 px-3 gap-1">
-            {groupedByCategory.map(([category]) => {
-              const isActive = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  onClick={() => scrollToCategory(category)}
-                  className={`font-display shrink-0 px-3 py-1.5 text-[0.6rem] uppercase transition-all whitespace-nowrap ${
-                    isActive
-                      ? "text-arena-green border-b border-arena-green"
-                      : "text-arena-muted border-b border-transparent"
-                  }`}
-                  style={{ letterSpacing: "0.1em" }}
-                >
-                  {category}
-                </button>
-              );
-            })}
+            {themeCategories.length > 0 && (
+              <>
+                <span className="font-display shrink-0 px-2 py-1.5 text-[0.55rem] text-arena-muted uppercase" style={{ letterSpacing: "0.1em" }}>Themes</span>
+                {themeCategories.map(([category]) => {
+                  const isActive = activeCategory === category;
+                  return (
+                    <button
+                      key={category}
+                      onClick={() => scrollToCategory(category)}
+                      className={`font-display shrink-0 px-3 py-1.5 text-[0.6rem] uppercase transition-all whitespace-nowrap ${
+                        isActive
+                          ? "text-arena-green border-b border-arena-green"
+                          : "text-arena-muted border-b border-transparent"
+                      }`}
+                      style={{ letterSpacing: "0.1em" }}
+                    >
+                      {category}
+                    </button>
+                  );
+                })}
+              </>
+            )}
+            {languageCategories.length > 0 && (
+              <>
+                <span className="shrink-0 w-px h-5 bg-arena-border self-center mx-1" />
+                <span className="font-display shrink-0 px-2 py-1.5 text-[0.55rem] text-arena-muted uppercase" style={{ letterSpacing: "0.1em" }}>Lang</span>
+                {languageCategories.map(([category]) => {
+                  const isActive = activeCategory === category;
+                  return (
+                    <button
+                      key={category}
+                      onClick={() => scrollToCategory(category)}
+                      className={`font-display shrink-0 px-3 py-1.5 text-[0.6rem] uppercase transition-all whitespace-nowrap ${
+                        isActive
+                          ? "text-arena-green border-b border-arena-green"
+                          : "text-arena-muted border-b border-transparent"
+                      }`}
+                      style={{ letterSpacing: "0.1em" }}
+                    >
+                      {category}
+                    </button>
+                  );
+                })}
+              </>
+            )}
           </div>
         </div>
 
