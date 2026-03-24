@@ -146,12 +146,12 @@ const typescript: Language = {
 
 const _inputs: any[][] = JSON.parse('${safe}');
 for (let _i = 0; _i < _inputs.length; _i++) {
-    try {
-        const _result = ${fn}(..._inputs[_i]);
-        console.log("__CA__" + _i + "__" + JSON.stringify(_result));
-    } catch (_e: any) {
-        console.error("__CA_ERR__" + _i + "__" + String(_e));
-    }
+  try {
+    const _result = ${fn}(..._inputs[_i]);
+    console.log("__CA__" + _i + "__" + JSON.stringify(_result));
+  } catch (_e: any) {
+    console.error("__CA_ERR__" + _i + "__" + String(_e));
+  }
 }
 `;
   },
@@ -650,7 +650,7 @@ const java: Language = {
   generateHarness(userCode, fn, testCases) {
     const testCalls = testCases.map((tc, i) => {
       const args = tc.input.map((v) => javaLiteral(v)).join(", ");
-      return `            try {\n                var result_${i} = ${fn}(${args});\n                System.out.println("__CA__${i}__" + _s(result_${i}));\n            } catch (Exception e) {\n                System.err.println("__CA_ERR__${i}__" + e.getMessage());\n            }`;
+      return `        try {\n            var result_${i} = ${fn}(${args});\n            System.out.println("__CA__${i}__" + _s(result_${i}));\n        } catch (Exception e) {\n            System.err.println("__CA_ERR__${i}__" + e.getMessage());\n        }`;
     }).join("\n");
 
     return `import java.util.*;
