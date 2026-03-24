@@ -124,21 +124,15 @@ export default function Home() {
   const allLangs = useMemo(() => allGrouped.filter(([cat]) => LANGUAGE_CATEGORIES.has(cat)), [allGrouped]);
 
   // Filtered view based on checkbox selection
-  const visibleThemes = useMemo(() => {
-    if (selectedThemes.size === 0) return allThemes;
-    return allThemes.filter(([cat]) => selectedThemes.has(cat));
-  }, [allThemes, selectedThemes]);
+  // Flat filtered challenge list
+  const hasFilters = selectedThemes.size > 0 || selectedLangs.size > 0;
+  const visibleChallenges = useMemo(() => {
+    if (!hasFilters) return tierFiltered;
+    const allowedCats = new Set([...selectedThemes, ...selectedLangs]);
+    return tierFiltered.filter((c) => allowedCats.has(c.category));
+  }, [tierFiltered, hasFilters, selectedThemes, selectedLangs]);
 
-  const visibleLangs = useMemo(() => {
-    if (selectedLangs.size === 0) return allLangs;
-    return allLangs.filter(([cat]) => selectedLangs.has(cat));
-  }, [allLangs, selectedLangs]);
-
-  const totalVisible = visibleThemes.reduce((s, [, c]) => s + c.length, 0) + visibleLangs.reduce((s, [, c]) => s + c.length, 0);
   const solved = Object.values(bests).filter((v) => v !== null).length;
-
-  // Flat list for card refs indexing
-  const allVisibleChallenges = useMemo(() => [...visibleThemes, ...visibleLangs].flatMap(([, cs]) => cs), [visibleThemes, visibleLangs]);
 
   return (
     <div className="flex flex-col min-h-full">
@@ -290,8 +284,8 @@ export default function Home() {
           </div>
         </div>
         <div className="text-xs text-arena-muted">
-          {totalVisible} challenges
-          {(selectedThemes.size > 0 || selectedLangs.size > 0) && (
+          {visibleChallenges.length} challenges
+          {hasFilters && (
             <button onClick={() => { setSelectedThemes(new Set()); setSelectedLangs(new Set()); }} className="ml-2 text-arena-green hover:underline">
               Clear filters
             </button>
@@ -418,150 +412,56 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Challenge Grid */}
-        <div className="flex-1 min-w-0 space-y-10 lg:pb-0 pb-14">
-          {/* Themes sections */}
-          {visibleThemes.map(([category, categoryChallenges]) => {
-            const solvedCount = mounted ? categoryChallenges.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
-            return (
-              <section key={category}>
-                <div className="flex items-center gap-3 mb-4">
-                  <h2 className="font-display text-base font-semibold text-foreground" style={{ letterSpacing: "-0.02em" }}>{category}</h2>
-                  <span className="font-display text-[0.6rem] text-arena-muted px-2 py-0.5 bg-gold-ghost border border-arena-border" style={{ borderRadius: "2px" }}>
-                    {categoryChallenges.length}
-                  </span>
-                  {mounted && solvedCount > 0 && (
-                    <span className="text-xs text-arena-green">{solvedCount}/{categoryChallenges.length} solved</span>
-                  )}
-                  <div className="flex-1 h-px bg-arena-border" />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {categoryChallenges.map((c, i) => {
-                    const isSolved = mounted && bests[c.id] !== null && bests[c.id] !== undefined;
-                    const info = getDifficultyInfo(c.difficulty);
-                    const colors = TIER_COLORS[info.tier];
-                    const cardIndex = allVisibleChallenges.indexOf(c);
-                    return (
-                      <Link
-                        key={c.id}
-                        ref={(el) => { cardRefs.current[cardIndex] = el; }}
-                        href={`/challenge/${c.id}`}
-                        onMouseMove={(e) => handleMouseMove(e, cardIndex)}
-                        onMouseLeave={(e) => handleMouseLeave(e, cardIndex)}
-                        className={`animate-slide-in holo-card group block border p-5 transition-all duration-200 ${
-                          isSolved ? "border-gold-dim/20 bg-arena-card" : "border-arena-border bg-arena-card"
-                        }`}
-                        style={{ borderRadius: "2px", animationDelay: `${i * 50}ms` }}
-                      >
-                        <div className="flex items-start justify-between mb-3 relative z-10">
-                          <div className="flex items-center gap-2 min-w-0">
-                            {isSolved && (
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-arena-green shrink-0 animate-glow-pulse"><polyline points="20 6 9 17 4 12"/></svg>
-                            )}
-                            <h3 className="font-display font-semibold text-base group-hover:text-arena-green transition-colors truncate" style={{ letterSpacing: "-0.02em" }}>
-                              {c.title}
-                            </h3>
-                          </div>
-                          <span className={`font-display text-[0.65rem] font-bold px-2 py-0.5 border shrink-0 ml-2 ${colors.bg} ${colors.border} ${colors.text}`} style={{ borderRadius: "2px" }}>
-                            Lv.{info.level}
-                          </span>
-                        </div>
-                        <p className="text-sm text-arena-muted mb-3 line-clamp-2 relative z-10">{c.description}</p>
-                        <div className="flex items-center gap-2 mb-3 relative z-10">
-                          <span className={`text-xs ${colors.text}`}>{info.tier}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs text-arena-muted relative z-10">
-                          <span>{c.testCases.length} test cases</span>
-                          {isSolved ? (
-                            <span className="text-arena-green flex items-center gap-1">Best: {bests[c.id]}s</span>
-                          ) : (
-                            <span className="text-arena-muted/50 group-hover:text-arena-green/50 transition-colors">Not solved</span>
-                          )}
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-
-          {/* Separator between themes and languages */}
-          {visibleThemes.length > 0 && visibleLangs.length > 0 && (
-            <div className="flex items-center gap-4 py-4">
-              <div className="flex-1 h-px bg-arena-border" />
-              <span className="font-display text-[0.6rem] text-arena-muted uppercase" style={{ letterSpacing: "0.2em" }}>Languages</span>
-              <div className="flex-1 h-px bg-arena-border" />
-            </div>
-          )}
-
-          {/* Language sections */}
-          {visibleLangs.map(([category, categoryChallenges]) => {
-            const solvedCount = mounted ? categoryChallenges.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
-            return (
-              <section key={category}>
-                <div className="flex items-center gap-3 mb-4">
-                  <h2 className="font-display text-base font-semibold text-foreground" style={{ letterSpacing: "-0.02em" }}>{category}</h2>
-                  <span className="font-display text-[0.6rem] text-arena-muted px-2 py-0.5 bg-gold-ghost border border-arena-border" style={{ borderRadius: "2px" }}>
-                    {categoryChallenges.length}
-                  </span>
-                  {mounted && solvedCount > 0 && (
-                    <span className="text-xs text-arena-green">{solvedCount}/{categoryChallenges.length} solved</span>
-                  )}
-                  <div className="flex-1 h-px bg-arena-border" />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {categoryChallenges.map((c, i) => {
-                    const isSolved = mounted && bests[c.id] !== null && bests[c.id] !== undefined;
-                    const info = getDifficultyInfo(c.difficulty);
-                    const colors = TIER_COLORS[info.tier];
-                    const cardIndex = allVisibleChallenges.indexOf(c);
-                    return (
-                      <Link
-                        key={c.id}
-                        ref={(el) => { cardRefs.current[cardIndex] = el; }}
-                        href={`/challenge/${c.id}`}
-                        onMouseMove={(e) => handleMouseMove(e, cardIndex)}
-                        onMouseLeave={(e) => handleMouseLeave(e, cardIndex)}
-                        className={`animate-slide-in holo-card group block border p-5 transition-all duration-200 ${
-                          isSolved ? "border-gold-dim/20 bg-arena-card" : "border-arena-border bg-arena-card"
-                        }`}
-                        style={{ borderRadius: "2px", animationDelay: `${i * 50}ms` }}
-                      >
-                        <div className="flex items-start justify-between mb-3 relative z-10">
-                          <div className="flex items-center gap-2 min-w-0">
-                            {isSolved && (
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-arena-green shrink-0 animate-glow-pulse"><polyline points="20 6 9 17 4 12"/></svg>
-                            )}
-                            <h3 className="font-display font-semibold text-base group-hover:text-arena-green transition-colors truncate" style={{ letterSpacing: "-0.02em" }}>
-                              {c.title}
-                            </h3>
-                          </div>
-                          <span className={`font-display text-[0.65rem] font-bold px-2 py-0.5 border shrink-0 ml-2 ${colors.bg} ${colors.border} ${colors.text}`} style={{ borderRadius: "2px" }}>
-                            Lv.{info.level}
-                          </span>
-                        </div>
-                        <p className="text-sm text-arena-muted mb-3 line-clamp-2 relative z-10">{c.description}</p>
-                        <div className="flex items-center gap-2 mb-3 relative z-10">
-                          <span className={`text-xs ${colors.text}`}>{info.tier}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs text-arena-muted relative z-10">
-                          <span>{c.testCases.length} test cases</span>
-                          {isSolved ? (
-                            <span className="text-arena-green flex items-center gap-1">Best: {bests[c.id]}s</span>
-                          ) : (
-                            <span className="text-arena-muted/50 group-hover:text-arena-green/50 transition-colors">Not solved</span>
-                          )}
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-
-          {totalVisible === 0 && (
+        {/* Challenge Grid — flat */}
+        <div className="flex-1 min-w-0 lg:pb-0 pb-14">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            {visibleChallenges.map((c, i) => {
+              const isSolved = mounted && bests[c.id] !== null && bests[c.id] !== undefined;
+              const info = getDifficultyInfo(c.difficulty);
+              const colors = TIER_COLORS[info.tier];
+              return (
+                <Link
+                  key={c.id}
+                  ref={(el) => { cardRefs.current[i] = el; }}
+                  href={`/challenge/${c.id}`}
+                  onMouseMove={(e) => handleMouseMove(e, i)}
+                  onMouseLeave={(e) => handleMouseLeave(e, i)}
+                  className={`animate-slide-in holo-card group block border p-5 transition-all duration-200 ${
+                    isSolved ? "border-gold-dim/20 bg-arena-card" : "border-arena-border bg-arena-card"
+                  }`}
+                  style={{ borderRadius: "2px", animationDelay: `${Math.min(i, 20) * 30}ms` }}
+                >
+                  <div className="flex items-start justify-between mb-3 relative z-10">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {isSolved && (
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-arena-green shrink-0 animate-glow-pulse"><polyline points="20 6 9 17 4 12"/></svg>
+                      )}
+                      <h3 className="font-display font-semibold text-base group-hover:text-arena-green transition-colors truncate" style={{ letterSpacing: "-0.02em" }}>
+                        {c.title}
+                      </h3>
+                    </div>
+                    <span className={`font-display text-[0.65rem] font-bold px-2 py-0.5 border shrink-0 ml-2 ${colors.bg} ${colors.border} ${colors.text}`} style={{ borderRadius: "2px" }}>
+                      Lv.{info.level}
+                    </span>
+                  </div>
+                  <p className="text-sm text-arena-muted mb-3 line-clamp-2 relative z-10">{c.description}</p>
+                  <div className="flex items-center gap-2 mb-3 relative z-10">
+                    <span className="text-xs px-2 py-0.5 bg-arena-dark border border-arena-border text-arena-muted" style={{ borderRadius: "2px" }}>{c.category}</span>
+                    <span className={`text-xs ${colors.text}`}>{info.tier}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-arena-muted relative z-10">
+                    <span>{c.testCases.length} test cases</span>
+                    {isSolved ? (
+                      <span className="text-arena-green flex items-center gap-1">Best: {bests[c.id]}s</span>
+                    ) : (
+                      <span className="text-arena-muted/50 group-hover:text-arena-green/50 transition-colors">Not solved</span>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+          {visibleChallenges.length === 0 && (
             <div className="text-center py-16 text-arena-muted">
               <p className="text-lg mb-2">No challenges match these filters</p>
               <button

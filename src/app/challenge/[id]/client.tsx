@@ -413,7 +413,7 @@ export default function ChallengePage() {
     const prev = prevCodeRef.current;
     prevCodeRef.current = code;
     if (prev === code || prev === "") return;
-    const remark = getCodeRemark(code, prev);
+    const remark = getCodeRemark(code, prev, languageId);
     if (remark) addBotRemark(remark);
   }, [code, started, finished, addBotRemark]);
 

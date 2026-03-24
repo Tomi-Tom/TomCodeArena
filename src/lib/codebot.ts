@@ -61,14 +61,56 @@ const TIME_REMARKS: Record<string, string[]> = {
   ],
 };
 
-const CODE_PATTERN_REMARKS: { pattern: RegExp; remarks: string[] }[] = [
+// ── Language-aware code patterns ──
+
+interface CodePattern {
+  pattern: RegExp;
+  langs?: string[]; // if set, only triggers for these languages. undefined = all
+  remarks: string[];
+}
+
+const CODE_PATTERNS: CodePattern[] = [
+  // ── Loops ──
   {
     pattern: /for\s*\(/,
+    langs: ["javascript", "typescript", "c", "cpp", "java", "go"],
     remarks: [
-      "A for loop? Classic. Old reliable.",
+      "A for loop. Classic. Old reliable.",
       "For loops: the duct tape of programming.",
-      "Ah yes, the trusty for loop. Can't go wrong. Well, you can, but let's stay positive.",
       "I see a loop. Please don't make it O(n³). I'm begging you.",
+    ],
+  },
+  {
+    pattern: /for\s+\w+\s+in\s+/,
+    langs: ["python"],
+    remarks: [
+      "A for...in loop. Pythonic iteration at its finest.",
+      "Looping through elements. Clean and readable. Very Python.",
+      "I see a loop. Please don't make it O(n³). I'm begging you.",
+    ],
+  },
+  {
+    pattern: /for\s+.*range\s*\(/,
+    langs: ["python"],
+    remarks: [
+      "range() loop! The Python classic.",
+      "for i in range()... I can tell you've written Python before.",
+    ],
+  },
+  {
+    pattern: /for\s+\w+\s*,\s*\w+\s*:=\s*range/,
+    langs: ["go"],
+    remarks: [
+      "for range — the Go way to iterate. Clean and idiomatic.",
+      "Range loop! You're speaking fluent Go.",
+    ],
+  },
+  {
+    pattern: /\.iter\(\)|\.into_iter\(\)/,
+    langs: ["rust"],
+    remarks: [
+      "Iterator chain! Rust's functional side is showing.",
+      ".iter() — zero-cost abstractions go brrr.",
     ],
   },
   {
@@ -79,40 +121,309 @@ const CODE_PATTERN_REMARKS: { pattern: RegExp; remarks: string[] }[] = [
       "while(true) { /* pray */ }",
     ],
   },
+  // ── Conditionals ──
   {
-    pattern: /if\s*\(/,
+    pattern: /if\s*\(|if\s+\w/,
     remarks: [
-      "Conditional logic. The backbone of decision-making. Unlike my decisions, yours might have bugs.",
-      "if (solution.isCorrect) celebrate(); else debug();",
+      "Conditional logic. The backbone of decision-making.",
       "An if statement. The first step toward something beautiful. Or a nested nightmare.",
     ],
   },
   {
-    pattern: /\.sort\(/,
+    pattern: /match\s*\{|match\s+\w/,
+    langs: ["rust"],
     remarks: [
-      "Sorting? I hope you know what you're doing. Sort stability matters, you know.",
-      "Using built-in sort? Pragmatic. I approve.",
-      ".sort() — the lazy programmer's best friend. Not judging. Much.",
+      "Pattern matching! Rust's most elegant feature.",
+      "match expression — so much cleaner than a chain of if/else.",
     ],
   },
   {
+    pattern: /switch\s*\{|switch\s+\w/,
+    langs: ["go", "javascript", "typescript", "c", "cpp", "java"],
+    remarks: [
+      "A switch statement. Organized decision-making. I approve.",
+      "Switch! Better than ten nested if-else blocks.",
+    ],
+  },
+  // ── Sorting ──
+  {
+    pattern: /\.sort\(/,
+    langs: ["javascript", "typescript", "python"],
+    remarks: [
+      "Sorting? I hope you know what you're doing. Sort stability matters.",
+      "Using built-in sort? Pragmatic. I approve.",
+      ".sort() — the pragmatist's best friend.",
+    ],
+  },
+  {
+    pattern: /sort\.Slice|sort\.Ints/,
+    langs: ["go"],
+    remarks: [
+      "sort.Slice! Go's way of sorting. Functional comparator, nice.",
+      "Sorting in Go. Clean, explicit, no magic.",
+    ],
+  },
+  {
+    pattern: /std::sort|ranges::sort/,
+    langs: ["cpp"],
+    remarks: [
+      "std::sort — O(n log n) guaranteed. The C++ standard library delivers.",
+      "Sorting with the STL. Efficient and battle-tested.",
+    ],
+  },
+  {
+    pattern: /\.sort_by|\.sort_unstable/,
+    langs: ["rust"],
+    remarks: [
+      "Rust sort! sort_unstable for that extra performance squeeze.",
+      "Sorting in Rust. The borrow checker approves.",
+    ],
+  },
+  {
+    pattern: /Arrays\.sort|Collections\.sort/,
+    langs: ["java"],
+    remarks: [
+      "Arrays.sort! Java's trusty sorting utility.",
+      "Sorting in Java. TimSort under the hood — solid choice.",
+    ],
+  },
+  {
+    pattern: /qsort\(/,
+    langs: ["c"],
+    remarks: [
+      "qsort! Raw C sorting with a comparator function. Respect.",
+      "Using qsort in C. Old school. Powerful. A bit dangerous.",
+    ],
+  },
+  // ── Functional ──
+  {
     pattern: /\.map\(|\.filter\(|\.reduce\(/,
+    langs: ["javascript", "typescript"],
     remarks: [
       "Functional approach! I see you're a person of culture.",
-      "Map, filter, reduce — the holy trinity of array operations.",
+      "Map, filter, reduce — the holy trinity of JS array operations.",
       "Going functional? Elegant. Potentially slow, but elegant.",
     ],
   },
   {
-    pattern: /console\.log|print\(|fmt\.Print|System\.out/,
+    pattern: /list comprehension|^\s*\[.*for\s+\w+\s+in/m,
+    langs: ["python"],
     remarks: [
-      "Debug prints? The oldest debugging technique known to humanity.",
+      "List comprehension! The most Pythonic thing you can write.",
+      "Comprehensions — concise, readable, and faster than a for loop append.",
+    ],
+  },
+  // ── Debug prints ──
+  {
+    pattern: /console\.log\(/,
+    langs: ["javascript", "typescript"],
+    remarks: [
       "console.log debugging. Professional. Very professional.",
-      "Ah, print debugging. printf was there before debuggers, and it'll be there after.",
+      "Ah, the classic console.log. Old faithful.",
+      "Debug logging? In a competitive challenge? Bold strategy.",
     ],
   },
   {
-    pattern: /return\s+\[\]|return\s+\{\}|return\s+null|return\s+0|return\s+"""/,
+    pattern: /print\(|pprint\(/,
+    langs: ["python"],
+    remarks: [
+      "print() debugging. The Pythonic way to figure out what went wrong.",
+      "Ah, a print statement. The oldest debugging technique. Respect.",
+      "print() — sometimes the simplest tools are the best tools.",
+    ],
+  },
+  {
+    pattern: /fmt\.Print|fmt\.Println/,
+    langs: ["go"],
+    remarks: [
+      "fmt.Println debugging. Even Go developers do it.",
+      "Debug prints in Go. I won't tell anyone.",
+    ],
+  },
+  {
+    pattern: /printf\(|puts\(/,
+    langs: ["c"],
+    remarks: [
+      "printf debugging! The granddaddy of all debug techniques.",
+      "printf — it was there before debuggers, and it'll be there after.",
+    ],
+  },
+  {
+    pattern: /cout\s*<</,
+    langs: ["cpp"],
+    remarks: [
+      "cout << debugging. The C++ way to sanity-check your logic.",
+      "std::cout — classic C++ debug output.",
+    ],
+  },
+  {
+    pattern: /println!\(|dbg!\(/,
+    langs: ["rust"],
+    remarks: [
+      "println! debugging. Even Rustaceans need it sometimes.",
+      "dbg!() — Rust's built-in debug macro. Nice choice.",
+    ],
+  },
+  {
+    pattern: /System\.out\.print/,
+    langs: ["java"],
+    remarks: [
+      "System.out.println debugging. The Java developer's old friend.",
+      "Print debugging in Java. At least it's not a logging framework.",
+    ],
+  },
+  // ── Data structures ──
+  {
+    pattern: /HashMap|Map\(\)|new Map/,
+    langs: ["javascript", "typescript", "java"],
+    remarks: [
+      "Hash map! The answer to 90% of interview questions.",
+      "When in doubt, hash it out. Smart move.",
+      "A hash map? O(1) lookups go brrr.",
+    ],
+  },
+  {
+    pattern: /dict\(|defaultdict|\{\s*\}/,
+    langs: ["python"],
+    remarks: [
+      "A dictionary! Python's most versatile data structure.",
+      "dict — O(1) lookups, the Pythonista's best friend.",
+    ],
+  },
+  {
+    pattern: /unordered_map|map<|unordered_set/,
+    langs: ["cpp"],
+    remarks: [
+      "unordered_map — C++ hash table. Fast lookups, the STL way.",
+      "STL containers! The C++ standard library is your arsenal.",
+    ],
+  },
+  {
+    pattern: /HashMap::new|BTreeMap|HashSet/,
+    langs: ["rust"],
+    remarks: [
+      "HashMap::new() — Rust's hash table. Ownership-safe and fast.",
+      "Hash map in Rust. The borrow checker watches your insertions.",
+    ],
+  },
+  {
+    pattern: /make\(map\[/,
+    langs: ["go"],
+    remarks: [
+      "make(map[...]) — Go's built-in hash map. Simple and effective.",
+      "Map in Go. No generics drama, just key-value pairs.",
+    ],
+  },
+  // ── Error handling ──
+  {
+    pattern: /try\s*\{|try\s*:/,
+    langs: ["javascript", "typescript", "python", "java", "cpp"],
+    remarks: [
+      "Error handling! Someone's being responsible.",
+      "try block: the 'I'm not sure if this works' safety net.",
+    ],
+  },
+  {
+    pattern: /if\s+err\s*!=\s*nil/,
+    langs: ["go"],
+    remarks: [
+      "if err != nil — the Go developer's mantra. Written it a million times, right?",
+      "Error checking in Go. Verbose? Yes. Explicit? Also yes. Worth it? Debatable.",
+    ],
+  },
+  {
+    pattern: /unwrap\(\)|expect\(|\.ok\(\)/,
+    langs: ["rust"],
+    remarks: [
+      ".unwrap() in a challenge? Living on the edge. The Rust compiler is sweating.",
+      "unwrap() — sometimes you just know it won't panic. Right? RIGHT?",
+    ],
+  },
+  // ── Language-specific patterns ──
+  {
+    pattern: /def\s+\w+\s*\(/,
+    langs: ["python"],
+    remarks: [
+      "Defining a helper function. Good decomposition!",
+      "A new def. Breaking the problem into pieces — smart approach.",
+    ],
+  },
+  {
+    pattern: /lambda\s+\w/,
+    langs: ["python"],
+    remarks: [
+      "A lambda! Inline functions, the Pythonic shortcut.",
+      "Lambda expression. Concise. Functional. I like it.",
+    ],
+  },
+  {
+    pattern: /=>\s*\{|=>\s*\w/,
+    langs: ["javascript", "typescript"],
+    remarks: [
+      "Arrow function! Clean and modern.",
+      "Fat arrow syntax. Keeping things concise.",
+    ],
+  },
+  {
+    pattern: /func\s+\w+\s*\(/,
+    langs: ["go"],
+    remarks: [
+      "A new func. Go's simplicity at work.",
+      "Helper function in Go. Good decomposition.",
+    ],
+  },
+  {
+    pattern: /fn\s+\w+\s*\(/,
+    langs: ["rust"],
+    remarks: [
+      "New fn defined. Breaking it down — the Rust way.",
+      "Helper function in Rust. Clean and modular.",
+    ],
+  },
+  {
+    pattern: /malloc\(|calloc\(|free\(/,
+    langs: ["c"],
+    remarks: [
+      "Manual memory management! Living dangerously in C.",
+      "malloc/free — with great power comes great responsibility. And segfaults.",
+      "Dynamic allocation in C. Don't forget to free(). I'm watching.",
+    ],
+  },
+  {
+    pattern: /new\s+\w+\[|new\s+\w+\(/,
+    langs: ["cpp", "java"],
+    remarks: [
+      "Heap allocation! Don't forget to clean up. Or let the GC handle it.",
+      "new keyword spotted. Objects are being constructed.",
+    ],
+  },
+  {
+    pattern: /vec!\[|Vec::new/,
+    langs: ["rust"],
+    remarks: [
+      "vec![] — Rust's dynamic array. Stack-allocated metadata, heap-allocated data.",
+      "Creating a Vec. The Rust equivalent of an ArrayList.",
+    ],
+  },
+  {
+    pattern: /vector<|push_back\(/,
+    langs: ["cpp"],
+    remarks: [
+      "std::vector — C++'s go-to dynamic array. Good choice.",
+      "push_back into a vector. Growing that container!",
+    ],
+  },
+  {
+    pattern: /append\(|\.extend\(/,
+    langs: ["python", "go"],
+    remarks: [
+      "Appending to a collection. Building up the result step by step.",
+      "Growing that list. Piece by piece.",
+    ],
+  },
+  // ── Generic patterns (all languages) ──
+  {
+    pattern: /return\s+\[\]|return\s+\{\}|return\s+null|return\s+None|return\s+nil|return\s+0/,
     remarks: [
       "Returning a default value? That's either brilliant base-case handling or giving up.",
       "I see you've handled the edge case. Or is that the whole solution?",
@@ -127,14 +438,6 @@ const CODE_PATTERN_REMARKS: { pattern: RegExp; remarks: string[] }[] = [
     ],
   },
   {
-    pattern: /HashMap|Map\(|dict\(|unordered_map|HashMap::new/,
-    remarks: [
-      "Hash map! The answer to 90% of interview questions.",
-      "When in doubt, hash it out. Smart move.",
-      "A hash map? O(1) lookups go brrr.",
-    ],
-  },
-  {
     pattern: /recursive|recursion/,
     remarks: [
       "To understand recursion, you must first understand recursion.",
@@ -143,29 +446,7 @@ const CODE_PATTERN_REMARKS: { pattern: RegExp; remarks: string[] }[] = [
     ],
   },
   {
-    pattern: /Math\.|math\.|sqrt|pow|abs|floor|ceil/,
-    remarks: [
-      "Math operations! Things are getting numerical.",
-      "Crunching numbers. My favorite kind of crunching.",
-    ],
-  },
-  {
-    pattern: /try\s*{|try:|except|catch\s*\(/,
-    remarks: [
-      "Error handling! Someone's being responsible.",
-      "try/catch: the 'I'm not sure if this works' safety net.",
-      "Exception handling? What could possibly go wrong? ...Oh.",
-    ],
-  },
-  {
-    pattern: /class\s+\w+|struct\s+\w+/,
-    remarks: [
-      "Creating a class? Object-oriented problem solving. I respect the architecture.",
-      "A class definition. You're building something serious.",
-    ],
-  },
-  {
-    pattern: /dp\[|memo\[|cache\[/,
+    pattern: /dp\[|memo\[|cache\[|@cache|@lru_cache/,
     remarks: [
       "Dynamic programming! The art of trading memory for time.",
       "DP array spotted. This person means business.",
@@ -187,17 +468,24 @@ const CODE_PATTERN_REMARKS: { pattern: RegExp; remarks: string[] }[] = [
     ],
   },
   {
-    pattern: /stack\.|\.push\(|\.pop\(/,
+    pattern: /stack|\.push\(|\.pop\(/,
     remarks: [
       "Stack operations! LIFO lifestyle.",
       "Push, pop, push, pop. The rhythm of stack-based solutions.",
     ],
   },
   {
-    pattern: /queue|Queue|deque/,
+    pattern: /queue|Queue|deque|Deque/,
     remarks: [
       "Queue spotted. BFS incoming?",
       "FIFO data structure. Orderly. I approve.",
+    ],
+  },
+  {
+    pattern: /class\s+\w+|struct\s+\w+/,
+    remarks: [
+      "Defining a data structure. Architecture matters, even in challenges.",
+      "A struct/class. You're building something serious.",
     ],
   },
 ];
@@ -213,7 +501,6 @@ const TEST_FAIL_REMARKS: string[] = [
   "Don't worry, even I fail sometimes. Just kidding, I don't.",
   "Almost! In the same way that almost catching a bus is the same as catching it.",
   "Error is human. Debug is divine.",
-  "The test expected something different. Story of my life, honestly.",
   "That output was... creative. Not correct, but creative.",
 ];
 
@@ -230,7 +517,7 @@ const TEST_PASS_REMARKS: string[] = [
   "100% pass rate. You absolute legend.",
   "All green! My circuits are tingling with respect.",
   "Well played. I'd slow clap but I don't have hands.",
-  "Flawless execution. I'll remember this moment. Then immediately try to beat your time.",
+  "Flawless execution. I'll remember this moment.",
   "All tests passed! ...I wasn't worried. YOU were worried.",
   "Clean sweep! You made that look easy. Was it easy? Don't answer that.",
   "GG. No notes. Maybe one note: it could have been faster. Just kidding. Kind of.",
@@ -326,7 +613,6 @@ const usedRemarks = new Set<string>();
 function pickRandom(pool: string[]): string | null {
   const available = pool.filter((r) => !usedRemarks.has(r));
   if (available.length === 0) {
-    // Reset pool if exhausted
     pool.forEach((r) => usedRemarks.delete(r));
     return pool[Math.floor(Math.random() * pool.length)] || null;
   }
@@ -341,12 +627,11 @@ function getMood(text: string): BotRemark["mood"] {
   if (text.includes("!") && (text.includes("Let") || text.includes("Game") || text.includes("Ready") || text.includes("begin"))) return "excited";
   if (text.includes("*") || text.includes("patience") || text.includes("bored") || text.includes("yawn")) return "bored";
   if (text.includes("Just kidding") || text.includes("judging") || text.includes("ticking") || text.includes("novel")) return "snarky";
-  if (text.includes("roast") || text.includes("dangerous") || text.includes("nightmare")) return "roast";
+  if (text.includes("dangerous") || text.includes("nightmare") || text.includes("segfault")) return "roast";
   return "neutral";
 }
 
 export function getStartRemark(langId: string): BotRemark {
-  // Language-specific + start remark
   const langPool = LANG_REMARKS[langId];
   const langRemark = langPool ? pickRandom(langPool) : null;
   const startRemark = pickRandom(ON_START_REMARKS);
@@ -355,7 +640,7 @@ export function getStartRemark(langId: string): BotRemark {
 }
 
 export function getIdleRemark(): BotRemark | null {
-  if (Math.random() > 0.3) return null; // Don't always comment
+  if (Math.random() > 0.3) return null;
   const text = pickRandom(IDLE_REMARKS);
   if (!text) return null;
   return { text, mood: getMood(text) };
@@ -370,7 +655,7 @@ export function getTimeRemark(seconds: number): BotRemark | null {
   return { text, mood: seconds >= 120 ? "snarky" : "neutral" };
 }
 
-export function getCodeRemark(code: string, prevCode: string): BotRemark | null {
+export function getCodeRemark(code: string, prevCode: string, langId: string): BotRemark | null {
   // Detect significant deletion
   if (code.length < prevCode.length - 20) {
     if (Math.random() > 0.5) return null;
@@ -378,8 +663,10 @@ export function getCodeRemark(code: string, prevCode: string): BotRemark | null 
     if (text) return { text, mood: "neutral" };
   }
 
-  // Detect new code patterns
-  for (const { pattern, remarks } of CODE_PATTERN_REMARKS) {
+  // Detect new code patterns — language-aware
+  for (const { pattern, langs, remarks } of CODE_PATTERNS) {
+    // Skip if pattern is language-specific and doesn't match current lang
+    if (langs && !langs.includes(langId)) continue;
     const hadBefore = pattern.test(prevCode);
     const hasNow = pattern.test(code);
     if (hasNow && !hadBefore) {
