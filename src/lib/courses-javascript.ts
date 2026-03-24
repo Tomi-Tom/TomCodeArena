@@ -7,51 +7,6 @@ export const javascriptChallenges: Challenge[] = [
 
   // ── Level 1 ──
   {
-    id: "js-var-hoisting",
-    title: "Var Hoisting Basics",
-    difficulty: "1-beginner",
-    category: "JavaScript",
-    description:
-      "Given a code snippet as a string that uses `var` declarations, predict the output. Implement a function that returns what `console.log(x)` would print when `var x = 5` is declared after the log statement inside a function. Return the value that `x` holds at the point of logging.",
-    examples: [
-      "predictVarHoist() => undefined  // var is hoisted but not initialized",
-    ],
-    constraints: [
-      "Do not use eval",
-      "Return the value directly",
-    ],
-    functionName: "predictVarHoist",
-    starterCode: `function predictVarHoist() {\n  // What does x equal before its var declaration?\n  // function test() { console.log(x); var x = 5; }\n  // Return what console.log(x) would output\n}`,
-    testCases: [
-      { input: [], expected: undefined, label: "var is hoisted as undefined" },
-    ],
-    solution: `function predictVarHoist() {\n  return undefined;\n}`,
-  },
-  {
-    id: "js-let-vs-var-loop",
-    title: "Let vs Var in Loops",
-    difficulty: "1-beginner",
-    category: "JavaScript",
-    description:
-      "A common gotcha: using `var` in a for-loop means all closures share the same variable. Given n, simulate what happens when you create n closures in a for-loop using `let` (block scoping). Return an array where each element is what the i-th closure returns.",
-    examples: [
-      "letLoopClosures(3) => [0, 1, 2]",
-      "letLoopClosures(5) => [0, 1, 2, 3, 4]",
-    ],
-    constraints: [
-      "Use let semantics (each iteration gets its own binding)",
-    ],
-    functionName: "letLoopClosures",
-    starterCode: `function letLoopClosures(n) {\n  // Create n closures using let-style block scoping\n  // Return array of results from calling each closure\n}`,
-    testCases: [
-      { input: [3], expected: [0, 1, 2], label: "3 closures with let" },
-      { input: [5], expected: [0, 1, 2, 3, 4], label: "5 closures with let" },
-      { input: [1], expected: [0], label: "single closure" },
-      { input: [0], expected: [], label: "no closures" },
-    ],
-    solution: `function letLoopClosures(n) {\n  const closures = [];\n  for (let i = 0; i < n; i++) {\n    closures.push(() => i);\n  }\n  return closures.map(fn => fn());\n}`,
-  },
-  {
     id: "js-scope-chain",
     title: "Scope Chain Resolution",
     difficulty: "1-beginner",
@@ -77,29 +32,6 @@ export const javascriptChallenges: Challenge[] = [
     ],
     solution: `function scopeLookup(scopes, varName) {\n  for (const scope of scopes) {\n    if (varName in scope) return scope[varName];\n  }\n  return undefined;\n}`,
   },
-  {
-    id: "js-const-mutability",
-    title: "Const Object Mutability",
-    difficulty: "1-beginner",
-    category: "JavaScript",
-    description:
-      "const prevents reassignment but not mutation of objects. Implement a function that takes an object and a key-value pair, mutates the object by adding the property, and returns the modified object. This demonstrates that const objects are still mutable.",
-    examples: [
-      'constMutate({a:1}, "b", 2) => {a:1, b:2}',
-    ],
-    constraints: [
-      "Mutate the original object, do not create a copy",
-      "Return the same object reference",
-    ],
-    functionName: "constMutate",
-    starterCode: `function constMutate(obj, key, value) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ a: 1 }, "b", 2], expected: { a: 1, b: 2 }, label: "add property to const object" },
-      { input: [{}, "x", 10], expected: { x: 10 }, label: "add to empty object" },
-      { input: [{ a: 1, b: 2 }, "c", 3], expected: { a: 1, b: 2, c: 3 }, label: "add third property" },
-    ],
-    solution: `function constMutate(obj, key, value) {\n  obj[key] = value;\n  return obj;\n}`,
-  },
 
   // ── Level 2 ──
   {
@@ -108,7 +40,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "2-novice",
     category: "JavaScript",
     description:
-      "The Temporal Dead Zone (TDZ) is the period between entering a scope and the let/const declaration being reached. Given an array of 'operations' (objects with type 'access' or 'declare' and a variable name), determine which access operations would throw a ReferenceError due to the TDZ. Return an array of booleans.",
+      "Given an array of operations (objects with type 'access' or 'declare' and a variable name), determine which access operations would throw due to accessing a variable before its declaration. Return an array of booleans (one per access operation): true if it would throw, false if safe.",
     examples: [
       'tdzDetect([{type:"access",var:"x"},{type:"declare",var:"x"},{type:"access",var:"x"}]) => [true, false]',
     ],
@@ -144,7 +76,7 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-hoisting-order",
-    title: "Hoisting Priority",
+    title: "Hoisting Priority Simulator",
     difficulty: "2-novice",
     category: "JavaScript",
     description:
@@ -183,7 +115,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "2-novice",
     category: "JavaScript",
     description:
-      "Simulate block scoping rules. Given a nested structure representing code blocks with variable declarations and reads, determine the value each read operation sees. Blocks are represented as arrays of operations. Inner blocks can see outer block variables but not vice versa. Return an array of values for each 'read' operation in order.",
+      "Simulate block scoping rules. Given a flat array of operations with 'let' declarations and 'read' operations, determine the value each read sees. Return an array of values for each 'read' operation in order. A redeclared variable uses its latest value; reading an undeclared variable yields undefined.",
     examples: [
       'blockScope([{op:"let",name:"x",val:1},{op:"read",name:"x"}]) => [1]',
     ],
@@ -218,7 +150,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "2-novice",
     category: "JavaScript",
     description:
-      "Unlike let/const, var is function-scoped not block-scoped. Given an array representing nested blocks with var declarations (each block is {block: [...operations]}), flatten all var declarations to function scope level. Return an object mapping variable names to their last assigned value.",
+      "Unlike block-scoped declarations, var is function-scoped. Given an array representing nested blocks with var declarations (each block is {block: [...operations]}), flatten all var declarations to function scope level. Return an object mapping variable names to their last assigned value.",
     examples: [
       'varFunctionScope([{op:"var",name:"x",val:1},{block:[{op:"var",name:"x",val:2}]}]) => {x:2}',
     ],
@@ -247,6 +179,43 @@ export const javascriptChallenges: Challenge[] = [
     ],
     solution: `function varFunctionScope(operations) {\n  const result = {};\n  function walk(ops) {\n    for (const op of ops) {\n      if (op.op === 'var') result[op.name] = op.val;\n      if (op.block) walk(op.block);\n    }\n  }\n  walk(operations);\n  return result;\n}`,
   },
+  {
+    id: "js-equality-coercion",
+    title: "Equality Coercion Rules",
+    difficulty: "2-novice",
+    category: "JavaScript",
+    description:
+      "Model the == coercion rules. Given pairs of values with their types, determine if == would return true or false. Rules: null == undefined is true; number vs string converts string to number; boolean is converted to number first; null only equals undefined.",
+    examples: [
+      'eqCoerce([{a:{val:0,type:"number"},b:{val:"",type:"string"}}]) => [true]',
+    ],
+    constraints: [
+      "null == undefined => true",
+      "0 == '' => true (both become 0)",
+      "false == 0 => true",
+      "null == 0 => false (null only == undefined)",
+    ],
+    functionName: "eqCoerce",
+    starterCode: `function eqCoerce(pairs) {\n  // Your code here\n}`,
+    testCases: [
+      {
+        input: [[{ a: { val: 0, type: "number" }, b: { val: "", type: "string" } }]],
+        expected: [true],
+        label: "0 == '' is true",
+      },
+      {
+        input: [[{ a: { val: null, type: "null" }, b: { val: undefined, type: "undefined" } }]],
+        expected: [true],
+        label: "null == undefined",
+      },
+      {
+        input: [[{ a: { val: false, type: "boolean" }, b: { val: 0, type: "number" } }, { a: { val: null, type: "null" }, b: { val: 0, type: "number" } }]],
+        expected: [true, false],
+        label: "false==0 true, null==0 false",
+      },
+    ],
+    solution: `function eqCoerce(pairs) {\n  return pairs.map(p => {\n    const a = p.a, b = p.b;\n    if ((a.type === 'null' && b.type === 'undefined') || (a.type === 'undefined' && b.type === 'null')) return true;\n    if (a.type === 'null' || b.type === 'null' || a.type === 'undefined' || b.type === 'undefined') return false;\n    const toNum = (v) => {\n      if (v.type === 'boolean') return v.val ? 1 : 0;\n      if (v.type === 'string') return Number(v.val);\n      return v.val;\n    };\n    return toNum(a) === toNum(b);\n  });\n}`,
+  },
 
   // ══════════════════════════════════════════════════════
   // LEVEL 3-4: Closures, IIFE, Module Pattern
@@ -259,7 +228,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "3-basic",
     category: "JavaScript",
     description:
-      "Create a function that returns a counter object using closures. The counter should have increment(), decrement(), and getCount() methods. The internal count should not be directly accessible. Given an initial value, return the counter. For testing, we will call the methods and return the final count.",
+      "Create a function that returns a counter object using closures. The counter should have increment(), decrement(), and getCount() methods. The internal count should not be directly accessible. Methods should be chainable (except getCount).",
     examples: [
       "closureCounter(0).increment().increment().getCount() => 2",
       "closureCounter(10).decrement().getCount() => 9",
@@ -309,13 +278,13 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "3-basic",
     category: "JavaScript",
     description:
-      "The classic closure-in-loop bug: when using var in a for-loop, all closures capture the same variable. Implement a function that correctly creates n closures, each returning its own index, using an IIFE to capture the value. Return an array of the results of calling each closure.",
+      "The classic closure-in-loop bug: when closures in a loop all capture the same variable, they all see its final value. Implement a function that correctly creates n closures, each returning its own index. Return an array of the results of calling each closure.",
     examples: [
       "fixClosureTrap(3) => [0, 1, 2]",
     ],
     constraints: [
-      "You must use var (not let) for the loop variable",
-      "Use an IIFE to capture each value",
+      "Each closure must capture its own copy of the index",
+      "Use an IIFE or similar technique to capture each value",
     ],
     functionName: "fixClosureTrap",
     starterCode: `function fixClosureTrap(n) {\n  // Use var and IIFE to fix the closure trap\n}`,
@@ -333,7 +302,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "3-basic",
     category: "JavaScript",
     description:
-      "Implement a memoize function that caches results of expensive function calls. Given a function and a set of calls (as arrays of arguments), return the results. The function should only be called once for each unique set of arguments (use JSON.stringify for cache keys).",
+      "Implement a memoize function that caches results of function calls. Given a function name ('add' for a+b, 'multiply' for a*b) and an array of argument arrays, return the results. The function should only be called once for each unique set of arguments (use JSON.stringify for cache keys).",
     examples: [
       'memoizeTest("add", [[1,2],[3,4],[1,2]]) => [3, 7, 3]  // add called only twice',
     ],
@@ -358,7 +327,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "4-easy",
     category: "JavaScript",
     description:
-      "Implement a module pattern using an IIFE that creates a simple todo manager. It should have methods: addTodo(text), removeTodo(index), getTodos(), and getCount(). The internal todos array should be private. Given a series of operations, return the final result.",
+      "Implement a module pattern that creates a simple todo manager with private internal state. Given a series of operations (\"add:text\", \"remove:index\", \"getTodos\", \"getCount\"), return the final result of the last read operation.",
     examples: [
       'moduleTest(["add:Buy milk", "add:Clean house", "getCount"]) => 2',
     ],
@@ -378,11 +347,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-revealing-module",
-    title: "Revealing Module Pattern",
+    title: "Calculator with History",
     difficulty: "4-easy",
     category: "JavaScript",
     description:
-      "Implement a revealing module that creates a calculator with private history. Public methods: add(n), subtract(n), multiply(n), getResult(), getHistory(). History records each operation as a string. Given initial value and operations, return the requested output.",
+      "Implement a calculator module with private history. Public methods: add(n), subtract(n), multiply(n), getResult(), getHistory(). History records each operation as a string. Given initial value and operations, return the requested output.",
     examples: [
       "revealingModule(10, ['add:5', 'multiply:2', 'getResult']) => 30",
     ],
@@ -431,7 +400,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "4-easy",
     category: "JavaScript",
     description:
-      "Implement a partial function that pre-fills some arguments of a function. Given a function name, an array of pre-filled args, and an array of remaining args, return the result. Use undefined as a placeholder for arguments to be filled later.",
+      "Implement a partial function that pre-fills some arguments of a function. Given a function name, an array of pre-filled args, and an array of remaining args, return the result.",
     examples: [
       "partialApply('add', [1], [2]) => 3",
       "partialApply('greet', ['Hello'], ['World']) => 'Hello, World!'",
@@ -461,7 +430,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "5-elementary",
     category: "JavaScript",
     description:
-      "Simulate prototype chain property lookup. Given an array of prototype objects (from the object itself up the chain to Object.prototype) and a property name, find the first object in the chain that has the property and return its value. Return undefined if not found.",
+      "Simulate prototype chain property lookup. Given an array of prototype objects (from the object itself up the chain) and a property name, find the first object in the chain that has the property and return its value. Return undefined if not found.",
     examples: [
       'protoLookup([{}, {toString: "custom"}], "toString") => "custom"',
     ],
@@ -480,72 +449,12 @@ export const javascriptChallenges: Challenge[] = [
     solution: `function protoLookup(chain, prop) {\n  for (const obj of chain) {\n    if (Object.prototype.hasOwnProperty.call(obj, prop)) return obj[prop];\n  }\n  return undefined;\n}`,
   },
   {
-    id: "js-object-create",
-    title: "Implement Object.create",
-    difficulty: "5-elementary",
-    category: "JavaScript",
-    description:
-      "Implement a simplified version of Object.create. Given a proto object and a properties object, create a new object whose prototype is proto and which has the given own properties. Return an object describing the result: {ownProps: [...], protoProps: [...]} listing the own property names and prototype property names respectively.",
-    examples: [
-      'objectCreateTest({greet:"hi"}, {name:"Alice"}) => {ownProps:["name"], protoProps:["greet"]}',
-    ],
-    constraints: [
-      "Do not use Object.create itself",
-      "The result should have proper prototype chain",
-    ],
-    functionName: "objectCreateTest",
-    starterCode: `function objectCreateTest(proto, props) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [{ greet: "hi" }, { name: "Alice" }],
-        expected: { ownProps: ["name"], protoProps: ["greet"] },
-        label: "basic object create",
-      },
-      {
-        input: [{ a: 1, b: 2 }, { c: 3 }],
-        expected: { ownProps: ["c"], protoProps: ["a", "b"] },
-        label: "multiple proto props",
-      },
-      {
-        input: [{}, { x: 1, y: 2 }],
-        expected: { ownProps: ["x", "y"], protoProps: [] },
-        label: "empty prototype",
-      },
-    ],
-    solution: `function objectCreateTest(proto, props) {\n  function F() {}\n  F.prototype = proto;\n  const obj = new F();\n  Object.assign(obj, props);\n  return {\n    ownProps: Object.keys(props).sort(),\n    protoProps: Object.keys(proto).sort(),\n  };\n}`,
-  },
-  {
-    id: "js-instanceof-sim",
-    title: "Simulate instanceof",
-    difficulty: "5-elementary",
-    category: "JavaScript",
-    description:
-      "Implement a function that simulates the instanceof operator. Given an object's prototype chain (as an array of prototype references represented by string IDs) and a constructor's prototype ID, determine if the constructor's prototype appears anywhere in the object's prototype chain.",
-    examples: [
-      'myInstanceOf(["Cat","Animal","Object"], "Animal") => true',
-      'myInstanceOf(["Cat","Animal","Object"], "Dog") => false',
-    ],
-    constraints: [
-      "Walk the entire chain",
-      "Return a boolean",
-    ],
-    functionName: "myInstanceOf",
-    starterCode: `function myInstanceOf(protoChain, constructorProto) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [["Cat", "Animal", "Object"], "Animal"], expected: true, label: "found in chain" },
-      { input: [["Cat", "Animal", "Object"], "Dog"], expected: false, label: "not in chain" },
-      { input: [["Object"], "Object"], expected: true, label: "is itself" },
-      { input: [[], "Object"], expected: false, label: "empty chain" },
-    ],
-    solution: `function myInstanceOf(protoChain, constructorProto) {\n  return protoChain.includes(constructorProto);\n}`,
-  },
-  {
     id: "js-proto-inheritance",
-    title: "Setup Prototypal Inheritance",
+    title: "Build Prototype Chain Method Map",
     difficulty: "5-elementary",
     category: "JavaScript",
     description:
-      "Given a description of a class hierarchy as an array of {name, parent, methods} objects, build the prototype chain and determine which methods are available on the most derived class. Return an object mapping method names to the class that provides them (the nearest in the chain).",
+      "Given a class hierarchy as an array of {name, parent, methods} objects and a target class name, determine which methods are available and which class provides each one (nearest in the chain wins). Return an object mapping method names to the class that provides them.",
     examples: [
       'protoInheritance([{name:"Animal",parent:null,methods:["eat"]},{name:"Dog",parent:"Animal",methods:["bark"]}], "Dog") => {bark:"Dog",eat:"Animal"}',
     ],
@@ -574,6 +483,41 @@ export const javascriptChallenges: Challenge[] = [
     ],
     solution: `function protoInheritance(hierarchy, className) {\n  const map = {};\n  for (const cls of hierarchy) map[cls.name] = cls;\n  const result = {};\n  let current = className;\n  while (current) {\n    const cls = map[current];\n    for (const method of cls.methods) {\n      if (!(method in result)) result[method] = cls.name;\n    }\n    current = cls.parent;\n  }\n  return result;\n}`,
   },
+  {
+    id: "js-event-emitter",
+    title: "Event Emitter Pattern",
+    difficulty: "5-elementary",
+    category: "JavaScript",
+    description:
+      "Implement a simplified event emitter. Given a series of operations (on, emit, off), track which handlers fire for each emit. Return an array of results for each emit operation, where each result is the list of handler names that fired.",
+    examples: [
+      'eventEmitter([{op:"on",event:"click",handler:"h1"},{op:"emit",event:"click"},{op:"off",event:"click",handler:"h1"},{op:"emit",event:"click"}]) => [["h1"],[]]',
+    ],
+    constraints: [
+      "Handlers fire in the order they were registered",
+      "Only return results for emit operations",
+    ],
+    functionName: "eventEmitter",
+    starterCode: `function eventEmitter(operations) {\n  // Your code here\n}`,
+    testCases: [
+      {
+        input: [[{ op: "on", event: "click", handler: "h1" }, { op: "emit", event: "click" }, { op: "off", event: "click", handler: "h1" }, { op: "emit", event: "click" }]],
+        expected: [["h1"], []],
+        label: "register, emit, unregister, emit",
+      },
+      {
+        input: [[{ op: "on", event: "a", handler: "h1" }, { op: "on", event: "a", handler: "h2" }, { op: "emit", event: "a" }]],
+        expected: [["h1", "h2"]],
+        label: "multiple handlers",
+      },
+      {
+        input: [[{ op: "emit", event: "x" }]],
+        expected: [[]],
+        label: "emit with no handlers",
+      },
+    ],
+    solution: `function eventEmitter(operations) {\n  const listeners = {};\n  const results = [];\n  for (const op of operations) {\n    if (op.op === 'on') {\n      if (!listeners[op.event]) listeners[op.event] = [];\n      listeners[op.event].push(op.handler);\n    } else if (op.op === 'off') {\n      if (listeners[op.event]) {\n        listeners[op.event] = listeners[op.event].filter(h => h !== op.handler);\n      }\n    } else if (op.op === 'emit') {\n      results.push(listeners[op.event] ? [...listeners[op.event]] : []);\n    }\n  }\n  return results;\n}`,
+  },
 
   // ── Level 6 ──
   {
@@ -582,7 +526,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "6-intermediate-low",
     category: "JavaScript",
     description:
-      "When a property exists on both an object and its prototype, the own property shadows the prototype's. Given an object's own properties and its prototype chain properties, implement a function that resolves property access accounting for shadowing. Return the final resolved properties object.",
+      "Given an object's own properties and its prototype chain (array of objects), resolve all accessible properties accounting for shadowing. Own properties take precedence over earlier prototypes, which take precedence over later ones.",
     examples: [
       "shadowResolve({a:1, b:2}, [{a:10, c:3}]) => {a:1, b:2, c:3}",
     ],
@@ -601,80 +545,12 @@ export const javascriptChallenges: Challenge[] = [
     solution: `function shadowResolve(own, protoChain) {\n  const result = {};\n  for (let i = protoChain.length - 1; i >= 0; i--) {\n    Object.assign(result, protoChain[i]);\n  }\n  Object.assign(result, own);\n  return result;\n}`,
   },
   {
-    id: "js-new-operator",
-    title: "Simulate the new Operator",
-    difficulty: "6-intermediate-low",
-    category: "JavaScript",
-    description:
-      "The `new` operator does 4 things: (1) creates an empty object, (2) sets its prototype, (3) calls the constructor with `this` bound to the new object, (4) returns the object (unless constructor returns an object). Given constructor args and prototype methods, simulate the result. Return an object with the instance's own properties and a list of methods available from the prototype.",
-    examples: [
-      'simulateNew(["Alice", 30], ["greet"]) => {own:{name:"Alice",age:30}, methods:["greet"]}',
-    ],
-    constraints: [
-      "Separate own properties from prototype methods",
-    ],
-    functionName: "simulateNew",
-    starterCode: `function simulateNew(args, protoMethods) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [["Alice", 30], ["greet"]],
-        expected: { own: { name: "Alice", age: 30 }, methods: ["greet"] },
-        label: "basic constructor",
-      },
-      {
-        input: [["Bob", 25], ["greet", "toString"]],
-        expected: { own: { name: "Bob", age: 25 }, methods: ["greet", "toString"] },
-        label: "multiple methods",
-      },
-      {
-        input: [["Charlie", 35], []],
-        expected: { own: { name: "Charlie", age: 35 }, methods: [] },
-        label: "no prototype methods",
-      },
-    ],
-    solution: `function simulateNew(args, protoMethods) {\n  return {\n    own: { name: args[0], age: args[1] },\n    methods: protoMethods,\n  };\n}`,
-  },
-  {
-    id: "js-hasownproperty",
-    title: "Own vs Inherited Properties",
-    difficulty: "6-intermediate-low",
-    category: "JavaScript",
-    description:
-      "Given an object with own properties and an array representing inherited properties (from its prototype), separate them. Return an object with 'own' and 'inherited' arrays containing the property names. Test using hasOwnProperty-like semantics.",
-    examples: [
-      'classifyProps({a:1,b:2}, ["c","d"]) => {own:["a","b"], inherited:["c","d"]}',
-    ],
-    constraints: [
-      "Sort property names alphabetically in each group",
-    ],
-    functionName: "classifyProps",
-    starterCode: `function classifyProps(ownObj, inheritedNames) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [{ a: 1, b: 2 }, ["c", "d"]],
-        expected: { own: ["a", "b"], inherited: ["c", "d"] },
-        label: "basic classification",
-      },
-      {
-        input: [{}, ["toString", "valueOf"]],
-        expected: { own: [], inherited: ["toString", "valueOf"] },
-        label: "no own properties",
-      },
-      {
-        input: [{ x: 1 }, []],
-        expected: { own: ["x"], inherited: [] },
-        label: "no inherited properties",
-      },
-    ],
-    solution: `function classifyProps(ownObj, inheritedNames) {\n  return {\n    own: Object.keys(ownObj).sort(),\n    inherited: [...inheritedNames].sort(),\n  };\n}`,
-  },
-  {
     id: "js-mixin-pattern",
     title: "Mixin Pattern",
     difficulty: "6-intermediate-low",
     category: "JavaScript",
     description:
-      "Implement a mixin function that copies methods from multiple source objects into a target. Given a target object and an array of mixin objects, merge all methods into the target. Later mixins override earlier ones for conflicting keys. Return the combined set of keys and their source mixin index (-1 for original target props).",
+      "Implement a mixin function that copies methods from multiple source objects into a target. Given a target object and an array of mixin objects, merge all methods into the target. Later mixins override earlier ones for conflicting keys. Return an object mapping each key to its source: -1 for original target props, or the mixin index.",
     examples: [
       'mixinMerge({a:1}, [{b:2},{c:3}]) => {a:-1, b:0, c:1}',
     ],
@@ -703,6 +579,41 @@ export const javascriptChallenges: Challenge[] = [
     ],
     solution: `function mixinMerge(target, mixins) {\n  const result = {};\n  for (const key of Object.keys(target)) result[key] = -1;\n  for (let i = 0; i < mixins.length; i++) {\n    for (const key of Object.keys(mixins[i])) {\n      if (!(key in result) || result[key] !== -1) result[key] = i;\n    }\n  }\n  return result;\n}`,
   },
+  {
+    id: "js-tagged-templates",
+    title: "Tagged Template Literals",
+    difficulty: "6-intermediate-low",
+    category: "JavaScript",
+    description:
+      "Implement a 'highlight' tag for template literals: wrap each interpolated value in **bold** markers. Given strings and values arrays, interleave them and return the combined result.",
+    examples: [
+      'taggedTemplate(["Hello, ","! You are "," years old."], ["Alice", 30]) => "Hello, **Alice**! You are **30** years old."',
+    ],
+    constraints: [
+      "Interleave strings and bolded values",
+      "strings.length === values.length + 1",
+    ],
+    functionName: "taggedTemplate",
+    starterCode: `function taggedTemplate(strings, values) {\n  // Your code here\n}`,
+    testCases: [
+      {
+        input: [["Hello, ", "! You are ", " years old."], ["Alice", 30]],
+        expected: "Hello, **Alice**! You are **30** years old.",
+        label: "basic tagged template",
+      },
+      {
+        input: [["Result: ", ""], [42]],
+        expected: "Result: **42**",
+        label: "single interpolation",
+      },
+      {
+        input: [["no interpolation"], []],
+        expected: "no interpolation",
+        label: "no values",
+      },
+    ],
+    solution: `function taggedTemplate(strings, values) {\n  let result = '';\n  for (let i = 0; i < strings.length; i++) {\n    result += strings[i];\n    if (i < values.length) result += '**' + values[i] + '**';\n  }\n  return result;\n}`,
+  },
 
   // ══════════════════════════════════════════════════════
   // LEVEL 7-8: this Binding, Arrow vs Regular, call/apply/bind
@@ -715,7 +626,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "7-intermediate",
     category: "JavaScript",
     description:
-      "JavaScript has 4 rules for 'this' binding: default, implicit, explicit, and new. Given a description of how a function is called, determine which rule applies. The input is an array of call descriptions (strings). Return an array of the binding rule names.",
+      "Given an array of function call description strings, determine which 'this' binding rule applies to each: 'default' (plain call), 'implicit' (method call with dot), 'explicit' (call/apply/bind), 'new' (constructor). Return an array of rule names.",
     examples: [
       'thisRules(["obj.method()","func()","func.call(obj)","new Func()"]) => ["implicit","default","explicit","new"]',
     ],
@@ -749,7 +660,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "7-intermediate",
     category: "JavaScript",
     description:
-      "Arrow functions don't have their own 'this' - they inherit from the enclosing lexical scope. Given a nested call structure, determine what 'this' refers to at each level. Input is an array of {level, type: 'arrow'|'regular', context} objects. Return what 'this' would be at each level.",
+      "Arrow functions don't have their own 'this' - they inherit from the enclosing lexical scope. Given a nested call structure of {level, type: 'arrow'|'regular', context} objects, determine what 'this' refers to at each level. Regular functions get their own context; arrow functions inherit from the nearest enclosing regular function.",
     examples: [
       'arrowThis([{level:0,type:"regular",context:"obj"},{level:1,type:"arrow",context:"inner"}]) => ["obj","obj"]',
     ],
@@ -785,11 +696,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-call-apply",
-    title: "Implement call and apply",
+    title: "Simulate call and apply",
     difficulty: "7-intermediate",
     category: "JavaScript",
     description:
-      "Simulate Function.prototype.call and apply. Given a function name, a context object, and arguments, compute the result as if the function were called with that context. For simplicity, the function is 'fullName' which returns this.first + ' ' + this.last, or 'greetAge' which returns this.name + ' is ' + age.",
+      "Simulate Function.prototype.call and apply. Given a function name, a context object, and arguments, compute the result as if the function were called with that context. Functions: 'fullName' returns this.first + ' ' + this.last; 'greetAge' returns this.name + ' is ' + age.",
     examples: [
       'simulateCall("fullName", {first:"John",last:"Doe"}, []) => "John Doe"',
     ],
@@ -808,11 +719,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-bind-polyfill",
-    title: "Implement bind",
+    title: "Simulate bind with Partial Application",
     difficulty: "7-intermediate",
     category: "JavaScript",
     description:
-      "Implement a simplified version of Function.prototype.bind. Given a function (as a string name), a context, and optional pre-filled arguments, return the result of calling the bound function with additional arguments. Support partial application.",
+      "Given a function name, a context, optional pre-filled arguments, and additional arguments, return the result of calling the bound function. Support partial application by combining pre-filled args with later args.",
     examples: [
       'simulateBind("add", null, [1], [2]) => 3',
     ],
@@ -838,7 +749,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "8-intermediate-high",
     category: "JavaScript",
     description:
-      "Method borrowing lets you use a method from one object on another. A common example is using Array.prototype.slice on arguments objects. Given an arguments-like object (with numeric keys and length), borrow Array methods to convert it and perform operations. Return the result.",
+      "Method borrowing lets you use a method from one object on another. Given an arguments-like object (with numeric keys and length), borrow Array methods to convert it and perform operations. Return the result.",
     examples: [
       'borrowMethod({0:"a",1:"b",2:"c",length:3}, "slice", [1]) => ["b","c"]',
     ],
@@ -856,34 +767,12 @@ export const javascriptChallenges: Challenge[] = [
     solution: `function borrowMethod(arrayLike, method, args) {\n  return Array.prototype[method].apply(arrayLike, args);\n}`,
   },
   {
-    id: "js-this-loss",
-    title: "Fix Lost this Context",
-    difficulty: "8-intermediate-high",
-    category: "JavaScript",
-    description:
-      "When passing a method as a callback, 'this' is lost. Given an object with properties and a method name, demonstrate the fix. Return the result of calling the method with the correct this binding. The input specifies the object, the method to call, and the fix strategy ('bind', 'arrow', 'closure').",
-    examples: [
-      'fixThis({name:"Alice",greet:true}, "greet", "bind") => "Hello, Alice"',
-    ],
-    constraints: [
-      "Correctly restore this context",
-    ],
-    functionName: "fixThis",
-    starterCode: `function fixThis(obj, methodName, strategy) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ name: "Alice" }, "greet", "bind"], expected: "Hello, Alice", label: "fix with bind" },
-      { input: [{ name: "Bob" }, "greet", "arrow"], expected: "Hello, Bob", label: "fix with arrow" },
-      { input: [{ name: "Charlie" }, "greet", "closure"], expected: "Hello, Charlie", label: "fix with closure" },
-    ],
-    solution: `function fixThis(obj, methodName, strategy) {\n  function greet() { return "Hello, " + this.name; }\n  if (strategy === 'bind') return greet.bind(obj)();\n  if (strategy === 'arrow') { const fn = () => greet.call(obj); return fn(); }\n  if (strategy === 'closure') { const self = obj; return greet.call(self); }\n}`,
-  },
-  {
     id: "js-explicit-binding-priority",
     title: "Binding Priority Order",
     difficulty: "8-intermediate-high",
     category: "JavaScript",
     description:
-      "The this binding rules have a priority: new > explicit (call/apply/bind) > implicit (method) > default (global). Given an array of scenarios with multiple binding rules applied, determine which rule wins. Each scenario is {rules: string[]}, and you return the winning rule.",
+      "The this binding rules have a priority: new > explicit (call/apply/bind) > implicit (method) > default (global). Given an array of scenarios, each with an array of applicable rules, determine which rule wins for each scenario.",
     examples: [
       'bindingPriority([{rules:["implicit","explicit"]},{rules:["default","new"]}]) => ["explicit","new"]',
     ],
@@ -917,7 +806,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "8-intermediate-high",
     category: "JavaScript",
     description:
-      "Soft binding provides a fallback this context but still allows implicit/explicit overrides (unlike hard bind). Given a default context name, and a call scenario ({callType, context}), determine what this would be. If callType is 'default', use the soft-bound fallback. Otherwise, use the scenario's context.",
+      "Soft binding provides a fallback this context but still allows implicit/explicit overrides (unlike hard bind). Given a default context name and call scenarios, determine what 'this' would be. If callType is 'default', use the soft-bound fallback. Otherwise, use the scenario's context.",
     examples: [
       'softBind("fallback", [{callType:"default",context:"global"},{callType:"implicit",context:"obj"}]) => ["fallback","obj"]',
     ],
@@ -957,7 +846,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "9-advanced-low",
     category: "JavaScript",
     description:
-      "Given an array of tasks with their types ('sync', 'microtask', 'macrotask') and labels, determine the execution order. Synchronous code runs first, then microtasks (Promises), then macrotasks (setTimeout). Return the labels in execution order.",
+      "Given an array of tasks with their types ('sync', 'microtask', 'macrotask') and labels, determine the execution order. Synchronous code runs first, then microtasks, then macrotasks. Return the labels in execution order.",
     examples: [
       'eventLoopOrder([{type:"sync",label:"A"},{type:"macrotask",label:"B"},{type:"microtask",label:"C"}]) => ["A","C","B"]',
     ],
@@ -987,50 +876,14 @@ export const javascriptChallenges: Challenge[] = [
     solution: `function eventLoopOrder(tasks) {\n  const sync = tasks.filter(t => t.type === 'sync').map(t => t.label);\n  const micro = tasks.filter(t => t.type === 'microtask').map(t => t.label);\n  const macro = tasks.filter(t => t.type === 'macrotask').map(t => t.label);\n  return [...sync, ...micro, ...macro];\n}`,
   },
   {
-    id: "js-promise-order",
-    title: "Promise Execution Order",
-    difficulty: "9-advanced-low",
-    category: "JavaScript",
-    description:
-      "Predict the output order of a mix of synchronous code, Promise.resolve().then(), and setTimeout. Given a sequence of operations, each with a type and output value, return the values in the order they would actually execute. Nested microtasks (a .then that schedules another .then) run before any macrotask.",
-    examples: [
-      'promiseOrder([{type:"sync",val:"A"},{type:"then",val:"B"},{type:"setTimeout",val:"C"},{type:"sync",val:"D"}]) => ["A","D","B","C"]',
-    ],
-    constraints: [
-      "Promise.then callbacks are microtasks",
-      "setTimeout callbacks are macrotasks",
-      "Sync runs immediately in order",
-    ],
-    functionName: "promiseOrder",
-    starterCode: `function promiseOrder(operations) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [[{ type: "sync", val: "A" }, { type: "then", val: "B" }, { type: "setTimeout", val: "C" }, { type: "sync", val: "D" }]],
-        expected: ["A", "D", "B", "C"],
-        label: "classic promise ordering",
-      },
-      {
-        input: [[{ type: "then", val: "P1" }, { type: "then", val: "P2" }, { type: "setTimeout", val: "T1" }]],
-        expected: ["P1", "P2", "T1"],
-        label: "microtasks before macrotasks",
-      },
-      {
-        input: [[{ type: "sync", val: "1" }, { type: "sync", val: "2" }]],
-        expected: ["1", "2"],
-        label: "only sync",
-      },
-    ],
-    solution: `function promiseOrder(operations) {\n  const sync = [];\n  const micro = [];\n  const macro = [];\n  for (const op of operations) {\n    if (op.type === 'sync') sync.push(op.val);\n    else if (op.type === 'then') micro.push(op.val);\n    else macro.push(op.val);\n  }\n  return [...sync, ...micro, ...macro];\n}`,
-  },
-  {
     id: "js-microtask-nesting",
     title: "Nested Microtask Order",
     difficulty: "9-advanced-low",
     category: "JavaScript",
     description:
-      "When a microtask schedules another microtask, the inner one runs before any macrotask. Model this: given a tree of tasks where each task can have children (which are scheduled when the parent runs), flatten them in execution order. Sync tasks' children are scheduled immediately. Microtask children are queued after current microtask batch.",
+      "When a microtask schedules another microtask, the inner one runs before any macrotask. Given a tree of tasks where each task can have children (scheduled when the parent runs), flatten them in execution order. Microtask children are queued after current microtask batch. Macrotask children wait for the macro queue.",
     examples: [
-      'nestedMicrotasks({val:"A",type:"sync",children:[{val:"B",type:"microtask",children:[{val:"C",type:"microtask",children:[]}]},{val:"D",type:"macrotask",children:[]}]}) => ["A","B","C","D"]',
+      'nestedMicrotasks({val:"A",type:"sync",children:[{val:"B",type:"microtask",children:[]},{val:"D",type:"macrotask",children:[]}]}) => ["A","B","D"]',
     ],
     constraints: [
       "Process all microtasks (including newly added) before macrotasks",
@@ -1059,7 +912,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "10-advanced",
     category: "JavaScript",
     description:
-      "Trace through a promise chain and determine the final resolved value. Given a starting value and an array of transformations (each either {type:'then', fn:'double'|'add10'|'stringify'} or {type:'catch', fn:'default'}), compute the result. If a transformation throws (indicated by {type:'then', fn:'throw'}), subsequent thens are skipped until a catch.",
+      "Trace through a promise chain and determine the final resolved value. Given a starting value and an array of transformations (each either {type:'then', fn:'double'|'add10'|'stringify'|'throw'} or {type:'catch', fn:'default'}), compute the result. If a 'throw' occurs, subsequent thens are skipped until a catch.",
     examples: [
       'promiseChain(5, [{type:"then",fn:"double"},{type:"then",fn:"add10"}]) => 20',
     ],
@@ -1099,7 +952,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "10-advanced",
     category: "JavaScript",
     description:
-      "Implement a task scheduler that processes tasks respecting the event loop model. Given an array of tasks with {id, type: 'sync'|'micro'|'macro', spawns: [...task ids to schedule when this runs]}, compute the execution order. A spawned task inherits the type specified in the tasks array.",
+      "Implement a task scheduler that processes tasks respecting the event loop model. Given an array of tasks with {id, type: 'sync'|'micro'|'macro', spawns: [...task ids]}, compute the execution order. A spawned task inherits the type specified in the tasks array. Sync runs first, spawned microtasks run before existing macrotasks.",
     examples: [
       'asyncScheduler([{id:"A",type:"sync",spawns:["B"]},{id:"B",type:"micro",spawns:[]},{id:"C",type:"macro",spawns:[]}]) => ["A","B","C"]',
     ],
@@ -1129,47 +982,12 @@ export const javascriptChallenges: Challenge[] = [
     solution: `function asyncScheduler(tasks) {\n  const taskMap = {};\n  for (const t of tasks) taskMap[t.id] = t;\n  const result = [];\n  const microQueue = [];\n  const macroQueue = [];\n  const syncTasks = tasks.filter(t => t.type === 'sync');\n  const initialMicro = tasks.filter(t => t.type === 'micro' && !tasks.some(s => s.spawns.includes(t.id)));\n  const initialMacro = tasks.filter(t => t.type === 'macro' && !tasks.some(s => s.spawns.includes(t.id)));\n  function runTask(task) {\n    result.push(task.id);\n    for (const sid of task.spawns) {\n      const spawned = taskMap[sid];\n      if (spawned.type === 'micro') microQueue.push(spawned);\n      else macroQueue.push(spawned);\n    }\n  }\n  for (const t of syncTasks) runTask(t);\n  microQueue.push(...initialMicro);\n  macroQueue.push(...initialMacro);\n  while (microQueue.length) runTask(microQueue.shift());\n  while (macroQueue.length) {\n    runTask(macroQueue.shift());\n    while (microQueue.length) runTask(microQueue.shift());\n  }\n  return result;\n}`,
   },
   {
-    id: "js-queue-microtask",
-    title: "queueMicrotask Ordering",
-    difficulty: "10-advanced",
-    category: "JavaScript",
-    description:
-      "queueMicrotask and Promise.resolve().then() both schedule microtasks. Model the interleaving: given operations that queue microtasks and macrotasks at specific points, determine the output order. Each operation is {action: 'log'|'queueMicro'|'queueMacro', val: string, nested?: operation[]}.",
-    examples: [
-      'queueOrder([{action:"log",val:"A"},{action:"queueMicro",val:"B",nested:[]},{action:"log",val:"C"}]) => ["A","C","B"]',
-    ],
-    constraints: [
-      "Microtasks from queueMicrotask run after current sync completes",
-      "Nested operations within a microtask schedule more microtasks",
-    ],
-    functionName: "queueOrder",
-    starterCode: `function queueOrder(operations) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [[{ action: "log", val: "A" }, { action: "queueMicro", val: "B", nested: [] }, { action: "log", val: "C" }]],
-        expected: ["A", "C", "B"],
-        label: "micro after sync",
-      },
-      {
-        input: [[{ action: "log", val: "1" }, { action: "queueMicro", val: "2", nested: [{ action: "log", val: "3" }] }, { action: "queueMacro", val: "4", nested: [] }]],
-        expected: ["1", "2", "3", "4"],
-        label: "nested micro logs before macro",
-      },
-      {
-        input: [[{ action: "log", val: "X" }, { action: "queueMacro", val: "Y", nested: [] }, { action: "queueMicro", val: "Z", nested: [] }]],
-        expected: ["X", "Z", "Y"],
-        label: "micro before macro",
-      },
-    ],
-    solution: `function queueOrder(operations) {\n  const result = [];\n  const microQueue = [];\n  const macroQueue = [];\n  function processOps(ops) {\n    for (const op of ops) {\n      if (op.action === 'log') result.push(op.val);\n      else if (op.action === 'queueMicro') microQueue.push(op);\n      else macroQueue.push(op);\n    }\n  }\n  processOps(operations);\n  while (microQueue.length) {\n    const task = microQueue.shift();\n    result.push(task.val);\n    if (task.nested) processOps(task.nested);\n  }\n  while (macroQueue.length) {\n    const task = macroQueue.shift();\n    result.push(task.val);\n    if (task.nested) processOps(task.nested);\n    while (microQueue.length) {\n      const micro = microQueue.shift();\n      result.push(micro.val);\n      if (micro.nested) processOps(micro.nested);\n    }\n  }\n  return result;\n}`,
-  },
-  {
     id: "js-promise-allsettled",
     title: "Promise.allSettled Simulation",
     difficulty: "10-advanced",
     category: "JavaScript",
     description:
-      "Simulate Promise.allSettled behavior. Given an array of results, each either {status:'fulfilled', value: any} or {status:'rejected', reason: string}, return the allSettled result array. Also handle transformation: given a mapper function name, apply it to fulfilled values only.",
+      "Simulate Promise.allSettled behavior. Given an array of results (each {status:'fulfilled', value} or {status:'rejected', reason}), apply a mapper function to fulfilled values only. Return the transformed allSettled result array.",
     examples: [
       'allSettledSim([{status:"fulfilled",value:1},{status:"rejected",reason:"err"}], "double") => [{status:"fulfilled",value:2},{status:"rejected",reason:"err"}]',
     ],
@@ -1206,11 +1024,11 @@ export const javascriptChallenges: Challenge[] = [
   // ── Level 11 ──
   {
     id: "js-basic-generator",
-    title: "Generator Basics",
+    title: "Generator Protocol Simulation",
     difficulty: "11-advanced-high",
     category: "JavaScript",
     description:
-      "Simulate a generator that yields values one at a time. Given an array of values and a number of next() calls to make, return an array of the yielded results. Each result should be {value, done}.",
+      "Simulate a generator that yields values one at a time. Given an array of values and a number of next() calls to make, return an array of the yielded results. Each result is {value, done}. After all values are yielded, return {value: undefined, done: true}.",
     examples: [
       'genBasic([1,2,3], 4) => [{value:1,done:false},{value:2,done:false},{value:3,done:false},{value:undefined,done:true}]',
     ],
@@ -1240,17 +1058,16 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-custom-iterator",
-    title: "Custom Iterator Protocol",
+    title: "Range Iterator",
     difficulty: "11-advanced-high",
     category: "JavaScript",
     description:
-      "Implement the iterator protocol for a range. Given start, end, and step, create an object that follows the iterator protocol (has a next() method). Return an array of all values produced by calling next() until done is true.",
+      "Given start, end, and step, create a range and return an array of all values from start to end (inclusive if step lands exactly on it).",
     examples: [
       "rangeIterator(1, 5, 1) => [1, 2, 3, 4, 5]",
       "rangeIterator(0, 10, 3) => [0, 3, 6, 9]",
     ],
     constraints: [
-      "Follow the iterator protocol: next() returns {value, done}",
       "Include the end value if step lands exactly on it",
     ],
     functionName: "rangeIterator",
@@ -1265,11 +1082,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-infinite-generator",
-    title: "Infinite Generator with Take",
+    title: "Infinite Sequence Generator",
     difficulty: "11-advanced-high",
     category: "JavaScript",
     description:
-      "Simulate an infinite generator pattern. Given a generator type ('naturals', 'fibonacci', 'powers2') and a count n, return the first n values that would be yielded by the infinite generator.",
+      "Simulate an infinite generator pattern. Given a generator type ('naturals', 'fibonacci', 'powers2') and a count n, return the first n values.",
     examples: [
       "infiniteGen('naturals', 5) => [0, 1, 2, 3, 4]",
       "infiniteGen('fibonacci', 7) => [0, 1, 1, 2, 3, 5, 8]",
@@ -1291,71 +1108,12 @@ export const javascriptChallenges: Challenge[] = [
 
   // ── Level 12 ──
   {
-    id: "js-generator-delegation",
-    title: "Generator Delegation (yield*)",
-    difficulty: "12-expert-low",
-    category: "JavaScript",
-    description:
-      "yield* delegates to another generator. Simulate this: given an array of sub-sequences (each an array of values), flatten them as if each sub-sequence is a delegated generator. The main generator yields from each sub-generator in order.",
-    examples: [
-      "yieldStar([[1,2],[3,4],[5]]) => [1,2,3,4,5]",
-    ],
-    constraints: [
-      "Process sub-generators in order",
-      "Flatten one level only",
-    ],
-    functionName: "yieldStar",
-    starterCode: `function yieldStar(subGenerators) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[[1, 2], [3, 4], [5]]], expected: [1, 2, 3, 4, 5], label: "three sub-generators" },
-      { input: [[[], [1], []]], expected: [1], label: "empty sub-generators" },
-      { input: [[[1, 2, 3]]], expected: [1, 2, 3], label: "single sub-generator" },
-      { input: [[]], expected: [], label: "no sub-generators" },
-    ],
-    solution: `function yieldStar(subGenerators) {\n  const result = [];\n  for (const sub of subGenerators) {\n    for (const val of sub) result.push(val);\n  }\n  return result;\n}`,
-  },
-  {
-    id: "js-async-generator",
-    title: "Async Generator Pattern",
-    difficulty: "12-expert-low",
-    category: "JavaScript",
-    description:
-      "Simulate an async generator that yields values with delays. Given an array of {value, delay} objects (sorted by delay), determine the order values would be yielded if we use for-await-of (sequential, respecting order). Return the values in yield order.",
-    examples: [
-      'asyncGen([{value:"a",delay:100},{value:"b",delay:50},{value:"c",delay:200}]) => ["a","b","c"]',
-    ],
-    constraints: [
-      "Async generators yield in sequence, not by completion time",
-      "Order is determined by position, not delay",
-    ],
-    functionName: "asyncGen",
-    starterCode: `function asyncGen(items) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [[{ value: "a", delay: 100 }, { value: "b", delay: 50 }, { value: "c", delay: 200 }]],
-        expected: ["a", "b", "c"],
-        label: "sequential yield order",
-      },
-      {
-        input: [[{ value: 1, delay: 300 }, { value: 2, delay: 100 }]],
-        expected: [1, 2],
-        label: "order preserved despite delays",
-      },
-      {
-        input: [[{ value: "x", delay: 0 }]],
-        expected: ["x"],
-        label: "single item",
-      },
-    ],
-    solution: `function asyncGen(items) {\n  return items.map(item => item.value);\n}`,
-  },
-  {
     id: "js-iterator-compose",
-    title: "Composable Iterators",
+    title: "Composable Iterator Pipeline",
     difficulty: "12-expert-low",
     category: "JavaScript",
     description:
-      "Build composable iterator operations: map, filter, take. Given an array of values and a pipeline of operations [{op:'map',fn:'double'},{op:'filter',fn:'isEven'},{op:'take',n:3}], apply them lazily (in pipeline order) and return the result.",
+      "Build composable iterator operations: map, filter, take. Given an array of values and a pipeline of operations [{op:'map',fn:'double'},{op:'filter',fn:'isEven'},{op:'take',n:3}], apply them in pipeline order and return the result.",
     examples: [
       "iterPipeline([1,2,3,4,5,6], [{op:'map',fn:'double'},{op:'take',n:3}]) => [2,4,6]",
     ],
@@ -1386,11 +1144,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-coroutine",
-    title: "Generator Coroutine",
+    title: "Generator Coroutine Simulation",
     difficulty: "12-expert-low",
     category: "JavaScript",
     description:
-      "Generators can receive values via next(value). Simulate a coroutine: given an initial value and an array of values to send, track what each yield expression evaluates to. The generator doubles the received value and yields it. Return all yielded values.",
+      "Generators can receive values via next(value). Simulate a coroutine: given an initial value and an array of values to send, the generator doubles each received value and yields it. Return all yielded values (including the initial doubled value).",
     examples: [
       "coroutine(1, [10, 20, 30]) => [2, 20, 40, 60]",
     ],
@@ -1419,7 +1177,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "13-expert",
     category: "JavaScript",
     description:
-      "Simulate a Proxy set trap that validates property assignments. Given a schema {propName: 'string'|'number'|'boolean'} and a list of assignments [{prop, value}], determine which assignments would succeed and which would be rejected. Return an array of booleans.",
+      "Simulate a Proxy set trap that validates property assignments. Given a schema {propName: 'string'|'number'|'boolean'} and a list of assignments [{prop, value}], determine which would succeed (type matches) and which would be rejected. Unknown props are allowed. Return an array of booleans.",
     examples: [
       'proxyValidate({name:"string",age:"number"}, [{prop:"name",value:"Alice"},{prop:"age",value:"old"}]) => [true, false]',
     ],
@@ -1454,7 +1212,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "13-expert",
     category: "JavaScript",
     description:
-      "Simulate a Proxy get trap that logs property accesses. Given an object and a sequence of property accesses (strings), return an array of {prop, value, exists} for each access. If the property doesn't exist, value should be undefined and exists should be false.",
+      "Simulate a Proxy get trap that logs property accesses. Given an object and a sequence of property accesses, return an array of {prop, value, exists} for each access.",
     examples: [
       'proxyLog({a:1,b:2}, ["a","c","b"]) => [{prop:"a",value:1,exists:true},{prop:"c",value:undefined,exists:false},{prop:"b",value:2,exists:true}]',
     ],
@@ -1485,11 +1243,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-property-descriptors",
-    title: "Property Descriptors",
+    title: "Property Descriptor Permissions",
     difficulty: "13-expert",
     category: "JavaScript",
     description:
-      "Given an object definition with property descriptors (writable, enumerable, configurable), determine which operations would succeed. Input: descriptors map and operations array [{op:'write'|'delete'|'enumerate', prop}]. Return results: for 'write', whether it succeeds; for 'delete', whether it succeeds; for 'enumerate', whether the prop appears.",
+      "Given an object definition with property descriptors (writable, enumerable, configurable) and operations [{op:'write'|'delete'|'enumerate', prop}], determine which operations would succeed. Return an array of booleans.",
     examples: [
       'propDescriptors({x:{writable:true,enumerable:true,configurable:true}}, [{op:"write",prop:"x"}]) => [true]',
     ],
@@ -1527,7 +1285,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "14-expert-high",
     category: "JavaScript",
     description:
-      "Simulate Reflect API operations. Given an object and a sequence of Reflect operations ({method: 'get'|'set'|'has'|'deleteProperty'|'ownKeys', args: [...]}), return the result of each operation.",
+      "Simulate Reflect API operations. Given an object and a sequence of Reflect operations ({method: 'get'|'set'|'has'|'deleteProperty'|'ownKeys', args}), return the result of each operation. Operations mutate the object in sequence.",
     examples: [
       'reflectOps({a:1}, [{method:"has",args:["a"]},{method:"get",args:["a"]}]) => [true, 1]',
     ],
@@ -1560,12 +1318,12 @@ export const javascriptChallenges: Challenge[] = [
     solution: `function reflectOps(obj, operations) {\n  const result = [];\n  for (const op of operations) {\n    switch (op.method) {\n      case 'get': result.push(obj[op.args[0]]); break;\n      case 'set': obj[op.args[0]] = op.args[1]; result.push(true); break;\n      case 'has': result.push(op.args[0] in obj); break;\n      case 'deleteProperty': delete obj[op.args[0]]; result.push(true); break;\n      case 'ownKeys': result.push(Object.keys(obj)); break;\n    }\n  }\n  return result;\n}`,
   },
   {
-    id: "js-proxy-revocable",
+    id: "js-revocable-proxy",
     title: "Revocable Proxy",
     difficulty: "14-expert-high",
     category: "JavaScript",
     description:
-      "Simulate a revocable proxy. Given an object and a sequence of operations, some of which include a 'revoke' action, determine the results. After revocation, all subsequent operations should return 'REVOKED'. Return the result of each operation.",
+      "Simulate a revocable proxy. Given an object and a sequence of operations (including 'revoke'), after revocation all subsequent operations return 'REVOKED'. Return the result of each operation.",
     examples: [
       'revocableProxy({a:1}, [{op:"get",prop:"a"},{op:"revoke"},{op:"get",prop:"a"}]) => [1, "REVOKED", "REVOKED"]',
     ],
@@ -1596,11 +1354,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-observable-proxy",
-    title: "Observable Object with Proxy",
+    title: "Observable Object",
     difficulty: "14-expert-high",
     category: "JavaScript",
     description:
-      "Create an observable pattern using proxy concepts. Given an initial object, a series of mutations, and a list of 'watched' properties, return a log of all changes to watched properties. Each log entry is {prop, oldValue, newValue}.",
+      "Create an observable pattern: given an initial object, a list of 'watched' properties, and a series of mutations, return a log of all changes to watched properties. Each log entry is {prop, oldValue, newValue}.",
     examples: [
       'observeChanges({a:1,b:2}, ["a"], [{prop:"a",value:10},{prop:"b",value:20}]) => [{prop:"a",oldValue:1,newValue:10}]',
     ],
@@ -1631,11 +1389,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-meta-define-property",
-    title: "Object.defineProperty Simulation",
+    title: "Computed Property Simulation",
     difficulty: "14-expert-high",
     category: "JavaScript",
     description:
-      "Simulate Object.defineProperty with getters and setters. Given an object and a computed property definition (a property whose get returns the sum of two other properties), apply a series of sets and gets. Return the get results.",
+      "Simulate computed properties with getters. Given an object, a computed property name, dependency property names (whose sum computes the value), and a series of set/get operations, return the get results. The computed property always reflects current values.",
     examples: [
       'definePropertySim({a:1,b:2}, "sum", ["a","b"], [{op:"get",prop:"sum"},{op:"set",prop:"a",val:10},{op:"get",prop:"sum"}]) => [3, 12]',
     ],
@@ -1667,11 +1425,11 @@ export const javascriptChallenges: Challenge[] = [
   // ── Level 15 ──
   {
     id: "js-weakmap-cache",
-    title: "WeakMap Cache Pattern",
+    title: "Cache with Hit/Miss Tracking",
     difficulty: "15-master-low",
     category: "JavaScript",
     description:
-      "WeakMaps are ideal for caching computed data associated with objects without preventing garbage collection. Simulate a WeakMap-style cache: given a series of operations on keyed objects, track which objects have cached values. Return cache hits and misses for lookup operations.",
+      "Simulate a cache with set/get/delete operations. For each 'get' operation, return {key, hit, val} indicating whether the key was found. Return only results for 'get' operations.",
     examples: [
       'weakCache([{op:"set",key:"obj1",val:10},{op:"get",key:"obj1"},{op:"get",key:"obj2"}]) => [{key:"obj1",hit:true,val:10},{key:"obj2",hit:false,val:null}]',
     ],
@@ -1702,11 +1460,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-weakset-tracking",
-    title: "WeakSet Object Tracking",
+    title: "Deduplication Tracker",
     difficulty: "15-master-low",
     category: "JavaScript",
     description:
-      "WeakSets can track whether an object has been 'seen' without preventing GC. Simulate a deduplication tracker: given an array of items (some with the same id), mark items as 'seen' on first encounter and 'duplicate' on subsequent encounters. Return the classification for each item.",
+      "Simulate a deduplication tracker: given an array of items (some with the same id), mark items as 'new' on first encounter and 'duplicate' on subsequent encounters. Return the classification for each item.",
     examples: [
       'weakTrack([{id:1},{id:2},{id:1}]) => ["new","new","duplicate"]',
     ],
@@ -1746,7 +1504,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "15-master-low",
     category: "JavaScript",
     description:
-      "WeakRef allows holding a weak reference to an object. Simulate a cache that uses WeakRef-like behavior: objects can be 'collected' (removed from the cache silently). Given a sequence of set, collect (simulate GC), and get operations, return the get results.",
+      "Simulate a cache where objects can be 'collected' (simulating GC). Given set, collect, and get operations, after a 'collect' the key's value becomes undefined. Return results for get operations only.",
     examples: [
       'weakRefCache([{op:"set",key:"a",val:1},{op:"collect",key:"a"},{op:"get",key:"a"}]) => [undefined]',
     ],
@@ -1779,11 +1537,11 @@ export const javascriptChallenges: Challenge[] = [
   // ── Level 16 ──
   {
     id: "js-finalization-registry",
-    title: "FinalizationRegistry Pattern",
+    title: "Finalization Registry Pattern",
     difficulty: "16-master",
     category: "JavaScript",
     description:
-      "FinalizationRegistry lets you request a callback when an object is garbage collected. Simulate this: given a sequence of object registrations (with cleanup callbacks) and GC events, determine which cleanup callbacks would fire and in what order. Return the cleanup messages.",
+      "Simulate a FinalizationRegistry: given object registrations (with cleanup messages) and GC events, determine which cleanup callbacks fire. 'unregister' prevents the callback. Return the cleanup messages in order.",
     examples: [
       'finalizationSim([{op:"register",id:"obj1",msg:"cleaned obj1"},{op:"gc",id:"obj1"}]) => ["cleaned obj1"]',
     ],
@@ -1818,7 +1576,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "16-master",
     category: "JavaScript",
     description:
-      "Detect potential memory leaks in a simulated application. Given a sequence of object allocations and deallocations, identify objects that are allocated but never deallocated (leaks). Also detect objects that reference deallocated objects (dangling references). Return {leaks: string[], dangling: string[]}.",
+      "Detect potential memory leaks. Given object allocations (with optional reference lists) and deallocations, identify: leaks (allocated but never deallocated) and dangling references (live objects referencing deallocated objects). Return {leaks: string[], dangling: string[]} (sorted).",
     examples: [
       'memoryLeaks([{op:"alloc",id:"a"},{op:"alloc",id:"b",refs:["a"]},{op:"dealloc",id:"a"}]) => {leaks:["b"],dangling:["b"]}',
     ],
@@ -1853,13 +1611,12 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "16-master",
     category: "JavaScript",
     description:
-      "Implement a simple reference counting garbage collector. Given object allocations with reference relationships and explicit reference drops, determine which objects are collectible (reference count reaches 0). Return the ids of collectible objects in the order they become collectible.",
+      "Implement a simple reference counting garbage collector. Given object allocations, reference additions (ref), and reference removals (unref), determine which objects become collectible (refcount reaches 0). Return their ids in the order they become collectible.",
     examples: [
       'refCountGC([{op:"alloc",id:"a"},{op:"ref",from:"root",to:"a"},{op:"unref",from:"root",to:"a"}]) => ["a"]',
     ],
     constraints: [
       "Object starts with refcount 0 unless referenced",
-      "Only 'alloc' + 'ref' creates a reference, 'unref' removes one",
       "Collectible when refcount drops to 0",
     ],
     functionName: "refCountGC",
@@ -1889,7 +1646,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "16-master",
     category: "JavaScript",
     description:
-      "Detect circular references in an object graph. Given an adjacency list representing object references, find all objects that are part of a circular reference chain. Return the ids of objects in cycles, sorted alphabetically.",
+      "Detect circular references in an object graph. Given an adjacency list representing object references, find all objects that are part of a circular reference chain. Return their ids sorted alphabetically.",
     examples: [
       'circularRefs({a:["b"],b:["a"],c:["d"],d:[]}) => ["a","b"]',
     ],
@@ -1925,17 +1682,17 @@ export const javascriptChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 17-18: SharedArrayBuffer, Atomics, Structured Clone
+  // LEVEL 17-18: Concurrency, Atomics, Message Passing
   // ══════════════════════════════════════════════════════
 
   // ── Level 17 ──
   {
     id: "js-structured-clone",
-    title: "Structured Clone Algorithm",
+    title: "Structured Clone Type Checker",
     difficulty: "17-master-high",
     category: "JavaScript",
     description:
-      "The structured clone algorithm can deep-clone most JS values but fails on functions, DOM nodes, and symbols. Given an object description with property types, determine which properties can be cloned and which would throw. Return {cloneable: string[], nonCloneable: string[]}.",
+      "The structured clone algorithm can deep-clone most values but fails on functions, DOM nodes, and symbols. Given an object description with property types, classify each as cloneable or not. Return {cloneable: string[], nonCloneable: string[]} (sorted).",
     examples: [
       'structuredCloneCheck({a:"number",b:"function",c:"string"}) => {cloneable:["a","c"],nonCloneable:["b"]}',
     ],
@@ -1971,11 +1728,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-transferable",
-    title: "Transferable Objects",
+    title: "Transferable Object Simulation",
     difficulty: "17-master-high",
     category: "JavaScript",
     description:
-      "When posting messages between workers, transferable objects (ArrayBuffer, MessagePort, etc.) are moved, not copied - the sender loses access. Simulate this: given a sender's resources and a transfer operation, determine what resources remain on each side after transfer.",
+      "When posting messages between workers, transferable objects are moved, not copied. Simulate this: given a sender's and receiver's resources and a list of resources to transfer, return the state after transfer.",
     examples: [
       'transfer({sender:["buf1","buf2","data"],receiver:[]}, ["buf1"]) => {sender:["buf2","data"],receiver:["buf1"]}',
     ],
@@ -2015,7 +1772,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "17-master-high",
     category: "JavaScript",
     description:
-      "Simulate Atomics operations on a shared array. Atomics ensure operations are indivisible. Given an initial shared array and a sequence of atomic operations ({op: 'add'|'sub'|'load'|'store'|'compareExchange', index, value, expected?}), compute the results. Each op returns the old value at that index (except store which returns the stored value).",
+      "Simulate Atomics operations on a shared array. Operations: add/sub return the OLD value before the operation; load returns current value; store returns the new value; compareExchange sets value only if current === expected, returns old value.",
     examples: [
       'atomicsSim([0,0,0], [{op:"add",index:0,value:5},{op:"load",index:0}]) => [0, 5]',
     ],
@@ -2059,7 +1816,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "18-grandmaster",
     category: "JavaScript",
     description:
-      "Detect potential race conditions in concurrent access patterns. Given an array of operations from multiple 'threads' [{thread, op: 'read'|'write', variable}], determine if there are conflicting accesses (a write and any other access to the same variable from different threads without synchronization). Return the conflicting variable names.",
+      "Detect potential race conditions in concurrent access patterns. Given operations from multiple threads [{thread, op: 'read'|'write', variable}], determine which variables have conflicting accesses (a write and any other access from a different thread). Return conflicting variable names sorted.",
     examples: [
       'raceDetect([{thread:1,op:"write",variable:"x"},{thread:2,op:"read",variable:"x"}]) => ["x"]',
     ],
@@ -2099,7 +1856,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "18-grandmaster",
     category: "JavaScript",
     description:
-      "Simulate a mutex (mutual exclusion lock) for shared resources. Given a sequence of lock/unlock/access operations from multiple threads, determine which access operations succeed (have the lock) and which would deadlock or fail. Return the result of each access: 'ok' if the thread holds the lock, 'blocked' otherwise.",
+      "Simulate a mutex for shared resources. Given lock/unlock/access operations from multiple threads, determine which access operations succeed ('ok' if the thread holds the lock) or are 'blocked'. Return results for access operations only.",
     examples: [
       'mutexSim([{thread:1,op:"lock"},{thread:1,op:"access"},{thread:2,op:"access"},{thread:1,op:"unlock"}]) => ["ok","blocked"]',
     ],
@@ -2129,36 +1886,12 @@ export const javascriptChallenges: Challenge[] = [
     solution: `function mutexSim(operations) {\n  let lockedBy = null;\n  const results = [];\n  for (const op of operations) {\n    if (op.op === 'lock' && lockedBy === null) lockedBy = op.thread;\n    else if (op.op === 'unlock' && lockedBy === op.thread) lockedBy = null;\n    else if (op.op === 'access') results.push(lockedBy === op.thread ? 'ok' : 'blocked');\n  }\n  return results;\n}`,
   },
   {
-    id: "js-spinlock-vs-wait",
-    title: "Spinlock vs Atomics.wait",
-    difficulty: "18-grandmaster",
-    category: "JavaScript",
-    description:
-      "Compare spinlock (busy-wait) vs Atomics.wait (blocking wait) patterns. Given a shared counter and a sequence of increment operations from multiple 'threads', simulate both approaches. For spinlock, count the total 'spins' (retry attempts). For wait, count the 'wake' signals needed. Return {spinCount, wakeCount}.",
-    examples: [
-      'spinVsWait(3, 2) => {spinCount:3,wakeCount:3}',
-    ],
-    constraints: [
-      "With n threads each doing 1 increment, there are n total increments",
-      "Spinlock: each contended access costs 1 spin",
-      "Wait: each completed increment requires 1 wake signal",
-    ],
-    functionName: "spinVsWait",
-    starterCode: `function spinVsWait(numIncrements, numThreads) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [3, 2], expected: { spinCount: 3, wakeCount: 3 }, label: "3 increments 2 threads" },
-      { input: [1, 1], expected: { spinCount: 0, wakeCount: 1 }, label: "single thread no contention" },
-      { input: [4, 4], expected: { spinCount: 6, wakeCount: 4 }, label: "4 increments 4 threads" },
-    ],
-    solution: `function spinVsWait(numIncrements, numThreads) {\n  const spinCount = numIncrements > 1 ? (numIncrements * (numIncrements - 1)) / 2 : 0;\n  // Actually simplified: contention = n*(n-1)/2 for n increments\n  // But let's use simpler model: spins = n choose 2\n  return {\n    spinCount: (numIncrements * (numIncrements - 1)) / 2,\n    wakeCount: numIncrements,\n  };\n}`,
-  },
-  {
     id: "js-message-channel",
     title: "MessageChannel Communication",
     difficulty: "18-grandmaster",
     category: "JavaScript",
     description:
-      "Simulate MessageChannel communication between two ports. Port1 sends messages that Port2 receives and vice versa. Given a sequence of send operations [{from:'port1'|'port2', message}], determine what each port's message queue contains after all operations. Return {port1Queue: string[], port2Queue: string[]}.",
+      "Simulate MessageChannel communication between two ports. Messages sent from port1 arrive at port2 and vice versa. Given send operations [{from, message}], return what each port's queue contains after all operations.",
     examples: [
       'messageChannel([{from:"port1",message:"hello"},{from:"port2",message:"world"}]) => {port1Queue:["world"],port2Queue:["hello"]}',
     ],
@@ -2195,11 +1928,11 @@ export const javascriptChallenges: Challenge[] = [
   // ── Level 19 ──
   {
     id: "js-hidden-classes",
-    title: "V8 Hidden Classes",
+    title: "Hidden Class Grouping",
     difficulty: "19-legendary",
     category: "JavaScript",
     description:
-      "V8 creates hidden classes (shapes/maps) for objects. Objects with the same property additions in the same order share hidden classes. Given an array of object creation sequences (each a list of property names added in order), group objects that would share the same hidden class. Return groups as arrays of indices.",
+      "V8 creates hidden classes (shapes) for objects. Objects with the same property additions in the same order share hidden classes. Given an array of object creation sequences (each a list of property names added in order), group objects that would share the same hidden class. Return groups as arrays of indices, sorted by first index.",
     examples: [
       'hiddenClasses([["a","b"],["a","b"],["b","a"],["a","c"]]) => [[0,1],[2],[3]]',
     ],
@@ -2236,13 +1969,13 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-inline-caching",
-    title: "Inline Cache Hits",
+    title: "Inline Cache State Tracker",
     difficulty: "19-legendary",
     category: "JavaScript",
     description:
-      "V8 uses inline caching to speed up property lookups. A monomorphic IC handles one shape, polymorphic handles 2-4, and megamorphic handles 5+. Given a sequence of object shapes (property keys as arrays) used at a call site, classify the IC state at each step and count transitions.",
+      "V8 uses inline caching for property lookups. Given a sequence of object shapes used at a call site, classify the IC state at each step: 1 unique shape = 'mono' (monomorphic), 2-4 = 'poly' (polymorphic), 5+ = 'mega' (megamorphic).",
     examples: [
-      'inlineCache([["a"],["a"],["a","b"],["a","b"],["c"]]) => [{state:"mono",shape:["a"]},{state:"mono",shape:["a"]},{state:"poly",shapes:2},{state:"poly",shapes:2},{state:"poly",shapes:3}]',
+      'inlineCache([["a"],["a"],["b"]]) => ["mono","mono","poly"]',
     ],
     constraints: [
       "1 unique shape = monomorphic",
@@ -2276,7 +2009,7 @@ export const javascriptChallenges: Challenge[] = [
     difficulty: "19-legendary",
     category: "JavaScript",
     description:
-      "V8 optimizes 'hot' functions but deoptimizes when assumptions are violated. Given a function's expected parameter type and a sequence of call arguments, determine at which call the JIT would deoptimize (first call with a different type than previous calls). Return the 0-based index of the deopt call, or -1 if no deopt occurs.",
+      "V8 optimizes 'hot' functions but deoptimizes when type assumptions are violated. Given a sequence of call argument types, return the 0-based index of the first call with a different type than the initial call (triggering deopt), or -1 if no deopt occurs.",
     examples: [
       'deoptDetect(["number","number","string","number"]) => 2',
     ],
@@ -2294,50 +2027,15 @@ export const javascriptChallenges: Challenge[] = [
     ],
     solution: `function deoptDetect(callTypes) {\n  if (callTypes.length === 0) return -1;\n  const initial = callTypes[0];\n  for (let i = 1; i < callTypes.length; i++) {\n    if (callTypes[i] !== initial) return i;\n  }\n  return -1;\n}`,
   },
-  {
-    id: "js-optimization-hints",
-    title: "V8 Optimization Checklist",
-    difficulty: "19-legendary",
-    category: "JavaScript",
-    description:
-      "Analyze code patterns for V8 optimization friendliness. Given an array of code patterns (strings), classify each as 'optimizable' or 'deoptimizable'. Patterns that cause deopt: 'arguments' usage in hot code, 'delete' on objects, 'with' statement, 'eval', hidden class changes, try-catch in hot loops (legacy concern), and 'for-in' on non-plain objects.",
-    examples: [
-      'optimizationCheck(["delete obj.prop","obj.newProp = 1","eval(code)","x + y"]) => ["deoptimizable","deoptimizable","deoptimizable","optimizable"]',
-    ],
-    constraints: [
-      "Deopt patterns: delete, eval, with, arguments leak, hidden class change (adding props dynamically)",
-      "Optimizable: arithmetic, property access on stable shapes, standard loops",
-    ],
-    functionName: "optimizationCheck",
-    starterCode: `function optimizationCheck(patterns) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [["delete obj.prop", "x + y", "eval(code)", "for (let i=0; i<n; i++)"]],
-        expected: ["deoptimizable", "optimizable", "deoptimizable", "optimizable"],
-        label: "mixed patterns",
-      },
-      {
-        input: [["with(obj){}", "arguments[0]", "obj.x = 1"]],
-        expected: ["deoptimizable", "deoptimizable", "deoptimizable"],
-        label: "all deoptimizable",
-      },
-      {
-        input: [["arr.push(1)", "arr[0]", "Math.max(a,b)"]],
-        expected: ["optimizable", "optimizable", "optimizable"],
-        label: "all optimizable",
-      },
-    ],
-    solution: `function optimizationCheck(patterns) {\n  const deoptPatterns = ['delete ', 'eval', 'with', 'arguments', 'obj.newProp', 'obj.x ='];\n  return patterns.map(p => {\n    const isDeopt = deoptPatterns.some(dp => p.includes(dp));\n    return isDeopt ? 'deoptimizable' : 'optimizable';\n  });\n}`,
-  },
 
   // ── Level 20 ──
   {
     id: "js-jit-pipeline",
-    title: "JIT Compilation Pipeline",
+    title: "JIT Compilation Tier Tracker",
     difficulty: "20-impossible",
     category: "JavaScript",
     description:
-      "V8's JIT pipeline: Ignition (interpreter) -> Sparkplug (baseline) -> Maglev (mid-tier) -> Turbofan (optimizing). Given a function's call count history and feedback, determine what tier it's at. Thresholds: <10 = Ignition, 10-99 = Sparkplug, 100-999 = Maglev, 1000+ = Turbofan. But deopt events drop it back to Ignition. Return the tier at each checkpoint.",
+      "V8's JIT pipeline: Ignition (interpreter) -> Sparkplug (baseline) -> Maglev (mid-tier) -> Turbofan (optimizing). Given checkpoints with call counts (and optional deopt flag), determine the tier at each checkpoint. Thresholds: <10 = Ignition, 10-99 = Sparkplug, 100-999 = Maglev, 1000+ = Turbofan. Deopt resets to Ignition.",
     examples: [
       'jitPipeline([{calls:5},{calls:50},{calls:500},{calls:1500}]) => ["Ignition","Sparkplug","Maglev","Turbofan"]',
     ],
@@ -2367,49 +2065,14 @@ export const javascriptChallenges: Challenge[] = [
     solution: `function jitPipeline(checkpoints) {\n  return checkpoints.map(cp => {\n    if (cp.deopt) return 'Ignition';\n    if (cp.calls >= 1000) return 'Turbofan';\n    if (cp.calls >= 100) return 'Maglev';\n    if (cp.calls >= 10) return 'Sparkplug';\n    return 'Ignition';\n  });\n}`,
   },
   {
-    id: "js-monomorphic-ops",
-    title: "Monomorphic Operation Design",
-    difficulty: "20-impossible",
-    category: "JavaScript",
-    description:
-      "Design monomorphic-friendly code. Given a set of operations that mix types (polymorphic) and a target operation, restructure the operations to be monomorphic (same type throughout). Group operations by type and return the groups. This is how V8-friendly code should separate hot paths by type.",
-    examples: [
-      'monoDesign([{op:"add",types:["number","number"]},{op:"add",types:["string","string"]},{op:"add",types:["number","number"]}]) => {number:[[0,2]],string:[[1]]}',
-    ],
-    constraints: [
-      "Group by the primary operand type (first type in types array)",
-      "Return indices grouped by type",
-    ],
-    functionName: "monoDesign",
-    starterCode: `function monoDesign(operations) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [[{ op: "add", types: ["number", "number"] }, { op: "add", types: ["string", "string"] }, { op: "add", types: ["number", "number"] }]],
-        expected: { number: [0, 2], string: [1] },
-        label: "separate number and string adds",
-      },
-      {
-        input: [[{ op: "compare", types: ["number"] }, { op: "compare", types: ["number"] }, { op: "compare", types: ["string"] }]],
-        expected: { number: [0, 1], string: [2] },
-        label: "group comparisons",
-      },
-      {
-        input: [[{ op: "x", types: ["object"] }, { op: "x", types: ["object"] }]],
-        expected: { object: [0, 1] },
-        label: "already monomorphic",
-      },
-    ],
-    solution: `function monoDesign(operations) {\n  const groups = {};\n  operations.forEach((op, i) => {\n    const type = op.types[0];\n    if (!groups[type]) groups[type] = [];\n    groups[type].push(i);\n  });\n  return groups;\n}`,
-  },
-  {
     id: "js-escape-analysis",
     title: "Escape Analysis",
     difficulty: "20-impossible",
     category: "JavaScript",
     description:
-      "V8's Turbofan performs escape analysis to determine if an object can be stack-allocated (doesn't 'escape' the function). Given a function description as an array of operations, determine if each object allocation escapes. An object escapes if it's returned, assigned to an outer scope variable, or passed to an external function. Return {escaped: string[], stackAllocatable: string[]}.",
+      "V8's Turbofan performs escape analysis to determine if an object can be stack-allocated. An object 'escapes' if it's returned, stored globally, or passed to an external function. Given a function's operations (alloc, use, return, global, external), classify each allocation as escaped or stackAllocatable.",
     examples: [
-      'escapeAnalysis([{op:"alloc",id:"a"},{op:"use",id:"a"},{op:"return",id:"a"},{op:"alloc",id:"b"},{op:"use",id:"b"}]) => {escaped:["a"],stackAllocatable:["b"]}',
+      'escapeAnalysis([{op:"alloc",id:"a"},{op:"return",id:"a"},{op:"alloc",id:"b"},{op:"use",id:"b"}]) => {escaped:["a"],stackAllocatable:["b"]}',
     ],
     constraints: [
       "Escaped: returned, stored in global, passed to unknown function",
@@ -2438,11 +2101,11 @@ export const javascriptChallenges: Challenge[] = [
   },
   {
     id: "js-turbofan-speculate",
-    title: "Turbofan Speculative Optimization",
+    title: "Speculative Type Optimization",
     difficulty: "20-impossible",
     category: "JavaScript",
     description:
-      "Turbofan speculates on types based on feedback from Ignition. Given type feedback (observed types for each parameter) and actual call arguments, determine if each call matches the speculation or would trigger a deopt+bailout. Return an array of {call, status: 'speculated'|'bailout'}.",
+      "Turbofan speculates on types based on profiling feedback. Given type feedback (expected parameter type) and actual call arguments, determine if each call matches the speculation ('speculated') or would trigger a bailout. Return an array of {call, status}.",
     examples: [
       'speculate({param:"number"}, [{val:5,type:"number"},{val:"hi",type:"string"}]) => [{call:0,status:"speculated"},{call:1,status:"bailout"}]',
     ],
@@ -2470,209 +2133,5 @@ export const javascriptChallenges: Challenge[] = [
       },
     ],
     solution: `function speculate(feedback, calls) {\n  return calls.map((call, i) => ({\n    call: i,\n    status: call.type === feedback.param ? 'speculated' : 'bailout',\n  }));\n}`,
-  },
-
-  // ── Additional challenges to reach 80+ ──
-
-  {
-    id: "js-typeof-quirks",
-    title: "typeof Quirks",
-    difficulty: "1-beginner",
-    category: "JavaScript",
-    description:
-      "JavaScript's typeof operator has well-known quirks. Given an array of value descriptions (strings like 'null', 'undefined', 'function', 'array', 'object', 'number', 'NaN', 'string', 'boolean'), return what typeof would return for each.",
-    examples: [
-      'typeofQuirks(["null","array","function"]) => ["object","object","function"]',
-    ],
-    constraints: [
-      "typeof null === 'object' is a famous bug",
-      "typeof [] === 'object'",
-      "typeof NaN === 'number'",
-    ],
-    functionName: "typeofQuirks",
-    starterCode: `function typeofQuirks(values) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [["null", "undefined", "function", "array"]],
-        expected: ["object", "undefined", "function", "object"],
-        label: "classic quirks",
-      },
-      {
-        input: [["NaN", "number", "string", "boolean"]],
-        expected: ["number", "number", "string", "boolean"],
-        label: "NaN is a number",
-      },
-      {
-        input: [["object", "array", "null"]],
-        expected: ["object", "object", "object"],
-        label: "all return object",
-      },
-    ],
-    solution: `function typeofQuirks(values) {\n  const map = {\n    'null': 'object', 'undefined': 'undefined', 'function': 'function',\n    'array': 'object', 'object': 'object', 'number': 'number',\n    'NaN': 'number', 'string': 'string', 'boolean': 'boolean',\n  };\n  return values.map(v => map[v]);\n}`,
-  },
-  {
-    id: "js-equality-coercion",
-    title: "Equality Coercion Rules",
-    difficulty: "2-novice",
-    category: "JavaScript",
-    description:
-      "JavaScript's == operator performs type coercion. Given pairs of values with their types, determine if == would return true or false. Model the coercion rules: null == undefined is true, number vs string converts string to number, boolean is converted to number first.",
-    examples: [
-      'eqCoerce([{a:{val:0,type:"number"},b:{val:"",type:"string"}}]) => [true]',
-    ],
-    constraints: [
-      "null == undefined => true",
-      "0 == '' => true (both become 0)",
-      "false == 0 => true",
-      "null == 0 => false (null only == undefined)",
-    ],
-    functionName: "eqCoerce",
-    starterCode: `function eqCoerce(pairs) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [[{ a: { val: 0, type: "number" }, b: { val: "", type: "string" } }]],
-        expected: [true],
-        label: "0 == '' is true",
-      },
-      {
-        input: [[{ a: { val: null, type: "null" }, b: { val: undefined, type: "undefined" } }]],
-        expected: [true],
-        label: "null == undefined",
-      },
-      {
-        input: [[{ a: { val: false, type: "boolean" }, b: { val: 0, type: "number" } }, { a: { val: null, type: "null" }, b: { val: 0, type: "number" } }]],
-        expected: [true, false],
-        label: "false==0 true, null==0 false",
-      },
-    ],
-    solution: `function eqCoerce(pairs) {\n  return pairs.map(p => {\n    const a = p.a, b = p.b;\n    if ((a.type === 'null' && b.type === 'undefined') || (a.type === 'undefined' && b.type === 'null')) return true;\n    if (a.type === 'null' || b.type === 'null' || a.type === 'undefined' || b.type === 'undefined') return false;\n    const toNum = (v) => {\n      if (v.type === 'boolean') return v.val ? 1 : 0;\n      if (v.type === 'string') return Number(v.val);\n      return v.val;\n    };\n    return toNum(a) === toNum(b);\n  });\n}`,
-  },
-  {
-    id: "js-symbol-usage",
-    title: "Symbol as Unique Keys",
-    difficulty: "11-advanced-high",
-    category: "JavaScript",
-    description:
-      "Symbols create unique property keys that don't collide with string keys. Given an object with string keys and a list of symbol key additions, determine: how many total properties exist, how many are enumerable (symbols are not returned by Object.keys), and how many are visible to for...in (symbols are skipped).",
-    examples: [
-      'symbolKeys({a:1,b:2}, 3) => {total:5, enumerable:2, forIn:2}',
-    ],
-    constraints: [
-      "Symbol properties are not enumerable via Object.keys() or for...in",
-      "They are visible via Object.getOwnPropertySymbols()",
-    ],
-    functionName: "symbolKeys",
-    starterCode: `function symbolKeys(obj, symbolCount) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ a: 1, b: 2 }, 3], expected: { total: 5, enumerable: 2, forIn: 2 }, label: "2 string + 3 symbol keys" },
-      { input: [{}, 0], expected: { total: 0, enumerable: 0, forIn: 0 }, label: "empty" },
-      { input: [{ x: 1 }, 5], expected: { total: 6, enumerable: 1, forIn: 1 }, label: "1 string + 5 symbols" },
-    ],
-    solution: `function symbolKeys(obj, symbolCount) {\n  const stringKeys = Object.keys(obj).length;\n  return {\n    total: stringKeys + symbolCount,\n    enumerable: stringKeys,\n    forIn: stringKeys,\n  };\n}`,
-  },
-  {
-    id: "js-tagged-templates",
-    title: "Tagged Template Literals",
-    difficulty: "6-intermediate-low",
-    category: "JavaScript",
-    description:
-      "Tagged template literals let you process template literal strings with a function. The tag function receives an array of string parts and the interpolated values. Implement a function that simulates a 'highlight' tag: wrap each interpolated value in **bold** markers. Given strings and values arrays, return the combined result.",
-    examples: [
-      'taggedTemplate(["Hello, ","! You are "," years old."], ["Alice", 30]) => "Hello, **Alice**! You are **30** years old."',
-    ],
-    constraints: [
-      "Interleave strings and bolded values",
-      "strings.length === values.length + 1",
-    ],
-    functionName: "taggedTemplate",
-    starterCode: `function taggedTemplate(strings, values) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [["Hello, ", "! You are ", " years old."], ["Alice", 30]],
-        expected: "Hello, **Alice**! You are **30** years old.",
-        label: "basic tagged template",
-      },
-      {
-        input: [["Result: ", ""], [42]],
-        expected: "Result: **42**",
-        label: "single interpolation",
-      },
-      {
-        input: [["no interpolation"], []],
-        expected: "no interpolation",
-        label: "no values",
-      },
-    ],
-    solution: `function taggedTemplate(strings, values) {\n  let result = '';\n  for (let i = 0; i < strings.length; i++) {\n    result += strings[i];\n    if (i < values.length) result += '**' + values[i] + '**';\n  }\n  return result;\n}`,
-  },
-  {
-    id: "js-well-known-symbols",
-    title: "Well-Known Symbols",
-    difficulty: "13-expert",
-    category: "JavaScript",
-    description:
-      "JavaScript has well-known symbols that customize object behavior. Given a list of behavior descriptions, return the corresponding well-known symbol name. Behaviors: 'iteration' -> Symbol.iterator, 'type coercion' -> Symbol.toPrimitive, 'instanceof check' -> Symbol.hasInstance, 'string tag' -> Symbol.toStringTag, 'regex match' -> Symbol.match.",
-    examples: [
-      'wellKnownSymbols(["iteration","type coercion"]) => ["Symbol.iterator","Symbol.toPrimitive"]',
-    ],
-    constraints: [
-      "Map each behavior to its well-known symbol",
-      "Return 'unknown' for unrecognized behaviors",
-    ],
-    functionName: "wellKnownSymbols",
-    starterCode: `function wellKnownSymbols(behaviors) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [["iteration", "type coercion"]],
-        expected: ["Symbol.iterator", "Symbol.toPrimitive"],
-        label: "iterator and toPrimitive",
-      },
-      {
-        input: [["instanceof check", "string tag", "regex match"]],
-        expected: ["Symbol.hasInstance", "Symbol.toStringTag", "Symbol.match"],
-        label: "hasInstance, toStringTag, match",
-      },
-      {
-        input: [["iteration", "unknown behavior"]],
-        expected: ["Symbol.iterator", "unknown"],
-        label: "with unknown behavior",
-      },
-    ],
-    solution: `function wellKnownSymbols(behaviors) {\n  const map = {\n    'iteration': 'Symbol.iterator',\n    'type coercion': 'Symbol.toPrimitive',\n    'instanceof check': 'Symbol.hasInstance',\n    'string tag': 'Symbol.toStringTag',\n    'regex match': 'Symbol.match',\n  };\n  return behaviors.map(b => map[b] || 'unknown');\n}`,
-  },
-  {
-    id: "js-event-emitter",
-    title: "Event Emitter Pattern",
-    difficulty: "5-elementary",
-    category: "JavaScript",
-    description:
-      "Implement a simplified event emitter. Given a series of operations (on, emit, off), track which handlers fire for each emit. Return an array of results for each emit operation, where each result is the list of handler names that fired.",
-    examples: [
-      'eventEmitter([{op:"on",event:"click",handler:"h1"},{op:"emit",event:"click"},{op:"off",event:"click",handler:"h1"},{op:"emit",event:"click"}]) => [["h1"],[]]',
-    ],
-    constraints: [
-      "Handlers fire in the order they were registered",
-      "Only return results for emit operations",
-    ],
-    functionName: "eventEmitter",
-    starterCode: `function eventEmitter(operations) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [[{ op: "on", event: "click", handler: "h1" }, { op: "emit", event: "click" }, { op: "off", event: "click", handler: "h1" }, { op: "emit", event: "click" }]],
-        expected: [["h1"], []],
-        label: "register, emit, unregister, emit",
-      },
-      {
-        input: [[{ op: "on", event: "a", handler: "h1" }, { op: "on", event: "a", handler: "h2" }, { op: "emit", event: "a" }]],
-        expected: [["h1", "h2"]],
-        label: "multiple handlers",
-      },
-      {
-        input: [[{ op: "emit", event: "x" }]],
-        expected: [[]],
-        label: "emit with no handlers",
-      },
-    ],
-    solution: `function eventEmitter(operations) {\n  const listeners = {};\n  const results = [];\n  for (const op of operations) {\n    if (op.op === 'on') {\n      if (!listeners[op.event]) listeners[op.event] = [];\n      listeners[op.event].push(op.handler);\n    } else if (op.op === 'off') {\n      if (listeners[op.event]) {\n        listeners[op.event] = listeners[op.event].filter(h => h !== op.handler);\n      }\n    } else if (op.op === 'emit') {\n      results.push(listeners[op.event] ? [...listeners[op.event]] : []);\n    }\n  }\n  return results;\n}`,
   },
 ];

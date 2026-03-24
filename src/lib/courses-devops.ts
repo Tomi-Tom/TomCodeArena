@@ -5,73 +5,6 @@ export const devopsChallenges: Challenge[] = [
   // LEVEL 1 – BEGINNER: File path manipulation basics
   // ══════════════════════════════════════════════════════════
   {
-    id: "devops-path-basename",
-    title: "Extract Basename",
-    difficulty: "1-beginner",
-    category: "DevOps & Systems",
-    description:
-      "Given a file path string (using '/' separators), return the last component of the path (the file name). If the path ends with '/', return an empty string.",
-    examples: [
-      'basename("/usr/local/bin/node") => "node"',
-      'basename("/home/user/") => ""',
-      'basename("file.txt") => "file.txt"',
-    ],
-    constraints: ["Path uses '/' as separator", "Path is a non-empty string"],
-    functionName: "basename",
-    starterCode: `function basename(path) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["/usr/local/bin/node"], expected: "node", label: 'basename("/usr/local/bin/node")' },
-      { input: ["/home/user/"], expected: "", label: 'basename("/home/user/")' },
-      { input: ["file.txt"], expected: "file.txt", label: 'basename("file.txt")' },
-      { input: ["/a/b/c.js"], expected: "c.js", label: 'basename("/a/b/c.js")' },
-      { input: ["/"], expected: "", label: 'basename("/")' },
-    ],
-  },
-  {
-    id: "devops-path-dirname",
-    title: "Extract Directory Name",
-    difficulty: "1-beginner",
-    category: "DevOps & Systems",
-    description:
-      "Given a file path string, return the directory portion (everything before the last '/'). If there is no '/', return '.'.",
-    examples: [
-      'dirname("/usr/local/bin/node") => "/usr/local/bin"',
-      'dirname("file.txt") => "."',
-    ],
-    constraints: ["Path uses '/' as separator"],
-    functionName: "dirname",
-    starterCode: `function dirname(path) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["/usr/local/bin/node"], expected: "/usr/local/bin", label: 'dirname("/usr/local/bin/node")' },
-      { input: ["file.txt"], expected: ".", label: 'dirname("file.txt")' },
-      { input: ["/a/b/c.js"], expected: "/a/b", label: 'dirname("/a/b/c.js")' },
-      { input: ["/root"], expected: "/", label: 'dirname("/root")' },
-    ],
-  },
-  {
-    id: "devops-path-extname",
-    title: "Extract File Extension",
-    difficulty: "1-beginner",
-    category: "DevOps & Systems",
-    description:
-      "Given a filename or path, return the file extension including the dot. If there is no extension, return an empty string. Only consider the last dot in the basename.",
-    examples: [
-      'extname("index.html") => ".html"',
-      'extname("archive.tar.gz") => ".gz"',
-      'extname("Makefile") => ""',
-    ],
-    constraints: ["Path uses '/' as separator"],
-    functionName: "extname",
-    starterCode: `function extname(path) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["index.html"], expected: ".html", label: 'extname("index.html")' },
-      { input: ["archive.tar.gz"], expected: ".gz", label: 'extname("archive.tar.gz")' },
-      { input: ["Makefile"], expected: "", label: 'extname("Makefile")' },
-      { input: ["/path/to/file.txt"], expected: ".txt", label: 'extname("/path/to/file.txt")' },
-      { input: [".gitignore"], expected: "", label: 'extname(".gitignore")' },
-    ],
-  },
-  {
     id: "devops-path-join",
     title: "Join Path Segments",
     difficulty: "1-beginner",
@@ -820,33 +753,6 @@ export const devopsChallenges: Challenge[] = [
   // ══════════════════════════════════════════════════════════
   // LEVEL 9 – ADVANCED LOW: Docker layer system
   // ══════════════════════════════════════════════════════════
-  {
-    id: "devops-docker-layer-hash",
-    title: "Docker Layer Hash",
-    difficulty: "9-advanced-low",
-    category: "DevOps & Systems",
-    description:
-      "Given an array of file operations [{op: 'ADD'|'REMOVE', path: string, content?: string}] representing a Docker layer, compute a deterministic layer 'hash' by concatenating all operations in order as 'OP:path:content' (or 'OP:path' for REMOVE), joined by '|'. Return the resulting string.",
-    examples: [
-      'layerHash([{op:"ADD",path:"/a",content:"x"},{op:"REMOVE",path:"/b"}]) => "ADD:/a:x|REMOVE:/b"',
-    ],
-    constraints: ["Operations are processed in order"],
-    functionName: "layerHash",
-    starterCode: `function layerHash(operations) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [[{ op: "ADD", path: "/a", content: "x" }, { op: "REMOVE", path: "/b" }]],
-        expected: "ADD:/a:x|REMOVE:/b",
-        label: "add and remove",
-      },
-      {
-        input: [[{ op: "ADD", path: "/file", content: "hello" }]],
-        expected: "ADD:/file:hello",
-        label: "single add",
-      },
-      { input: [[]], expected: "", label: "empty layer" },
-    ],
-  },
   {
     id: "devops-docker-layer-merge",
     title: "Merge Docker Layers",

@@ -7,96 +7,12 @@ export const webChallenges: Challenge[] = [
 
   // ── Level 1 ──
   {
-    id: "web-create-element",
-    title: "Simulate createElement",
-    difficulty: "1-beginner",
-    category: "Web Development",
-    description:
-      "Simulate `document.createElement`. Given a tag name (string), return an object with properties: `tagName` (uppercased), `children` (empty array), `attributes` (empty object), and `textContent` (empty string).",
-    examples: [
-      'createElement("div") => { tagName: "DIV", children: [], attributes: {}, textContent: "" }',
-      'createElement("span") => { tagName: "SPAN", children: [], attributes: {}, textContent: "" }',
-    ],
-    constraints: ["tagName must be uppercased", "Return a plain object"],
-    functionName: "createElement",
-    starterCode: `function createElement(tagName) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["div"], expected: { tagName: "DIV", children: [], attributes: {}, textContent: "" }, label: "create div" },
-      { input: ["span"], expected: { tagName: "SPAN", children: [], attributes: {}, textContent: "" }, label: "create span" },
-      { input: ["p"], expected: { tagName: "P", children: [], attributes: {}, textContent: "" }, label: "create paragraph" },
-      { input: ["INPUT"], expected: { tagName: "INPUT", children: [], attributes: {}, textContent: "" }, label: "already uppercase" },
-    ],
-    solution: `function createElement(tagName) {
-  return { tagName: tagName.toUpperCase(), children: [], attributes: {}, textContent: "" };
-}`,
-  },
-  {
-    id: "web-append-child",
-    title: "Simulate appendChild",
-    difficulty: "1-beginner",
-    category: "Web Development",
-    description:
-      "Given a parent node object (with a `children` array) and a child node object, push the child into the parent's `children` array and set `child.parentNode` to the parent's `tagName`. Return the parent.",
-    examples: [
-      'appendChild({ tagName: "DIV", children: [] }, { tagName: "SPAN", children: [] }) => { tagName: "DIV", children: [{ tagName: "SPAN", children: [], parentNode: "DIV" }] }',
-    ],
-    constraints: ["Mutate the parent object", "Set parentNode on the child"],
-    functionName: "appendChild",
-    starterCode: `function appendChild(parent, child) {\n  // Your code here\n}`,
-    testCases: [
-      {
-        input: [{ tagName: "DIV", children: [] }, { tagName: "SPAN", children: [] }],
-        expected: { tagName: "DIV", children: [{ tagName: "SPAN", children: [], parentNode: "DIV" }] },
-        label: "append span to div",
-      },
-      {
-        input: [{ tagName: "UL", children: [] }, { tagName: "LI", children: [] }],
-        expected: { tagName: "UL", children: [{ tagName: "LI", children: [], parentNode: "UL" }] },
-        label: "append li to ul",
-      },
-      {
-        input: [{ tagName: "DIV", children: [{ tagName: "P", children: [], parentNode: "DIV" }] }, { tagName: "SPAN", children: [] }],
-        expected: { tagName: "DIV", children: [{ tagName: "P", children: [], parentNode: "DIV" }, { tagName: "SPAN", children: [], parentNode: "DIV" }] },
-        label: "append to existing children",
-      },
-    ],
-    solution: `function appendChild(parent, child) {
-  child.parentNode = parent.tagName;
-  parent.children.push(child);
-  return parent;
-}`,
-  },
-  {
-    id: "web-set-attribute",
-    title: "Simulate setAttribute",
-    difficulty: "1-beginner",
-    category: "Web Development",
-    description:
-      "Given an element object (with an `attributes` object), an attribute name, and a value, set the attribute on the element and return the element.",
-    examples: [
-      'setAttribute({ tagName: "DIV", attributes: {} }, "id", "main") => { tagName: "DIV", attributes: { id: "main" } }',
-    ],
-    constraints: ["Mutate and return the element"],
-    functionName: "setAttribute",
-    starterCode: `function setAttribute(element, name, value) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ tagName: "DIV", attributes: {} }, "id", "main"], expected: { tagName: "DIV", attributes: { id: "main" } }, label: "set id" },
-      { input: [{ tagName: "IMG", attributes: {} }, "src", "pic.png"], expected: { tagName: "IMG", attributes: { src: "pic.png" } }, label: "set src" },
-      { input: [{ tagName: "A", attributes: { href: "#" } }, "class", "link"], expected: { tagName: "A", attributes: { href: "#", class: "link" } }, label: "add to existing" },
-      { input: [{ tagName: "DIV", attributes: { class: "old" } }, "class", "new"], expected: { tagName: "DIV", attributes: { class: "new" } }, label: "overwrite attribute" },
-    ],
-    solution: `function setAttribute(element, name, value) {
-  element.attributes[name] = value;
-  return element;
-}`,
-  },
-  {
     id: "web-text-content",
     title: "Get Text Content",
     difficulty: "1-beginner",
     category: "Web Development",
     description:
-      "Given a DOM-like tree (node with `textContent` and `children` array), return all text content concatenated. If a node has `textContent`, use it. Recursively collect text from all children.",
+      "Given a tree of nodes (each with a `textContent` string and a `children` array), return all text content concatenated. If a node has `textContent`, use it. Recursively collect text from all children.",
     examples: [
       'getTextContent({ textContent: "Hello", children: [] }) => "Hello"',
       'getTextContent({ textContent: "", children: [{ textContent: "A", children: [] }, { textContent: "B", children: [] }] }) => "AB"',
@@ -126,7 +42,7 @@ export const webChallenges: Challenge[] = [
     difficulty: "2-novice",
     category: "Web Development",
     description:
-      "Given a DOM-like tree (nodes with `tagName` and `children` array) and a tag name string, find and return the first node (depth-first) whose `tagName` matches (case-insensitive). Return null if not found.",
+      "Given a tree of nodes (each with `tagName` and `children` array) and a tag name string, find and return the first node (depth-first) whose `tagName` matches (case-insensitive). Return null if not found.",
     examples: [
       'querySelector({ tagName: "DIV", children: [{ tagName: "SPAN", children: [] }] }, "span") => { tagName: "SPAN", children: [] }',
     ],
@@ -154,7 +70,7 @@ export const webChallenges: Challenge[] = [
     difficulty: "2-novice",
     category: "Web Development",
     description:
-      "Given a DOM-like tree and a tag name, return an array of all nodes (depth-first order) whose `tagName` matches (case-insensitive).",
+      "Given a tree of nodes and a tag name, return an array of all nodes (depth-first order) whose `tagName` matches (case-insensitive).",
     examples: [
       'querySelectorAll({ tagName: "DIV", children: [{ tagName: "P", children: [] }, { tagName: "P", children: [] }] }, "p") => [{ tagName: "P", children: [] }, { tagName: "P", children: [] }]',
     ],
@@ -209,7 +125,7 @@ export const webChallenges: Challenge[] = [
     difficulty: "2-novice",
     category: "Web Development",
     description:
-      "Simulate event delegation. Given an array of ancestor `tagName` strings (from target up to root, e.g. ['SPAN', 'DIV', 'BODY']) and a delegated selector tag name, return the index of the first ancestor matching the selector, or -1 if none matches. This simulates finding which ancestor handles a delegated event.",
+      "Given an array of ancestor `tagName` strings (from target up to root, e.g. ['SPAN', 'DIV', 'BODY']) and a selector tag name, return the index of the first ancestor matching the selector, or -1 if none matches.",
     examples: [
       'findDelegateTarget(["SPAN", "DIV", "BODY"], "DIV") => 1',
       'findDelegateTarget(["SPAN", "P", "BODY"], "DIV") => -1',
@@ -302,7 +218,7 @@ export const webChallenges: Challenge[] = [
     difficulty: "3-basic",
     category: "Web Development",
     description:
-      "Given an element object with `tagName`, `id`, and `classList` (array of strings), and a simple selector string (tag, #id, or .class — one part only), return true if the element matches.",
+      "Given a node object with `tagName`, `id`, and `classList` (array of strings), and a simple selector string (tag, #id, or .class -- one part only), return true if the node matches the selector.",
     examples: [
       'matchesSelector({ tagName: "DIV", id: "main", classList: ["active"] }, "#main") => true',
       'matchesSelector({ tagName: "DIV", id: "", classList: [] }, ".active") => false',
@@ -548,68 +464,7 @@ export const webChallenges: Challenge[] = [
   return Object.keys(params).sort().map(k => encodeURIComponent(k) + "=" + encodeURIComponent(params[k])).join("&");
 }`,
   },
-  {
-    id: "web-http-method-check",
-    title: "HTTP Method Validator",
-    difficulty: "5-elementary",
-    category: "Web Development",
-    description:
-      "Given a string, return true if it is a valid HTTP method (GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS). Case-insensitive.",
-    examples: [
-      'isValidMethod("GET") => true',
-      'isValidMethod("FETCH") => false',
-    ],
-    constraints: ["Case-insensitive", "Only standard HTTP methods"],
-    functionName: "isValidMethod",
-    starterCode: `function isValidMethod(method) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["GET"], expected: true, label: "GET" },
-      { input: ["post"], expected: true, label: "lowercase post" },
-      { input: ["FETCH"], expected: false, label: "invalid method" },
-      { input: ["Delete"], expected: true, label: "mixed case" },
-      { input: ["PATCH"], expected: true, label: "PATCH" },
-      { input: ["OPTIONS"], expected: true, label: "OPTIONS" },
-      { input: ["HEAD"], expected: true, label: "HEAD" },
-      { input: [""], expected: false, label: "empty string" },
-    ],
-    solution: `function isValidMethod(method) {
-  return ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"].includes(method.toUpperCase());
-}`,
-  },
-
   // ── Level 6 ──
-  {
-    id: "web-status-code-category",
-    title: "HTTP Status Code Category",
-    difficulty: "6-intermediate-low",
-    category: "Web Development",
-    description:
-      'Given an HTTP status code (number), return its category: "informational" (1xx), "success" (2xx), "redirection" (3xx), "client-error" (4xx), "server-error" (5xx), or "unknown".',
-    examples: [
-      'statusCategory(200) => "success"',
-      'statusCategory(404) => "client-error"',
-    ],
-    constraints: ["Return 'unknown' for codes outside 100-599"],
-    functionName: "statusCategory",
-    starterCode: `function statusCategory(code) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [200], expected: "success", label: "200 OK" },
-      { input: [404], expected: "client-error", label: "404" },
-      { input: [500], expected: "server-error", label: "500" },
-      { input: [301], expected: "redirection", label: "301 redirect" },
-      { input: [100], expected: "informational", label: "100 continue" },
-      { input: [600], expected: "unknown", label: "out of range" },
-      { input: [99], expected: "unknown", label: "below range" },
-    ],
-    solution: `function statusCategory(code) {
-  if (code >= 100 && code < 200) return "informational";
-  if (code >= 200 && code < 300) return "success";
-  if (code >= 300 && code < 400) return "redirection";
-  if (code >= 400 && code < 500) return "client-error";
-  if (code >= 500 && code < 600) return "server-error";
-  return "unknown";
-}`,
-  },
   {
     id: "web-url-join",
     title: "URL Path Join",
@@ -2242,32 +2097,6 @@ export const webChallenges: Challenge[] = [
   // ══════════════════════════════════════════════════════
   // ADDITIONAL CHALLENGES (filling to 81+)
   // ══════════════════════════════════════════════════════
-
-  // ── Level 2 (additional) ──
-  {
-    id: "web-remove-child",
-    title: "Simulate removeChild",
-    difficulty: "2-novice",
-    category: "Web Development",
-    description:
-      "Given a parent node with a `children` array and a child tagName to remove, remove the first child with that tagName. Return the parent. If no matching child is found, return the parent unchanged.",
-    examples: [
-      'removeChild({ tagName: "UL", children: [{ tagName: "LI" }, { tagName: "LI" }] }, "LI") removes the first LI',
-    ],
-    constraints: ["Remove only the first match", "Return the parent"],
-    functionName: "removeChild",
-    starterCode: `function removeChild(parent, childTag) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ tagName: "UL", children: [{ tagName: "LI" }, { tagName: "LI" }] }, "LI"], expected: { tagName: "UL", children: [{ tagName: "LI" }] }, label: "remove first LI" },
-      { input: [{ tagName: "DIV", children: [] }, "SPAN"], expected: { tagName: "DIV", children: [] }, label: "no match" },
-      { input: [{ tagName: "DIV", children: [{ tagName: "P" }, { tagName: "SPAN" }] }, "SPAN"], expected: { tagName: "DIV", children: [{ tagName: "P" }] }, label: "remove span" },
-    ],
-    solution: `function removeChild(parent, childTag) {
-  const idx = parent.children.findIndex(c => c.tagName === childTag);
-  if (idx !== -1) parent.children.splice(idx, 1);
-  return parent;
-}`,
-  },
 
   // ── Level 4 (additional) ──
   {

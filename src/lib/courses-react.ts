@@ -69,30 +69,6 @@ export const reactChallenges: Challenge[] = [
 }`,
   },
   {
-    id: "react-text-node",
-    title: "Create Text VNode",
-    difficulty: "1-beginner",
-    category: "React",
-    description:
-      "Implement `createTextNode` that wraps a primitive value (string or number) into a virtual DOM text node with shape { type: 'TEXT_ELEMENT', props: { nodeValue, children: [] } }.",
-    examples: [
-      'createTextNode("Hello") => { type: "TEXT_ELEMENT", props: { nodeValue: "Hello", children: [] } }',
-    ],
-    constraints: [
-      "Must handle strings and numbers",
-    ],
-    functionName: "createTextNode",
-    starterCode: `function createTextNode(text) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["Hello"], expected: { type: "TEXT_ELEMENT", props: { nodeValue: "Hello", children: [] } }, label: "string text" },
-      { input: [42], expected: { type: "TEXT_ELEMENT", props: { nodeValue: 42, children: [] } }, label: "number text" },
-      { input: [""], expected: { type: "TEXT_ELEMENT", props: { nodeValue: "", children: [] } }, label: "empty string" },
-    ],
-    solution: `function createTextNode(text) {
-  return { type: "TEXT_ELEMENT", props: { nodeValue: text, children: [] } };
-}`,
-  },
-  {
     id: "react-normalize-children",
     title: "Normalize Children",
     difficulty: "1-beginner",
@@ -259,31 +235,6 @@ export const reactChallenges: Challenge[] = [
   // ══════════════════════════════════════════════════════
 
   // ── Level 3 ──
-  {
-    id: "react-render-component",
-    title: "Render Function Component",
-    difficulty: "3-basic",
-    category: "React",
-    description:
-      "Implement `renderComponent` that takes a function component and props, calls the component with the props, and returns the resulting vDOM tree. A function component is a function that takes props and returns a vDOM node.",
-    examples: [
-      'renderComponent((props) => ({type:"h1",props:{children:[props.text]}}), {text:"hi"}) => {type:"h1",props:{children:["hi"]}}',
-    ],
-    constraints: [
-      "Call the component function with the given props",
-      "Return the resulting vDOM",
-    ],
-    functionName: "renderComponent",
-    starterCode: `function renderComponent(component, props) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["(props) => ({ type: 'h1', props: { children: [props.text] } })", { text: "hello" }], expected: { type: "h1", props: { children: ["hello"] } }, label: "simple component" },
-      { input: ["(props) => ({ type: 'div', props: { id: props.id, children: [] } })", { id: "main" }], expected: { type: "div", props: { id: "main", children: [] } }, label: "props passed through" },
-      { input: ["() => ({ type: 'br', props: { children: [] } })", {}], expected: { type: "br", props: { children: [] } }, label: "no props component" },
-    ],
-    solution: `function renderComponent(component, props) {
-  return component(props);
-}`,
-  },
   {
     id: "react-resolve-tree",
     title: "Resolve Component Tree",
@@ -480,36 +431,6 @@ export const reactChallenges: Challenge[] = [
   return \`<\${vdom.type}\${attrs}>\${children}</\${vdom.type}>\`;
 }`,
   },
-  {
-    id: "react-conditional-render",
-    title: "Conditional Rendering Helper",
-    difficulty: "4-easy",
-    category: "React",
-    description:
-      "Implement `conditionalRender` that takes a conditions array of [boolean, vdomNode] pairs and returns the vDOM node of the first truthy condition, or a fallback node. Similar to if/else if/else rendering chains in React.",
-    examples: [
-      'conditionalRender([[false, nodeA], [true, nodeB]], fallback) => nodeB',
-    ],
-    constraints: [
-      "Return first matching condition's node",
-      "Return fallback if none match",
-    ],
-    functionName: "conditionalRender",
-    starterCode: `function conditionalRender(conditions, fallback) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[[true, "A"], [true, "B"]], "F"], expected: "A", label: "first match wins" },
-      { input: [[[false, "A"], [true, "B"]], "F"], expected: "B", label: "second matches" },
-      { input: [[[false, "A"], [false, "B"]], "F"], expected: "F", label: "fallback" },
-      { input: [[], "F"], expected: "F", label: "empty conditions" },
-    ],
-    solution: `function conditionalRender(conditions, fallback) {
-  for (const [cond, node] of conditions) {
-    if (cond) return node;
-  }
-  return fallback;
-}`,
-  },
-
   // ══════════════════════════════════════════════════════
   // LEVEL 5-6: useState / useEffect Simulation
   // ══════════════════════════════════════════════════════

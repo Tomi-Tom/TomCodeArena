@@ -2,112 +2,22 @@ import type { Challenge } from "./challenges";
 
 export const pythonChallenges: Challenge[] = [
   // ══════════════════════════════════════════════════════
-  // LEVEL 1-2: Variables, Types, F-strings, I/O, Basic Ops
+  // LEVEL 1-2: Basic Operations, Slicing, Arithmetic
   // ══════════════════════════════════════════════════════
-
-  // ── Level 1 ──
-  {
-    id: "py-variable-swap",
-    title: "Python Variable Swap",
-    difficulty: "1-beginner",
-    category: "Python",
-    description:
-      "In Python, you can swap two variables in a single line:\n\n```python\na, b = b, a\n```\n\nThis uses tuple unpacking under the hood. Implement a function that takes an array of two elements and returns them swapped.",
-    examples: [
-      "pythonSwap([1, 2]) => [2, 1]",
-      "pythonSwap(['hello', 'world']) => ['world', 'hello']",
-    ],
-    constraints: ["Input always has exactly 2 elements"],
-    functionName: "pythonSwap",
-    starterCode: `function pythonSwap(arr) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[1, 2]], expected: [2, 1], label: "swap numbers" },
-      { input: [["hello", "world"]], expected: ["world", "hello"], label: "swap strings" },
-      { input: [[true, false]], expected: [false, true], label: "swap booleans" },
-      { input: [[0, 0]], expected: [0, 0], label: "swap identical" },
-    ],
-    solution: `function pythonSwap(arr) {\n  const [a, b] = arr;\n  return [b, a];\n}`,
-  },
-  {
-    id: "py-multiple-assign",
-    title: "Python Multiple Assignment",
-    difficulty: "1-beginner",
-    category: "Python",
-    description:
-      "In Python, you can assign multiple variables at once:\n\n```python\nx, y, z = 1, 2, 3\nname, age, active = 'Alice', 30, True\n```\n\nImplement a function that takes three values and returns an object with keys 'first', 'second', 'third'.",
-    examples: [
-      "multiAssign(1, 2, 3) => {first: 1, second: 2, third: 3}",
-    ],
-    constraints: ["Return a plain object with three keys"],
-    functionName: "multiAssign",
-    starterCode: `function multiAssign(a, b, c) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [1, 2, 3], expected: { first: 1, second: 2, third: 3 }, label: "numbers" },
-      { input: ["a", "b", "c"], expected: { first: "a", second: "b", third: "c" }, label: "strings" },
-      { input: [true, null, 0], expected: { first: true, second: null, third: 0 }, label: "mixed types" },
-    ],
-    solution: `function multiAssign(a, b, c) {\n  return { first: a, second: b, third: c };\n}`,
-  },
-  {
-    id: "py-type-check",
-    title: "Python type() Equivalent",
-    difficulty: "1-beginner",
-    category: "Python",
-    description:
-      "In Python, `type()` returns the type of a variable:\n\n```python\ntype(42)       # <class 'int'>\ntype(3.14)     # <class 'float'>\ntype('hello')  # <class 'str'>\ntype(True)     # <class 'bool'>\ntype([1,2])    # <class 'list'>\ntype(None)     # <class 'NoneType'>\n```\n\nImplement a function that returns a string of the Python type name for a given JS value. Map: number (integer) -> 'int', number (float) -> 'float', string -> 'str', boolean -> 'bool', null -> 'NoneType', array -> 'list', object -> 'dict'.",
-    examples: [
-      "pyType(42) => 'int'",
-      "pyType(3.14) => 'float'",
-      "pyType('hello') => 'str'",
-    ],
-    constraints: ["Handle all listed types"],
-    functionName: "pyType",
-    starterCode: `function pyType(value) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [42], expected: "int", label: "integer" },
-      { input: [3.14], expected: "float", label: "float" },
-      { input: ["hello"], expected: "str", label: "string" },
-      { input: [true], expected: "bool", label: "boolean" },
-      { input: [null], expected: "NoneType", label: "null/None" },
-      { input: [[1, 2]], expected: "list", label: "array/list" },
-      { input: [{ a: 1 }], expected: "dict", label: "object/dict" },
-    ],
-    solution: `function pyType(value) {\n  if (value === null) return 'NoneType';\n  if (Array.isArray(value)) return 'list';\n  if (typeof value === 'boolean') return 'bool';\n  if (typeof value === 'number') return Number.isInteger(value) ? 'int' : 'float';\n  if (typeof value === 'string') return 'str';\n  return 'dict';\n}`,
-  },
-  {
-    id: "py-fstring",
-    title: "Python f-string Formatting",
-    difficulty: "1-beginner",
-    category: "Python",
-    description:
-      "In Python, f-strings allow inline expressions:\n\n```python\nname = 'Alice'\nage = 30\nf'My name is {name} and I am {age} years old.'\n# => 'My name is Alice and I am 30 years old.'\n```\n\nThis is similar to JS template literals. Implement a function that takes a name and age and returns the formatted string.",
-    examples: [
-      "fString('Alice', 30) => 'My name is Alice and I am 30 years old.'",
-    ],
-    constraints: ["Return the exact format shown"],
-    functionName: "fString",
-    starterCode: `function fString(name, age) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["Alice", 30], expected: "My name is Alice and I am 30 years old.", label: "basic" },
-      { input: ["Bob", 25], expected: "My name is Bob and I am 25 years old.", label: "different values" },
-      { input: ["", 0], expected: "My name is  and I am 0 years old.", label: "empty/zero" },
-    ],
-    solution: `function fString(name, age) {\n  return \`My name is \${name} and I am \${age} years old.\`;\n}`,
-  },
 
   // ── Level 2 ──
   {
     id: "py-int-division",
-    title: "Python Integer Division & Modulo",
+    title: "Floor Division & Modulo",
     difficulty: "2-novice",
     category: "Python",
     description:
-      "In Python, `//` is integer (floor) division and `%` is modulo:\n\n```python\n7 // 2   # 3\n7 % 2    # 1\n-7 // 2  # -4 (floors toward negative infinity)\n```\n\nNote: Python's `//` always floors, unlike JS truncation. Implement a function that returns [floorDiv, mod] for two numbers.",
+      "Implement a function that returns [floorDiv, mod] for two numbers. Floor division always rounds toward negative infinity (unlike truncation). For example, -7 floor-divided by 2 is -4, not -3.",
     examples: [
       "pyDivMod(7, 2) => [3, 1]",
       "pyDivMod(-7, 2) => [-4, 1]",
     ],
-    constraints: ["Use Math.floor for division", "b is never 0"],
+    constraints: ["Floor division rounds toward negative infinity", "b is never 0"],
     functionName: "pyDivMod",
     starterCode: `function pyDivMod(a, b) {\n  // Your code here\n}`,
     testCases: [
@@ -121,11 +31,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-power",
-    title: "Python Power Operator",
+    title: "Power with Optional Modulus",
     difficulty: "2-novice",
     category: "Python",
     description:
-      "In Python, `**` is the power operator:\n\n```python\n2 ** 10  # 1024\n3 ** 3   # 27\npow(2, 10, 1000)  # 24 (modular exponentiation)\n```\n\nImplement a function that computes base**exp, and if a third argument mod is provided, returns (base**exp) % mod.",
+      "Implement a function that computes base raised to exp. If a third argument mod is provided, return (base^exp) % mod.",
     examples: [
       "pyPow(2, 10) => 1024",
       "pyPow(2, 10, 1000) => 24",
@@ -143,34 +53,12 @@ export const pythonChallenges: Challenge[] = [
     solution: `function pyPow(base, exp, mod) {\n  let result = base ** exp;\n  if (mod !== undefined) result = result % mod;\n  return result;\n}`,
   },
   {
-    id: "py-string-multiply",
-    title: "Python String Repetition",
-    difficulty: "2-novice",
-    category: "Python",
-    description:
-      "In Python, you can repeat strings with `*`:\n\n```python\n'ha' * 3    # 'hahaha'\n'-' * 10    # '----------'\n```\n\nImplement this behavior.",
-    examples: [
-      "pyRepeat('ha', 3) => 'hahaha'",
-      "pyRepeat('-', 5) => '-----'",
-    ],
-    constraints: ["n >= 0", "If n is 0, return empty string"],
-    functionName: "pyRepeat",
-    starterCode: `function pyRepeat(s, n) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["ha", 3], expected: "hahaha", label: "repeat 3 times" },
-      { input: ["-", 5], expected: "-----", label: "dash repeat" },
-      { input: ["abc", 0], expected: "", label: "zero repeats" },
-      { input: ["x", 1], expected: "x", label: "single repeat" },
-    ],
-    solution: `function pyRepeat(s, n) {\n  return s.repeat(n);\n}`,
-  },
-  {
     id: "py-string-slicing",
-    title: "Python String Slicing",
+    title: "String Slicing with Step",
     difficulty: "2-novice",
     category: "Python",
     description:
-      "In Python, string slicing uses `s[start:stop:step]`:\n\n```python\ns = 'Hello, World!'\ns[0:5]    # 'Hello'\ns[7:]     # 'World!'\ns[::-1]   # '!dlroW ,olleH' (reverse)\ns[::2]    # 'Hlo ol!'\n```\n\nImplement a function that takes a string and start, stop, step parameters (all optional via null) and returns the sliced string. Use Python-style defaults: start=0, stop=len, step=1.",
+      "Implement a function that slices a string given start, stop, and step parameters (any may be null for defaults). Defaults: start=0, stop=length, step=1. Negative step reverses traversal direction (start defaults to length-1, stop defaults to before the beginning).",
     examples: [
       "pySlice('Hello, World!', 0, 5, null) => 'Hello'",
       "pySlice('Hello', null, null, -1) => 'olleH'",
@@ -189,83 +77,17 @@ export const pythonChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 3-4: Lists, Tuples, Dicts, Sets, List Comprehensions
+  // LEVEL 3-4: Data Structures, Sets, Collections
   // ══════════════════════════════════════════════════════
 
   // ── Level 3 ──
   {
-    id: "py-list-comp",
-    title: "Python List Comprehension",
-    difficulty: "3-basic",
-    category: "Python",
-    description:
-      "In Python, list comprehensions create lists concisely:\n\n```python\nsquares = [x**2 for x in range(10)]\nevens = [x for x in range(20) if x % 2 == 0]\n```\n\nImplement a function that takes a list of numbers and returns a new list containing only the squares of even numbers.",
-    examples: [
-      "squareEvens([1,2,3,4,5]) => [4, 16]",
-      "squareEvens([2,4,6]) => [4, 16, 36]",
-    ],
-    constraints: ["Use filter + map or equivalent"],
-    functionName: "squareEvens",
-    starterCode: `function squareEvens(nums) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[1, 2, 3, 4, 5]], expected: [4, 16], label: "mixed" },
-      { input: [[2, 4, 6]], expected: [4, 16, 36], label: "all even" },
-      { input: [[1, 3, 5]], expected: [], label: "no evens" },
-      { input: [[]], expected: [], label: "empty" },
-      { input: [[0, 1, 2]], expected: [0, 4], label: "includes zero" },
-    ],
-    solution: `function squareEvens(nums) {\n  return nums.filter(x => x % 2 === 0).map(x => x * x);\n}`,
-  },
-  {
-    id: "py-dict-create",
-    title: "Python dict() from Pairs",
-    difficulty: "3-basic",
-    category: "Python",
-    description:
-      "In Python, dictionaries can be built from key-value pairs:\n\n```python\npairs = [('name', 'Alice'), ('age', 30)]\nd = dict(pairs)  # {'name': 'Alice', 'age': 30}\n```\n\nImplement a function that converts an array of [key, value] pairs into an object.",
-    examples: [
-      "dictFromPairs([['name','Alice'],['age',30]]) => {name:'Alice', age:30}",
-    ],
-    constraints: ["Keys are always strings"],
-    functionName: "dictFromPairs",
-    starterCode: `function dictFromPairs(pairs) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[["name", "Alice"], ["age", 30]]], expected: { name: "Alice", age: 30 }, label: "basic pairs" },
-      { input: [[]], expected: {}, label: "empty" },
-      { input: [[["a", 1]]], expected: { a: 1 }, label: "single pair" },
-      { input: [[["x", true], ["y", false]]], expected: { x: true, y: false }, label: "boolean values" },
-    ],
-    solution: `function dictFromPairs(pairs) {\n  return Object.fromEntries(pairs);\n}`,
-  },
-  {
-    id: "py-tuple-unpack",
-    title: "Python Tuple Unpacking",
-    difficulty: "3-basic",
-    category: "Python",
-    description:
-      "In Python, tuples can be unpacked with a star expression:\n\n```python\nfirst, *rest = [1, 2, 3, 4, 5]\n# first = 1, rest = [2, 3, 4, 5]\n\n*init, last = [1, 2, 3, 4, 5]\n# init = [1, 2, 3, 4], last = 5\n```\n\nImplement a function that takes an array and a mode ('first' or 'last') and returns [element, rest]. 'first' mode extracts the first element, 'last' extracts the last.",
-    examples: [
-      "tupleUnpack([1,2,3,4], 'first') => [1, [2,3,4]]",
-      "tupleUnpack([1,2,3,4], 'last') => [4, [1,2,3]]",
-    ],
-    constraints: ["Array has at least 1 element"],
-    functionName: "tupleUnpack",
-    starterCode: `function tupleUnpack(arr, mode) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[1, 2, 3, 4], "first"], expected: [1, [2, 3, 4]], label: "first unpack" },
-      { input: [[1, 2, 3, 4], "last"], expected: [4, [1, 2, 3]], label: "last unpack" },
-      { input: [[42], "first"], expected: [42, []], label: "single first" },
-      { input: [[42], "last"], expected: [42, []], label: "single last" },
-    ],
-    solution: `function tupleUnpack(arr, mode) {\n  if (mode === 'first') {\n    const [first, ...rest] = arr;\n    return [first, rest];\n  }\n  const last = arr[arr.length - 1];\n  return [last, arr.slice(0, -1)];\n}`,
-  },
-  {
     id: "py-set-operations",
-    title: "Python Set Operations",
+    title: "Set Operations",
     difficulty: "3-basic",
     category: "Python",
     description:
-      "In Python, sets support mathematical operations:\n\n```python\na = {1, 2, 3, 4}\nb = {3, 4, 5, 6}\na | b   # union: {1, 2, 3, 4, 5, 6}\na & b   # intersection: {3, 4}\na - b   # difference: {1, 2}\na ^ b   # symmetric difference: {1, 2, 5, 6}\n```\n\nImplement a function that takes two arrays and an operation string, returning the result as a sorted array.",
+      "Implement a function that takes two arrays and an operation string, returning the result as a sorted array. Supported operations: union, intersection, difference, symmetric_difference.",
     examples: [
       "setOp([1,2,3], [3,4,5], 'union') => [1,2,3,4,5]",
       "setOp([1,2,3], [3,4,5], 'intersection') => [3]",
@@ -285,76 +107,12 @@ export const pythonChallenges: Challenge[] = [
 
   // ── Level 4 ──
   {
-    id: "py-dict-comp",
-    title: "Python Dict Comprehension",
-    difficulty: "4-easy",
-    category: "Python",
-    description:
-      "In Python, dictionary comprehensions create dicts concisely:\n\n```python\nsquares = {x: x**2 for x in range(5)}\n# {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}\n\nfiltered = {k: v for k, v in d.items() if v > 0}\n```\n\nImplement a function that takes an array of numbers and returns an object where each number maps to its square.",
-    examples: [
-      "dictComp([1,2,3]) => {'1':1, '2':4, '3':9}",
-    ],
-    constraints: ["Keys will be string versions of the numbers"],
-    functionName: "dictComp",
-    starterCode: `function dictComp(nums) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[1, 2, 3]], expected: { "1": 1, "2": 4, "3": 9 }, label: "basic" },
-      { input: [[0]], expected: { "0": 0 }, label: "zero" },
-      { input: [[5, 10]], expected: { "5": 25, "10": 100 }, label: "larger numbers" },
-      { input: [[]], expected: {}, label: "empty" },
-    ],
-    solution: `function dictComp(nums) {\n  return Object.fromEntries(nums.map(n => [String(n), n * n]));\n}`,
-  },
-  {
-    id: "py-enumerate",
-    title: "Python enumerate()",
-    difficulty: "4-easy",
-    category: "Python",
-    description:
-      "In Python, `enumerate()` pairs each item with its index:\n\n```python\nfor i, val in enumerate(['a', 'b', 'c']):\n    print(i, val)\n# 0 a\n# 1 b\n# 2 c\n\nfor i, val in enumerate(['a', 'b'], start=1):\n    print(i, val)\n# 1 a\n# 2 b\n```\n\nImplement enumerate that returns an array of [index, value] pairs with an optional start index.",
-    examples: [
-      "pyEnumerate(['a','b','c']) => [[0,'a'],[1,'b'],[2,'c']]",
-      "pyEnumerate(['a','b'], 1) => [[1,'a'],[2,'b']]",
-    ],
-    constraints: ["Default start is 0"],
-    functionName: "pyEnumerate",
-    starterCode: `function pyEnumerate(arr, start) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [["a", "b", "c"]], expected: [[0, "a"], [1, "b"], [2, "c"]], label: "default start" },
-      { input: [["a", "b"], 1], expected: [[1, "a"], [2, "b"]], label: "start=1" },
-      { input: [[], 0], expected: [], label: "empty" },
-      { input: [[10, 20, 30], 5], expected: [[5, 10], [6, 20], [7, 30]], label: "start=5" },
-    ],
-    solution: `function pyEnumerate(arr, start) {\n  if (start === undefined) start = 0;\n  return arr.map((val, i) => [i + start, val]);\n}`,
-  },
-  {
-    id: "py-zip",
-    title: "Python zip()",
-    difficulty: "4-easy",
-    category: "Python",
-    description:
-      "In Python, `zip()` combines iterables element by element:\n\n```python\nlist(zip([1,2,3], ['a','b','c']))\n# [(1,'a'), (2,'b'), (3,'c')]\n\n# Stops at shortest\nlist(zip([1,2], ['a','b','c']))\n# [(1,'a'), (2,'b')]\n```\n\nImplement zip for two arrays, stopping at the shorter one.",
-    examples: [
-      "pyZip([1,2,3], ['a','b','c']) => [[1,'a'],[2,'b'],[3,'c']]",
-    ],
-    constraints: ["Stop at shortest array"],
-    functionName: "pyZip",
-    starterCode: `function pyZip(a, b) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[1, 2, 3], ["a", "b", "c"]], expected: [[1, "a"], [2, "b"], [3, "c"]], label: "equal length" },
-      { input: [[1, 2], ["a", "b", "c"]], expected: [[1, "a"], [2, "b"]], label: "first shorter" },
-      { input: [[], [1, 2]], expected: [], label: "empty first" },
-      { input: [[1], ["x"]], expected: [[1, "x"]], label: "single element" },
-    ],
-    solution: `function pyZip(a, b) {\n  const len = Math.min(a.length, b.length);\n  const result = [];\n  for (let i = 0; i < len; i++) result.push([a[i], b[i]]);\n  return result;\n}`,
-  },
-  {
     id: "py-list-methods",
-    title: "Python List Methods",
+    title: "List Method Dispatcher",
     difficulty: "4-easy",
     category: "Python",
     description:
-      "In Python, lists have methods like:\n\n```python\nlst = [3, 1, 4, 1, 5]\nlst.count(1)    # 2\nlst.index(4)    # 2\nlst.insert(0, 9)  # [9, 3, 1, 4, 1, 5]\nlst.remove(1)   # removes first occurrence\n```\n\nImplement a mini list-processor that takes an array and a command object {action, value?, index?} and returns the result.",
+      "Implement a mini list-processor that takes an array and a command object {action, value?, index?} and returns the result. Supported actions: 'count' (count occurrences of value), 'index' (find first index of value), 'insert' (insert value at index), 'remove' (remove first occurrence of value).",
     examples: [
       "listMethod([3,1,4,1,5], {action:'count', value:1}) => 2",
       "listMethod([3,1,4], {action:'index', value:4}) => 2",
@@ -372,124 +130,17 @@ export const pythonChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 5-6: Functions, *args/**kwargs, Lambda, Decorators
+  // LEVEL 5-6: Functions, Higher-Order Functions, Closures
   // ══════════════════════════════════════════════════════
-
-  // ── Level 5 ──
-  {
-    id: "py-args",
-    title: "Python *args",
-    difficulty: "5-elementary",
-    category: "Python",
-    description:
-      "In Python, `*args` collects positional arguments into a tuple:\n\n```python\ndef add(*args):\n    return sum(args)\n\nadd(1, 2, 3)  # 6\nadd()          # 0\n```\n\nImplement a function using JS rest parameters that sums all arguments.",
-    examples: [
-      "pyArgs(1, 2, 3) => 6",
-      "pyArgs() => 0",
-    ],
-    constraints: ["Use rest parameters"],
-    functionName: "pyArgs",
-    starterCode: `function pyArgs(...args) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [1, 2, 3], expected: 6, label: "three args" },
-      { input: [], expected: 0, label: "no args" },
-      { input: [10], expected: 10, label: "single arg" },
-      { input: [1, 2, 3, 4, 5], expected: 15, label: "five args" },
-    ],
-    solution: `function pyArgs(...args) {\n  return args.reduce((s, x) => s + x, 0);\n}`,
-  },
-  {
-    id: "py-kwargs",
-    title: "Python **kwargs",
-    difficulty: "5-elementary",
-    category: "Python",
-    description:
-      "In Python, `**kwargs` collects keyword arguments into a dictionary:\n\n```python\ndef greet(**kwargs):\n    name = kwargs.get('name', 'World')\n    greeting = kwargs.get('greeting', 'Hello')\n    return f'{greeting}, {name}!'\n\ngreet(name='Alice')           # 'Hello, Alice!'\ngreet(greeting='Hi', name='Bob')  # 'Hi, Bob!'\n```\n\nImplement this using a JS options object with defaults.",
-    examples: [
-      "pyKwargs({name: 'Alice'}) => 'Hello, Alice!'",
-      "pyKwargs({greeting: 'Hi', name: 'Bob'}) => 'Hi, Bob!'",
-    ],
-    constraints: ["Default name is 'World'", "Default greeting is 'Hello'"],
-    functionName: "pyKwargs",
-    starterCode: `function pyKwargs(kwargs) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ name: "Alice" }], expected: "Hello, Alice!", label: "name only" },
-      { input: [{ greeting: "Hi", name: "Bob" }], expected: "Hi, Bob!", label: "both" },
-      { input: [{}], expected: "Hello, World!", label: "defaults" },
-      { input: [{ greeting: "Hey" }], expected: "Hey, World!", label: "greeting only" },
-    ],
-    solution: `function pyKwargs(kwargs) {\n  const name = kwargs.name || 'World';\n  const greeting = kwargs.greeting || 'Hello';\n  return \`\${greeting}, \${name}!\`;\n}`,
-  },
-  {
-    id: "py-lambda",
-    title: "Python Lambda Functions",
-    difficulty: "5-elementary",
-    category: "Python",
-    description:
-      "In Python, `lambda` creates anonymous functions:\n\n```python\nsorted([('b',2), ('a',1)], key=lambda x: x[1])\n# [('a',1), ('b',2)]\n\nlist(map(lambda x: x**2, [1,2,3]))\n# [1, 4, 9]\n```\n\nImplement a function that sorts an array of objects by a given key name.",
-    examples: [
-      "sortByKey([{n:'b',v:2},{n:'a',v:1}], 'v') => [{n:'a',v:1},{n:'b',v:2}]",
-    ],
-    constraints: ["Sort ascending by the given key", "Return a new array"],
-    functionName: "sortByKey",
-    starterCode: `function sortByKey(arr, key) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[{ n: "b", v: 2 }, { n: "a", v: 1 }], "v"], expected: [{ n: "a", v: 1 }, { n: "b", v: 2 }], label: "sort by v" },
-      { input: [[{ n: "b", v: 2 }, { n: "a", v: 1 }], "n"], expected: [{ n: "a", v: 1 }, { n: "b", v: 2 }], label: "sort by n" },
-      { input: [[], "v"], expected: [], label: "empty" },
-      { input: [[{ x: 5 }], "x"], expected: [{ x: 5 }], label: "single" },
-    ],
-    solution: `function sortByKey(arr, key) {\n  return [...arr].sort((a, b) => (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0));\n}`,
-  },
-  {
-    id: "py-default-args",
-    title: "Python Default Arguments",
-    difficulty: "5-elementary",
-    category: "Python",
-    description:
-      "In Python, functions can have default argument values:\n\n```python\ndef make_coffee(size='medium', milk=False, sugar=0):\n    return {'size': size, 'milk': milk, 'sugar': sugar}\n\nmake_coffee()                    # {'size': 'medium', 'milk': False, 'sugar': 0}\nmake_coffee('large', True, 2)    # {'size': 'large', 'milk': True, 'sugar': 2}\n```\n\nImplement this with JS default parameters.",
-    examples: [
-      "makeCoffee() => {size:'medium', milk:false, sugar:0}",
-    ],
-    constraints: ["Use default parameter values"],
-    functionName: "makeCoffee",
-    starterCode: `function makeCoffee(size, milk, sugar) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [], expected: { size: "medium", milk: false, sugar: 0 }, label: "all defaults" },
-      { input: ["large"], expected: { size: "large", milk: false, sugar: 0 }, label: "custom size" },
-      { input: ["small", true, 3], expected: { size: "small", milk: true, sugar: 3 }, label: "all custom" },
-    ],
-    solution: `function makeCoffee(size = 'medium', milk = false, sugar = 0) {\n  return { size, milk, sugar };\n}`,
-  },
 
   // ── Level 6 ──
   {
-    id: "py-decorator-basic",
-    title: "Python Decorator (Basic)",
-    difficulty: "6-intermediate-low",
-    category: "Python",
-    description:
-      "In Python, decorators wrap functions to add behavior:\n\n```python\ndef uppercase(func):\n    def wrapper(*args, **kwargs):\n        result = func(*args, **kwargs)\n        return result.upper()\n    return wrapper\n\n@uppercase\ndef greet(name):\n    return f'hello, {name}'\n\ngreet('alice')  # 'HELLO, ALICE'\n```\n\nImplement a higher-order function `uppercaseDecorator` that takes a function and returns a new function whose string result is uppercased.",
-    examples: [
-      "const greet = uppercaseDecorator(name => `hello, ${name}`); greet('alice') => 'HELLO, ALICE'",
-    ],
-    constraints: ["Return a new function", "The original function returns a string"],
-    functionName: "uppercaseDecorator",
-    starterCode: `function uppercaseDecorator(fn) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["(name) => `hello, ${name}`", "alice"], expected: "HELLO, ALICE", label: "basic" },
-      { input: ["() => 'test'"], expected: "TEST", label: "no args" },
-      { input: ["(a, b) => `${a} and ${b}`", "x", "y"], expected: "X AND Y", label: "two args" },
-    ],
-    solution: `function uppercaseDecorator(fn) {\n  return function(...args) {\n    return fn(...args).toUpperCase();\n  };\n}`,
-  },
-  {
     id: "py-closure",
-    title: "Python Closures & Nonlocal",
+    title: "Counter with Closures",
     difficulty: "6-intermediate-low",
     category: "Python",
     description:
-      "In Python, closures capture variables from enclosing scope. The `nonlocal` keyword lets inner functions modify them:\n\n```python\ndef make_counter():\n    count = 0\n    def increment():\n        nonlocal count\n        count += 1\n        return count\n    return increment\n\nc = make_counter()\nc()  # 1\nc()  # 2\n```\n\nImplement a counter factory that returns an object with `increment`, `decrement`, and `getCount` methods.",
+      "Implement a counter factory that returns an object with `increment`, `decrement`, and `getCount` methods. The internal count is initialized to the given value and modified via closures.",
     examples: [
       "const c = makeCounter(0); c.increment(); c.increment(); c.getCount() => 2",
     ],
@@ -506,11 +157,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-map-filter",
-    title: "Python map() and filter()",
+    title: "Filter-Map Pipeline",
     difficulty: "6-intermediate-low",
     category: "Python",
     description:
-      "In Python, `map()` and `filter()` are built-in functions:\n\n```python\nlist(map(str, [1, 2, 3]))       # ['1', '2', '3']\nlist(filter(None, [0, 1, '', 'a']))  # [1, 'a']\nlist(map(lambda x: x*2, filter(lambda x: x > 0, [-1, 0, 1, 2])))\n# [2, 4]\n```\n\nImplement a pipeline function that takes an array, an optional filter predicate, and a map transform, applying filter first then map.",
+      "Implement a pipeline function that takes an array, an optional filter predicate, and a map transform, applying filter first then map. If filter is null, skip filtering.",
     examples: [
       "pipeline([1,-1,2,-2], x => x > 0, x => x * 10) => [10, 20]",
     ],
@@ -527,11 +178,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-partial",
-    title: "Python functools.partial",
+    title: "Partial Application",
     difficulty: "6-intermediate-low",
     category: "Python",
     description:
-      "In Python, `functools.partial` freezes some arguments:\n\n```python\nfrom functools import partial\ndef power(base, exp):\n    return base ** exp\n\nsquare = partial(power, exp=2)\nsquare(5)  # 25\n\ncube = partial(power, exp=3)\ncube(3)    # 27\n```\n\nImplement a `partial` function that takes a function and some initial arguments, returning a new function that accepts the remaining arguments.",
+      "Implement a `partial` function that takes a function and some initial arguments, returning a new function that accepts the remaining arguments.",
     examples: [
       "const add5 = partial((a,b) => a+b, 5); add5(3) => 8",
     ],
@@ -547,127 +198,17 @@ export const pythonChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 7-8: Classes, Inheritance, Dunder Methods
+  // LEVEL 7-8: Inheritance, Method Resolution, Data Modeling
   // ══════════════════════════════════════════════════════
-
-  // ── Level 7 ──
-  {
-    id: "py-class-init",
-    title: "Python __init__ Method",
-    difficulty: "7-intermediate",
-    category: "Python",
-    description:
-      "In Python, `__init__` is the constructor:\n\n```python\nclass Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    \n    def distance_to(self, other):\n        return ((self.x - other.x)**2 + (self.y - other.y)**2) ** 0.5\n```\n\nImplement a function that creates a Point object with x, y and a `distanceTo` method. Given two point configs [x1,y1] and [x2,y2], return the distance.",
-    examples: [
-      "pointDistance([0,0], [3,4]) => 5",
-    ],
-    constraints: ["Use Euclidean distance"],
-    functionName: "pointDistance",
-    starterCode: `function pointDistance(p1, p2) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[0, 0], [3, 4]], expected: 5, label: "3-4-5 triangle" },
-      { input: [[1, 1], [1, 1]], expected: 0, label: "same point" },
-      { input: [[0, 0], [1, 0]], expected: 1, label: "horizontal" },
-      { input: [[0, 0], [0, 1]], expected: 1, label: "vertical" },
-    ],
-    solution: `function pointDistance(p1, p2) {\n  return Math.sqrt((p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2);\n}`,
-  },
-  {
-    id: "py-class-str",
-    title: "Python __str__ and __repr__",
-    difficulty: "7-intermediate",
-    category: "Python",
-    description:
-      "In Python, `__str__` and `__repr__` control string representation:\n\n```python\nclass Fraction:\n    def __init__(self, num, den):\n        self.num = num\n        self.den = den\n    def __str__(self):\n        return f'{self.num}/{self.den}'\n    def __repr__(self):\n        return f'Fraction({self.num}, {self.den})'\n```\n\nImplement a function that takes a numerator and denominator and returns an object with `toString()` and `toRepr()` methods.",
-    examples: [
-      "fraction(3, 4).toString() => '3/4'",
-      "fraction(3, 4).toRepr() => 'Fraction(3, 4)'",
-    ],
-    constraints: ["Return an object with both methods"],
-    functionName: "fraction",
-    starterCode: `function fraction(num, den) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [3, 4, "str"], expected: "3/4", label: "__str__" },
-      { input: [3, 4, "repr"], expected: "Fraction(3, 4)", label: "__repr__" },
-      { input: [1, 2, "str"], expected: "1/2", label: "half str" },
-      { input: [0, 1, "repr"], expected: "Fraction(0, 1)", label: "zero repr" },
-    ],
-    solution: `function fraction(num, den, mode) {\n  if (mode === 'repr') return \`Fraction(\${num}, \${den})\`;\n  return \`\${num}/\${den}\`;\n}`,
-  },
-  {
-    id: "py-class-len",
-    title: "Python __len__ and __contains__",
-    difficulty: "7-intermediate",
-    category: "Python",
-    description:
-      "In Python, `__len__` and `__contains__` enable `len()` and `in`:\n\n```python\nclass Playlist:\n    def __init__(self, songs):\n        self.songs = songs\n    def __len__(self):\n        return len(self.songs)\n    def __contains__(self, song):\n        return song in self.songs\n\np = Playlist(['A', 'B', 'C'])\nlen(p)       # 3\n'B' in p     # True\n```\n\nImplement a playlist function that takes a songs array and a query, returning either the length or whether the query is in the list.",
-    examples: [
-      "playlist(['A','B','C'], 'len') => 3",
-      "playlist(['A','B','C'], 'B') => true",
-    ],
-    constraints: ["If query is 'len', return length; otherwise check membership"],
-    functionName: "playlist",
-    starterCode: `function playlist(songs, query) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [["A", "B", "C"], "len"], expected: 3, label: "__len__" },
-      { input: [["A", "B", "C"], "B"], expected: true, label: "__contains__ true" },
-      { input: [["A", "B", "C"], "D"], expected: false, label: "__contains__ false" },
-      { input: [[], "len"], expected: 0, label: "empty len" },
-    ],
-    solution: `function playlist(songs, query) {\n  if (query === 'len') return songs.length;\n  return songs.includes(query);\n}`,
-  },
-  {
-    id: "py-class-eq",
-    title: "Python __eq__ Equality",
-    difficulty: "7-intermediate",
-    category: "Python",
-    description:
-      "In Python, `__eq__` defines equality comparison:\n\n```python\nclass Color:\n    def __init__(self, r, g, b):\n        self.r, self.g, self.b = r, g, b\n    def __eq__(self, other):\n        return self.r == other.r and self.g == other.g and self.b == other.b\n\nColor(255,0,0) == Color(255,0,0)  # True\nColor(255,0,0) == Color(0,255,0)  # False\n```\n\nImplement a function that compares two color arrays [r,g,b] for equality.",
-    examples: [
-      "colorEqual([255,0,0], [255,0,0]) => true",
-      "colorEqual([255,0,0], [0,255,0]) => false",
-    ],
-    constraints: ["Compare all three components"],
-    functionName: "colorEqual",
-    starterCode: `function colorEqual(c1, c2) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[255, 0, 0], [255, 0, 0]], expected: true, label: "same red" },
-      { input: [[255, 0, 0], [0, 255, 0]], expected: false, label: "different" },
-      { input: [[0, 0, 0], [0, 0, 0]], expected: true, label: "black" },
-      { input: [[255, 255, 255], [255, 255, 254]], expected: false, label: "off by one" },
-    ],
-    solution: `function colorEqual(c1, c2) {\n  return c1[0] === c2[0] && c1[1] === c2[1] && c1[2] === c2[2];\n}`,
-  },
 
   // ── Level 8 ──
   {
-    id: "py-inheritance",
-    title: "Python Inheritance & super()",
-    difficulty: "8-intermediate-high",
-    category: "Python",
-    description:
-      "In Python, classes inherit with `class Child(Parent)` and call `super()`:\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return f'{self.name} makes a sound'\n\nclass Dog(Animal):\n    def speak(self):\n        return f'{self.name} says Woof!'\n```\n\nImplement a function that takes a type ('animal', 'dog', 'cat') and a name, and returns the appropriate speak string.",
-    examples: [
-      "animalSpeak('dog', 'Rex') => 'Rex says Woof!'",
-      "animalSpeak('cat', 'Mimi') => 'Mimi says Meow!'",
-    ],
-    constraints: ["animal: 'X makes a sound'", "dog: 'X says Woof!'", "cat: 'X says Meow!'"],
-    functionName: "animalSpeak",
-    starterCode: `function animalSpeak(type, name) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["dog", "Rex"], expected: "Rex says Woof!", label: "dog" },
-      { input: ["cat", "Mimi"], expected: "Mimi says Meow!", label: "cat" },
-      { input: ["animal", "Bob"], expected: "Bob makes a sound", label: "generic animal" },
-    ],
-    solution: `function animalSpeak(type, name) {\n  if (type === 'dog') return \`\${name} says Woof!\`;\n  if (type === 'cat') return \`\${name} says Meow!\`;\n  return \`\${name} makes a sound\`;\n}`,
-  },
-  {
     id: "py-mro",
-    title: "Python Method Resolution Order (MRO)",
+    title: "Method Resolution Order (DFS Lookup)",
     difficulty: "8-intermediate-high",
     category: "Python",
     description:
-      "Python uses C3 linearization for MRO in multiple inheritance:\n\n```python\nclass A:\n    def who(self): return 'A'\nclass B(A):\n    def who(self): return 'B'\nclass C(A):\n    def who(self): return 'C'\nclass D(B, C):\n    pass\n\nD().who()  # 'B' (MRO: D -> B -> C -> A)\n```\n\nGiven a class hierarchy as an adjacency list and a method lookup, simulate which class provides the method. The hierarchy is given as an object where keys are class names and values are arrays of parent classes (left to right). Return the first class in DFS left-to-right order that has the method.",
+      "Given a class hierarchy as an adjacency list and a method lookup, simulate which class provides the method. The hierarchy is given as an object where keys are class names and values are arrays of parent classes (left to right). Return the first class in DFS left-to-right order that has the method.",
     examples: [
       "mroLookup({D:['B','C'], B:['A'], C:['A'], A:[]}, 'D', ['B','C']) => 'B'",
     ],
@@ -683,35 +224,12 @@ export const pythonChallenges: Challenge[] = [
     solution: `function mroLookup(hierarchy, startClass, methodOwners) {\n  const owners = new Set(methodOwners);\n  const visited = new Set();\n  function dfs(cls) {\n    if (visited.has(cls)) return null;\n    visited.add(cls);\n    if (owners.has(cls)) return cls;\n    for (const parent of (hierarchy[cls] || [])) {\n      const result = dfs(parent);\n      if (result) return result;\n    }\n    return null;\n  }\n  return dfs(startClass);\n}`,
   },
   {
-    id: "py-dunder-add",
-    title: "Python __add__ and __mul__",
-    difficulty: "8-intermediate-high",
-    category: "Python",
-    description:
-      "In Python, `__add__` and `__mul__` enable operator overloading:\n\n```python\nclass Vector:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n    def __mul__(self, scalar):\n        return Vector(self.x * scalar, self.y * scalar)\n```\n\nImplement vector operations. Given two vectors as arrays and an operation, return the result.",
-    examples: [
-      "vectorOp([1,2], [3,4], 'add') => [4, 6]",
-      "vectorOp([1,2], 3, 'mul') => [3, 6]",
-    ],
-    constraints: ["add: element-wise addition", "mul: scalar multiplication"],
-    functionName: "vectorOp",
-    starterCode: `function vectorOp(v1, v2OrScalar, op) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[1, 2], [3, 4], "add"], expected: [4, 6], label: "__add__" },
-      { input: [[1, 2], 3, "mul"], expected: [3, 6], label: "__mul__" },
-      { input: [[0, 0], [5, 5], "add"], expected: [5, 5], label: "add zero" },
-      { input: [[2, 3], 0, "mul"], expected: [0, 0], label: "mul zero" },
-      { input: [[-1, 2], [3, -4], "add"], expected: [2, -2], label: "negative add" },
-    ],
-    solution: `function vectorOp(v1, v2OrScalar, op) {\n  if (op === 'add') return [v1[0] + v2OrScalar[0], v1[1] + v2OrScalar[1]];\n  return [v1[0] * v2OrScalar, v1[1] * v2OrScalar];\n}`,
-  },
-  {
     id: "py-magic-getitem",
-    title: "Python __getitem__ Indexing",
+    title: "Matrix Indexing with Negative Indices",
     difficulty: "8-intermediate-high",
     category: "Python",
     description:
-      "In Python, `__getitem__` enables bracket indexing:\n\n```python\nclass Matrix:\n    def __init__(self, data):\n        self.data = data\n    def __getitem__(self, key):\n        row, col = key\n        return self.data[row][col]\n\nm = Matrix([[1,2],[3,4]])\nm[0, 1]  # 2\nm[1, 0]  # 3\n```\n\nImplement a function that takes a 2D array and a [row, col] index, returning the element. Support negative indexing (like Python, -1 means last).",
+      "Implement a function that takes a 2D array and a [row, col] index, returning the element. Support negative indexing where -1 means the last element.",
     examples: [
       "matrixGet([[1,2],[3,4]], [0, 1]) => 2",
       "matrixGet([[1,2],[3,4]], [-1, -1]) => 4",
@@ -729,60 +247,17 @@ export const pythonChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 9-10: File I/O, Context Managers, Generators, Yield
+  // LEVEL 9-10: Sequences, Recursion, Advanced Patterns
   // ══════════════════════════════════════════════════════
 
   // ── Level 9 ──
   {
-    id: "py-context-manager",
-    title: "Python Context Manager (with statement)",
-    difficulty: "9-advanced-low",
-    category: "Python",
-    description:
-      "In Python, context managers handle setup/teardown:\n\n```python\nclass FileManager:\n    def __init__(self, filename):\n        self.filename = filename\n    def __enter__(self):\n        self.file = open(self.filename)\n        return self.file\n    def __exit__(self, *args):\n        self.file.close()\n```\n\nImplement a resource manager pattern. Given an array of operations and a resource name, return a log of actions: ['open:X', ...operations..., 'close:X'].",
-    examples: [
-      "contextManager('file.txt', ['read', 'write']) => ['open:file.txt', 'read', 'write', 'close:file.txt']",
-    ],
-    constraints: ["Always open first, close last"],
-    functionName: "contextManager",
-    starterCode: `function contextManager(resource, operations) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["file.txt", ["read", "write"]], expected: ["open:file.txt", "read", "write", "close:file.txt"], label: "basic" },
-      { input: ["db", []], expected: ["open:db", "close:db"], label: "no ops" },
-      { input: ["conn", ["query"]], expected: ["open:conn", "query", "close:conn"], label: "single op" },
-    ],
-    solution: `function contextManager(resource, operations) {\n  return [\`open:\${resource}\`, ...operations, \`close:\${resource}\`];\n}`,
-  },
-  {
-    id: "py-generator-basic",
-    title: "Python Generator (yield)",
-    difficulty: "9-advanced-low",
-    category: "Python",
-    description:
-      "In Python, generators use `yield` to produce values lazily:\n\n```python\ndef count_up(n):\n    i = 0\n    while i < n:\n        yield i\n        i += 1\n\nlist(count_up(5))  # [0, 1, 2, 3, 4]\n```\n\nImplement a function that simulates a range generator. Given start, stop, step, return an array of the generated values (simulating collecting from a generator).",
-    examples: [
-      "pyRange(0, 5, 1) => [0, 1, 2, 3, 4]",
-      "pyRange(0, 10, 2) => [0, 2, 4, 6, 8]",
-    ],
-    constraints: ["step > 0", "Generate values from start up to (not including) stop"],
-    functionName: "pyRange",
-    starterCode: `function pyRange(start, stop, step) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [0, 5, 1], expected: [0, 1, 2, 3, 4], label: "basic range" },
-      { input: [0, 10, 2], expected: [0, 2, 4, 6, 8], label: "step 2" },
-      { input: [1, 1, 1], expected: [], label: "empty range" },
-      { input: [5, 8, 1], expected: [5, 6, 7], label: "offset start" },
-      { input: [0, 15, 3], expected: [0, 3, 6, 9, 12], label: "step 3" },
-    ],
-    solution: `function pyRange(start, stop, step) {\n  const result = [];\n  for (let i = start; i < stop; i += step) result.push(i);\n  return result;\n}`,
-  },
-  {
     id: "py-generator-fibonacci",
-    title: "Python Fibonacci Generator",
+    title: "Fibonacci Sequence Generator",
     difficulty: "9-advanced-low",
     category: "Python",
     description:
-      "In Python, generators are perfect for infinite sequences:\n\n```python\ndef fibonacci():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\n# Take first n values\nfrom itertools import islice\nlist(islice(fibonacci(), 8))  # [0, 1, 1, 2, 3, 5, 8, 13]\n```\n\nImplement a function that returns the first n Fibonacci numbers.",
+      "Implement a function that returns the first n Fibonacci numbers, starting with 0, 1.",
     examples: [
       "fibGen(8) => [0, 1, 1, 2, 3, 5, 8, 13]",
     ],
@@ -799,11 +274,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-file-readlines",
-    title: "Python File readlines() Simulation",
+    title: "Text Processing Operations",
     difficulty: "9-advanced-low",
     category: "Python",
     description:
-      "In Python, reading files line by line is common:\n\n```python\nwith open('file.txt') as f:\n    lines = f.readlines()  # ['line1\\n', 'line2\\n']\n    # or\n    lines = f.read().splitlines()  # ['line1', 'line2']\n```\n\nSimulate file processing: given a string (file content), implement operations: 'readlines' (split by newline), 'read' (return as-is), 'count_lines', 'word_count'.",
+      "Given a string of text content, implement operations: 'readlines' (split by newline into array), 'read' (return as-is), 'count_lines' (number of lines), 'word_count' (number of whitespace-separated words).",
     examples: [
       "fileOp('hello\\nworld', 'readlines') => ['hello', 'world']",
       "fileOp('hello world', 'word_count') => 2",
@@ -824,11 +299,11 @@ export const pythonChallenges: Challenge[] = [
   // ── Level 10 ──
   {
     id: "py-generator-send",
-    title: "Python Generator send() Protocol",
+    title: "Running Accumulator",
     difficulty: "10-advanced",
     category: "Python",
     description:
-      "In Python, generators can receive values via `send()`:\n\n```python\ndef accumulator():\n    total = 0\n    while True:\n        value = yield total\n        total += value\n\ng = accumulator()\nnext(g)      # 0 (prime the generator)\ng.send(10)   # 10\ng.send(20)   # 30\ng.send(5)    # 35\n```\n\nSimulate an accumulator: given an array of values to send, return the array of yielded totals (including the initial 0).",
+      "Given an array of values, return the array of running totals starting from 0. The first element is always 0 (the initial state), then each subsequent element is the running sum after adding the corresponding input value.",
     examples: [
       "accumulate([10, 20, 5]) => [0, 10, 30, 35]",
     ],
@@ -845,11 +320,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-yield-from",
-    title: "Python yield from (Delegation)",
+    title: "Deep Flatten",
     difficulty: "10-advanced",
     category: "Python",
     description:
-      "In Python, `yield from` delegates to a sub-generator:\n\n```python\ndef flatten(nested):\n    for item in nested:\n        if isinstance(item, list):\n            yield from flatten(item)\n        else:\n            yield item\n\nlist(flatten([1, [2, [3, 4]], 5]))  # [1, 2, 3, 4, 5]\n```\n\nImplement a deep flatten function.",
+      "Implement a deep flatten function that recursively flattens a nested array to arbitrary depth, preserving order.",
     examples: [
       "deepFlatten([1, [2, [3, 4]], 5]) => [1, 2, 3, 4, 5]",
     ],
@@ -865,60 +340,19 @@ export const pythonChallenges: Challenge[] = [
     ],
     solution: `function deepFlatten(arr) {\n  const result = [];\n  for (const item of arr) {\n    if (Array.isArray(item)) result.push(...deepFlatten(item));\n    else result.push(item);\n  }\n  return result;\n}`,
   },
-  {
-    id: "py-iterator-protocol",
-    title: "Python Iterator Protocol (__iter__, __next__)",
-    difficulty: "10-advanced",
-    category: "Python",
-    description:
-      "In Python, iterators implement `__iter__` and `__next__`:\n\n```python\nclass Countdown:\n    def __init__(self, start):\n        self.current = start\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current <= 0:\n            raise StopIteration\n        self.current -= 1\n        return self.current + 1\n\nlist(Countdown(5))  # [5, 4, 3, 2, 1]\n```\n\nImplement a countdown function that returns the countdown array.",
-    examples: [
-      "countdown(5) => [5, 4, 3, 2, 1]",
-    ],
-    constraints: ["Count from n down to 1", "Return empty array for n <= 0"],
-    functionName: "countdown",
-    starterCode: `function countdown(n) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [5], expected: [5, 4, 3, 2, 1], label: "countdown 5" },
-      { input: [1], expected: [1], label: "countdown 1" },
-      { input: [0], expected: [], label: "zero" },
-      { input: [3], expected: [3, 2, 1], label: "countdown 3" },
-    ],
-    solution: `function countdown(n) {\n  const result = [];\n  for (let i = n; i >= 1; i--) result.push(i);\n  return result;\n}`,
-  },
-  {
-    id: "py-contextlib",
-    title: "Python contextlib.contextmanager",
-    difficulty: "10-advanced",
-    category: "Python",
-    description:
-      "In Python, `@contextmanager` makes generators into context managers:\n\n```python\nfrom contextlib import contextmanager\n\n@contextmanager\ndef timer():\n    start = time.time()\n    yield\n    end = time.time()\n    print(f'Elapsed: {end - start}s')\n```\n\nImplement a function that wraps a callback with setup/teardown logging. Given setup and teardown labels and a callback that returns a value, return {log: [setup, teardown], result: value}.",
-    examples: [
-      "withContext('start', 'end', () => 42) => {log: ['start', 'end'], result: 42}",
-    ],
-    constraints: ["Execute setup, then callback, then teardown"],
-    functionName: "withContext",
-    starterCode: `function withContext(setup, teardown, callback) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["start", "end", "() => 42"], expected: { log: ["start", "end"], result: 42 }, label: "basic" },
-      { input: ["open", "close", "() => 'data'"], expected: { log: ["open", "close"], result: "data" }, label: "string result" },
-      { input: ["begin", "commit", "() => [1,2,3]"], expected: { log: ["begin", "commit"], result: [1, 2, 3] }, label: "array result" },
-    ],
-    solution: `function withContext(setup, teardown, callback) {\n  const log = [setup];\n  const result = typeof callback === 'function' ? callback() : eval(callback)();\n  log.push(teardown);\n  return { log, result };\n}`,
-  },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 11-12: Advanced Decorators, Metaclasses, Descriptors, Property
+  // LEVEL 11-12: Memoization, Singletons, Patterns
   // ══════════════════════════════════════════════════════
 
   // ── Level 11 ──
   {
     id: "py-decorator-cache",
-    title: "Python Memoization Decorator",
+    title: "Memoization Wrapper",
     difficulty: "11-advanced-high",
     category: "Python",
     description:
-      "In Python, `@functools.lru_cache` memoizes function results:\n\n```python\nfrom functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    if n < 2: return n\n    return fib(n-1) + fib(n-2)\n```\n\nImplement a memoize higher-order function. Given a function reference as a string and inputs, the test will verify it returns cached results. Implement memoize that wraps a function and caches results by argument.",
+      "Implement a memoize higher-order function that wraps a function and caches results by argument. Use JSON-serialized arguments as cache keys.",
     examples: [
       "const mFib = memoize(fib); mFib(10) => 55",
     ],
@@ -932,83 +366,15 @@ export const pythonChallenges: Challenge[] = [
     ],
     solution: `function memoize(fn) {\n  const cache = new Map();\n  return function(...args) {\n    const key = JSON.stringify(args);\n    if (cache.has(key)) return cache.get(key);\n    const result = fn(...args);\n    cache.set(key, result);\n    return result;\n  };\n}`,
   },
-  {
-    id: "py-decorator-retry",
-    title: "Python Retry Decorator",
-    difficulty: "11-advanced-high",
-    category: "Python",
-    description:
-      "A common Python pattern is a retry decorator:\n\n```python\ndef retry(max_attempts=3):\n    def decorator(func):\n        def wrapper(*args, **kwargs):\n            for attempt in range(max_attempts):\n                try:\n                    return func(*args, **kwargs)\n                except Exception:\n                    if attempt == max_attempts - 1:\n                        raise\n        return wrapper\n    return decorator\n```\n\nSimulate this: given an array of results where null means failure and any other value means success, return the first success value or 'FAILED' if all attempts fail.",
-    examples: [
-      "retry([null, null, 'ok']) => 'ok'",
-      "retry([null, null, null]) => 'FAILED'",
-    ],
-    constraints: ["Return first non-null value", "Return 'FAILED' if all null"],
-    functionName: "retry",
-    starterCode: `function retry(attempts) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[null, null, "ok"]], expected: "ok", label: "succeed on 3rd" },
-      { input: [[null, null, null]], expected: "FAILED", label: "all fail" },
-      { input: [["immediate"]], expected: "immediate", label: "first try" },
-      { input: [[null, 42]], expected: 42, label: "succeed on 2nd" },
-    ],
-    solution: `function retry(attempts) {\n  for (const a of attempts) {\n    if (a !== null) return a;\n  }\n  return 'FAILED';\n}`,
-  },
-  {
-    id: "py-property-decorator",
-    title: "Python @property Decorator",
-    difficulty: "11-advanced-high",
-    category: "Python",
-    description:
-      "In Python, `@property` creates managed attributes:\n\n```python\nclass Circle:\n    def __init__(self, radius):\n        self._radius = radius\n    \n    @property\n    def radius(self):\n        return self._radius\n    \n    @radius.setter\n    def radius(self, value):\n        if value < 0:\n            raise ValueError('Radius must be non-negative')\n        self._radius = value\n    \n    @property\n    def area(self):\n        return 3.14159 * self._radius ** 2\n```\n\nImplement a circle factory: given a radius and a query ('radius', 'area', 'circumference'), return the computed value. Setting a negative radius should return 'ERROR'.",
-    examples: [
-      "circle(5, 'area') => 78.53975",
-      "circle(-1, 'radius') => 'ERROR'",
-    ],
-    constraints: ["Use Math.PI", "Round to 5 decimal places"],
-    functionName: "circle",
-    starterCode: `function circle(radius, query) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [5, "area"], expected: 78.53982, label: "area" },
-      { input: [5, "circumference"], expected: 31.41593, label: "circumference" },
-      { input: [5, "radius"], expected: 5, label: "radius getter" },
-      { input: [-1, "radius"], expected: "ERROR", label: "negative radius" },
-      { input: [0, "area"], expected: 0, label: "zero area" },
-    ],
-    solution: `function circle(radius, query) {\n  if (radius < 0) return 'ERROR';\n  switch (query) {\n    case 'radius': return radius;\n    case 'area': return Math.round(Math.PI * radius * radius * 100000) / 100000;\n    case 'circumference': return Math.round(2 * Math.PI * radius * 100000) / 100000;\n  }\n}`,
-  },
-  {
-    id: "py-descriptor",
-    title: "Python Descriptors (__get__, __set__)",
-    difficulty: "11-advanced-high",
-    category: "Python",
-    description:
-      "In Python, descriptors control attribute access:\n\n```python\nclass Validated:\n    def __init__(self, min_val, max_val):\n        self.min_val = min_val\n        self.max_val = max_val\n    def __set__(self, obj, value):\n        if not self.min_val <= value <= self.max_val:\n            raise ValueError(f'Must be between {self.min_val} and {self.max_val}')\n        obj.__dict__[self.name] = value\n```\n\nImplement a validator: given a value, min, and max, return the value if valid or 'INVALID' otherwise.",
-    examples: [
-      "validate(5, 1, 10) => 5",
-      "validate(15, 1, 10) => 'INVALID'",
-    ],
-    constraints: ["Value must be >= min and <= max"],
-    functionName: "validate",
-    starterCode: `function validate(value, min, max) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [5, 1, 10], expected: 5, label: "valid" },
-      { input: [15, 1, 10], expected: "INVALID", label: "too high" },
-      { input: [0, 1, 10], expected: "INVALID", label: "too low" },
-      { input: [1, 1, 10], expected: 1, label: "at min" },
-      { input: [10, 1, 10], expected: 10, label: "at max" },
-    ],
-    solution: `function validate(value, min, max) {\n  if (value >= min && value <= max) return value;\n  return 'INVALID';\n}`,
-  },
 
   // ── Level 12 ──
   {
     id: "py-metaclass",
-    title: "Python Metaclass Simulation",
+    title: "Singleton Registry",
     difficulty: "12-expert-low",
     category: "Python",
     description:
-      "In Python, metaclasses control class creation:\n\n```python\nclass SingletonMeta(type):\n    _instances = {}\n    def __call__(cls, *args, **kwargs):\n        if cls not in cls._instances:\n            cls._instances[cls] = super().__call__(*args, **kwargs)\n        return cls._instances[cls]\n```\n\nSimulate a singleton registry. Given a class name and constructor args, return the same instance if the class was already created, or create a new one.",
+      "Simulate a singleton registry. Given a class name and constructor args, return the same instance if the class was already created, or create a new one. The third argument is an array of class names that already exist in the registry.",
     examples: [
       "singleton('DB', {host:'localhost'}) => {host:'localhost'}",
       "singleton('DB', {host:'remote'}) => {host:'localhost'}  // same instance",
@@ -1023,81 +389,19 @@ export const pythonChallenges: Challenge[] = [
     ],
     solution: `const _registry = {};\nfunction singleton(className, args, existing) {\n  if (existing && existing.includes(className) && _registry[className]) return _registry[className];\n  _registry[className] = args;\n  return args;\n}`,
   },
-  {
-    id: "py-class-factory",
-    title: "Python Dynamic Class Creation",
-    difficulty: "12-expert-low",
-    category: "Python",
-    description:
-      "In Python, `type()` can create classes dynamically:\n\n```python\n# type(name, bases, dict)\nMyClass = type('MyClass', (), {'x': 5, 'greet': lambda self: 'hello'})\nobj = MyClass()\nobj.x      # 5\nobj.greet()  # 'hello'\n```\n\nImplement a function that creates an object from a name and a dict of properties.",
-    examples: [
-      "createClass('Point', {x: 1, y: 2}) => {_class: 'Point', x: 1, y: 2}",
-    ],
-    constraints: ["Add _class property with the class name"],
-    functionName: "createClass",
-    starterCode: `function createClass(name, props) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["Point", { x: 1, y: 2 }], expected: { _class: "Point", x: 1, y: 2 }, label: "basic class" },
-      { input: ["Empty", {}], expected: { _class: "Empty" }, label: "empty props" },
-      { input: ["Config", { debug: true, level: 5 }], expected: { _class: "Config", debug: true, level: 5 }, label: "config" },
-    ],
-    solution: `function createClass(name, props) {\n  return { _class: name, ...props };\n}`,
-  },
-  {
-    id: "py-slots",
-    title: "Python __slots__ Optimization",
-    difficulty: "12-expert-low",
-    category: "Python",
-    description:
-      "In Python, `__slots__` restricts which attributes a class can have:\n\n```python\nclass Point:\n    __slots__ = ('x', 'y')\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\np = Point(1, 2)\np.z = 3  # AttributeError!\n```\n\nImplement a function that takes an object, a list of allowed keys (slots), and returns a filtered object containing only those keys.",
-    examples: [
-      "applySlots({x:1, y:2, z:3}, ['x','y']) => {x:1, y:2}",
-    ],
-    constraints: ["Only include keys that are in the slots list"],
-    functionName: "applySlots",
-    starterCode: `function applySlots(obj, slots) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ x: 1, y: 2, z: 3 }, ["x", "y"]], expected: { x: 1, y: 2 }, label: "filter extra" },
-      { input: [{ a: 1 }, ["a", "b"]], expected: { a: 1 }, label: "missing slot ok" },
-      { input: [{ x: 1, y: 2 }, []], expected: {}, label: "no slots" },
-      { input: [{}, ["x"]], expected: {}, label: "empty obj" },
-    ],
-    solution: `function applySlots(obj, slots) {\n  const result = {};\n  for (const key of slots) {\n    if (key in obj) result[key] = obj[key];\n  }\n  return result;\n}`,
-  },
-  {
-    id: "py-abc",
-    title: "Python Abstract Base Class",
-    difficulty: "12-expert-low",
-    category: "Python",
-    description:
-      "In Python, ABC enforces interface contracts:\n\n```python\nfrom abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        pass\n    @abstractmethod\n    def perimeter(self):\n        pass\n```\n\nSimulate interface checking: given an object and a list of required methods, return true if all methods exist as keys in the object, false otherwise.",
-    examples: [
-      "implementsInterface({area: true, perimeter: true}, ['area', 'perimeter']) => true",
-    ],
-    constraints: ["Check that all required keys exist"],
-    functionName: "implementsInterface",
-    starterCode: `function implementsInterface(obj, required) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ area: true, perimeter: true }, ["area", "perimeter"]], expected: true, label: "implements all" },
-      { input: [{ area: true }, ["area", "perimeter"]], expected: false, label: "missing one" },
-      { input: [{}, ["area"]], expected: false, label: "empty obj" },
-      { input: [{ a: 1, b: 2, c: 3 }, ["a", "b"]], expected: true, label: "extra methods ok" },
-    ],
-    solution: `function implementsInterface(obj, required) {\n  return required.every(key => key in obj);\n}`,
-  },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 13-14: Itertools, Functools, Collections Module
+  // LEVEL 13-14: Collections, Functional Patterns
   // ══════════════════════════════════════════════════════
 
   // ── Level 13 ──
   {
     id: "py-counter",
-    title: "Python collections.Counter",
+    title: "Frequency Counter",
     difficulty: "13-expert",
     category: "Python",
     description:
-      "In Python, `Counter` counts element frequencies:\n\n```python\nfrom collections import Counter\nc = Counter('abracadabra')\n# Counter({'a': 5, 'b': 2, 'r': 2, 'c': 1, 'd': 1})\nc.most_common(2)  # [('a', 5), ('b', 2)]\n```\n\nImplement a Counter: given an array, return an object with counts. If n is provided, return only the top n as sorted [key, count] pairs.",
+      "Implement a frequency counter: given an array, return an object with counts. If n is provided, return only the top n as sorted [key, count] pairs (sorted by count descending).",
     examples: [
       "counter(['a','b','a','c','a'], null) => {a:3, b:1, c:1}",
       "counter(['a','b','a','c','a'], 2) => [['a',3],['b',1]]",
@@ -1115,11 +419,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-defaultdict",
-    title: "Python collections.defaultdict",
+    title: "Group By Key",
     difficulty: "13-expert",
     category: "Python",
     description:
-      "In Python, `defaultdict` provides default values for missing keys:\n\n```python\nfrom collections import defaultdict\nd = defaultdict(list)\nd['fruits'].append('apple')\nd['fruits'].append('banana')\n# {'fruits': ['apple', 'banana']}\n\nd2 = defaultdict(int)\nd2['count'] += 1\n# {'count': 1}\n```\n\nImplement a group-by function (simulating defaultdict(list)): given an array of items and a key function string, group items by the key.",
+      "Implement a group-by function: given an array of objects and a key name, group items by the value of that key. Return an object mapping key values to arrays of matching items.",
     examples: [
       "groupBy([{t:'a',v:1},{t:'b',v:2},{t:'a',v:3}], 't') => {a:[{t:'a',v:1},{t:'a',v:3}], b:[{t:'b',v:2}]}",
     ],
@@ -1135,11 +439,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-deque",
-    title: "Python collections.deque",
+    title: "Double-Ended Queue",
     difficulty: "13-expert",
     category: "Python",
     description:
-      "In Python, `deque` is a double-ended queue:\n\n```python\nfrom collections import deque\nd = deque([1, 2, 3])\nd.appendleft(0)   # deque([0, 1, 2, 3])\nd.pop()            # 3, deque([0, 1, 2])\nd.popleft()        # 0, deque([1, 2])\nd.rotate(1)        # deque([2, 1])\n```\n\nImplement a deque simulator: given an initial array and a list of operations, return the final state.",
+      "Implement a deque simulator: given an initial array and a list of operations, return the final state. Operations: appendleft, append, popleft, pop, rotate (positive rotates right, negative rotates left).",
     examples: [
       "deque([1,2,3], [['appendleft',0], ['pop'], ['popleft']]) => [1, 2]",
     ],
@@ -1154,56 +458,15 @@ export const pythonChallenges: Challenge[] = [
     ],
     solution: `function deque(initial, operations) {\n  const d = [...initial];\n  for (const [op, val] of operations) {\n    switch (op) {\n      case 'appendleft': d.unshift(val); break;\n      case 'append': d.push(val); break;\n      case 'popleft': d.shift(); break;\n      case 'pop': d.pop(); break;\n      case 'rotate': {\n        const n = val % d.length;\n        if (n > 0) d.unshift(...d.splice(-n));\n        else if (n < 0) d.push(...d.splice(0, -n));\n        break;\n      }\n    }\n  }\n  return d;\n}`,
   },
-  {
-    id: "py-namedtuple",
-    title: "Python collections.namedtuple",
-    difficulty: "13-expert",
-    category: "Python",
-    description:
-      "In Python, `namedtuple` creates lightweight immutable classes:\n\n```python\nfrom collections import namedtuple\nPoint = namedtuple('Point', ['x', 'y'])\np = Point(1, 2)\np.x  # 1\np.y  # 2\np[0]  # 1 (also supports indexing)\n```\n\nImplement a namedtuple factory: given a list of field names and values, return an object with those fields. Also support index access via an `_asArray()` method.",
-    examples: [
-      "namedTuple(['x','y'], [1,2]) => {x:1, y:2, _fields:['x','y'], _asArray: [1,2]}",
-    ],
-    constraints: ["Include _fields and _asArray in result"],
-    functionName: "namedTuple",
-    starterCode: `function namedTuple(fields, values) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [["x", "y"], [1, 2]], expected: { x: 1, y: 2, _fields: ["x", "y"], _asArray: [1, 2] }, label: "point" },
-      { input: [["name", "age"], ["Alice", 30]], expected: { name: "Alice", age: 30, _fields: ["name", "age"], _asArray: ["Alice", 30] }, label: "person" },
-      { input: [["a"], [1]], expected: { a: 1, _fields: ["a"], _asArray: [1] }, label: "single field" },
-    ],
-    solution: `function namedTuple(fields, values) {\n  const result = { _fields: fields, _asArray: values };\n  fields.forEach((f, i) => result[f] = values[i]);\n  return result;\n}`,
-  },
 
   // ── Level 14 ──
   {
-    id: "py-itertools-chain",
-    title: "Python itertools.chain",
-    difficulty: "14-expert-high",
-    category: "Python",
-    description:
-      "In Python, `itertools.chain` flattens multiple iterables:\n\n```python\nfrom itertools import chain\nlist(chain([1,2], [3,4], [5]))  # [1, 2, 3, 4, 5]\nlist(chain.from_iterable([[1,2],[3,4]]))  # [1, 2, 3, 4]\n```\n\nImplement chain that takes an array of arrays and flattens one level.",
-    examples: [
-      "chain([[1,2],[3,4],[5]]) => [1, 2, 3, 4, 5]",
-    ],
-    constraints: ["Flatten one level only"],
-    functionName: "chain",
-    starterCode: `function chain(iterables) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[[1, 2], [3, 4], [5]]], expected: [1, 2, 3, 4, 5], label: "basic chain" },
-      { input: [[[], [1], []]], expected: [1], label: "with empties" },
-      { input: [[]], expected: [], label: "no iterables" },
-      { input: [[["a", "b"], ["c"]]], expected: ["a", "b", "c"], label: "strings" },
-    ],
-    solution: `function chain(iterables) {\n  return iterables.flat();\n}`,
-  },
-  {
     id: "py-itertools-product",
-    title: "Python itertools.product",
+    title: "Cartesian Product",
     difficulty: "14-expert-high",
     category: "Python",
     description:
-      "In Python, `itertools.product` computes the Cartesian product:\n\n```python\nfrom itertools import product\nlist(product([1,2], ['a','b']))\n# [(1,'a'), (1,'b'), (2,'a'), (2,'b')]\n```\n\nImplement Cartesian product of two arrays.",
+      "Implement the Cartesian product of two arrays. Return an array of all [a, b] pairs.",
     examples: [
       "product([1,2], ['a','b']) => [[1,'a'],[1,'b'],[2,'a'],[2,'b']]",
     ],
@@ -1220,11 +483,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-itertools-groupby",
-    title: "Python itertools.groupby",
+    title: "Consecutive Group By",
     difficulty: "14-expert-high",
     category: "Python",
     description:
-      "In Python, `itertools.groupby` groups consecutive identical elements:\n\n```python\nfrom itertools import groupby\n[(k, list(g)) for k, g in groupby('AAABBBCCA')]\n# [('A',['A','A','A']), ('B',['B','B','B']), ('C',['C','C']), ('A',['A'])]\n```\n\nNote: unlike SQL GROUP BY, this only groups consecutive elements. Implement this behavior.",
+      "Group consecutive identical elements. Unlike a hash-based group by, this only groups elements that are adjacent. Return an array of [key, group] pairs.",
     examples: [
       "consecutiveGroupBy([1,1,2,2,2,1]) => [[1,[1,1]],[2,[2,2,2]],[1,[1]]]",
     ],
@@ -1241,11 +504,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-functools-reduce",
-    title: "Python functools.reduce",
+    title: "Reduce with Operations",
     difficulty: "14-expert-high",
     category: "Python",
     description:
-      "In Python, `functools.reduce` applies a function cumulatively:\n\n```python\nfrom functools import reduce\nreduce(lambda a, b: a * b, [1, 2, 3, 4])  # 24\nreduce(lambda a, b: a + b, [1, 2, 3], 10)  # 16\n```\n\nImplement reduce with an optional initial value. If no initial value, use the first element.",
+      "Implement reduce with an optional initial value. Supported operations: 'add', 'mul', 'max', 'min'. If no initial value (null), use the first element.",
     examples: [
       "pyReduce([1,2,3,4], 'mul', null) => 24",
       "pyReduce([1,2,3], 'add', 10) => 16",
@@ -1264,43 +527,17 @@ export const pythonChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 15-16: Type Hints, Dataclasses, Protocol, ABC
+  // LEVEL 15-16: Type Systems, Data Modeling, Enums
   // ══════════════════════════════════════════════════════
 
   // ── Level 15 ──
   {
-    id: "py-type-hints",
-    title: "Python Type Hints Validation",
-    difficulty: "15-master-low",
-    category: "Python",
-    description:
-      "In Python, type hints document expected types:\n\n```python\ndef greet(name: str, times: int = 1) -> str:\n    return (f'Hello, {name}! ' * times).strip()\n\nfrom typing import List, Dict, Optional\ndef process(items: List[int], config: Optional[Dict[str, str]] = None) -> List[int]:\n    ...\n```\n\nImplement a type checker: given a value and a type string ('str', 'int', 'float', 'bool', 'list', 'dict', 'None'), return true if the value matches.",
-    examples: [
-      "typeCheck('hello', 'str') => true",
-      "typeCheck(42, 'str') => false",
-    ],
-    constraints: ["Use JS type mappings from earlier challenge"],
-    functionName: "typeCheck",
-    starterCode: `function typeCheck(value, expectedType) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["hello", "str"], expected: true, label: "string is str" },
-      { input: [42, "int"], expected: true, label: "integer is int" },
-      { input: [3.14, "float"], expected: true, label: "float is float" },
-      { input: [true, "bool"], expected: true, label: "bool is bool" },
-      { input: [[1, 2], "list"], expected: true, label: "array is list" },
-      { input: [{ a: 1 }, "dict"], expected: true, label: "object is dict" },
-      { input: [null, "None"], expected: true, label: "null is None" },
-      { input: [42, "str"], expected: false, label: "int is not str" },
-    ],
-    solution: `function typeCheck(value, expectedType) {\n  if (value === null) return expectedType === 'None';\n  if (Array.isArray(value)) return expectedType === 'list';\n  if (typeof value === 'boolean') return expectedType === 'bool';\n  if (typeof value === 'number') return expectedType === (Number.isInteger(value) ? 'int' : 'float');\n  if (typeof value === 'string') return expectedType === 'str';\n  if (typeof value === 'object') return expectedType === 'dict';\n  return false;\n}`,
-  },
-  {
     id: "py-dataclass",
-    title: "Python @dataclass",
+    title: "Student Record with Computed Average",
     difficulty: "15-master-low",
     category: "Python",
     description:
-      "In Python, `@dataclass` auto-generates __init__, __repr__, __eq__:\n\n```python\nfrom dataclasses import dataclass, field\n\n@dataclass\nclass Student:\n    name: str\n    age: int\n    grades: list = field(default_factory=list)\n    \n    @property\n    def average(self):\n        return sum(self.grades) / len(self.grades) if self.grades else 0\n```\n\nImplement a function that creates a student-like object from a config, with computed average.",
+      "Implement a function that creates a student record from a config, with a computed average grade. Default grades to empty array, and average to 0 if no grades.",
     examples: [
       "student({name:'Alice', age:20, grades:[90,80,70]}) => {name:'Alice', age:20, grades:[90,80,70], average:80}",
     ],
@@ -1315,33 +552,12 @@ export const pythonChallenges: Challenge[] = [
     solution: `function student(config) {\n  const grades = config.grades || [];\n  const average = grades.length ? grades.reduce((s, g) => s + g, 0) / grades.length : 0;\n  return { name: config.name, age: config.age, grades, average };\n}`,
   },
   {
-    id: "py-protocol",
-    title: "Python Protocol (Structural Typing)",
-    difficulty: "15-master-low",
-    category: "Python",
-    description:
-      "In Python 3.8+, `Protocol` defines structural (duck) typing:\n\n```python\nfrom typing import Protocol\n\nclass Drawable(Protocol):\n    def draw(self) -> str: ...\n    def resize(self, factor: float) -> None: ...\n\ndef render(shape: Drawable) -> str:\n    return shape.draw()\n```\n\nAny class with `draw` and `resize` methods satisfies `Drawable` without explicit inheritance. Implement a function that checks if an object satisfies a protocol (list of required method names with their expected return types).",
-    examples: [
-      "satisfiesProtocol({draw:'fn',resize:'fn'}, ['draw','resize']) => true",
-    ],
-    constraints: ["Check presence of all required keys"],
-    functionName: "satisfiesProtocol",
-    starterCode: `function satisfiesProtocol(obj, requiredMethods) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ draw: "fn", resize: "fn" }, ["draw", "resize"]], expected: true, label: "satisfies" },
-      { input: [{ draw: "fn" }, ["draw", "resize"]], expected: false, label: "missing resize" },
-      { input: [{}, []], expected: true, label: "empty protocol" },
-      { input: [{ a: 1, b: 2, c: 3 }, ["a", "b"]], expected: true, label: "extra methods ok" },
-    ],
-    solution: `function satisfiesProtocol(obj, requiredMethods) {\n  return requiredMethods.every(m => m in obj);\n}`,
-  },
-  {
     id: "py-generic",
-    title: "Python Generic Types",
+    title: "Stack Simulator",
     difficulty: "15-master-low",
     category: "Python",
     description:
-      "In Python, generics parameterize types:\n\n```python\nfrom typing import TypeVar, Generic, List\nT = TypeVar('T')\n\nclass Stack(Generic[T]):\n    def __init__(self):\n        self._items: List[T] = []\n    def push(self, item: T) -> None:\n        self._items.append(item)\n    def pop(self) -> T:\n        return self._items.pop()\n```\n\nImplement a typed stack simulator: given operations on a stack, return the final state. Operations: ['push', value] or ['pop'].",
+      "Implement a stack simulator: given operations on a stack, return the final state. Operations: ['push', value] or ['pop'].",
     examples: [
       "typedStack([['push',1],['push',2],['pop'],['push',3]]) => [1, 3]",
     ],
@@ -1360,11 +576,11 @@ export const pythonChallenges: Challenge[] = [
   // ── Level 16 ──
   {
     id: "py-dataclass-post-init",
-    title: "Python __post_init__ Validation",
+    title: "Temperature Converter with Validation",
     difficulty: "16-master",
     category: "Python",
     description:
-      "In Python dataclasses, `__post_init__` runs after `__init__`:\n\n```python\n@dataclass\nclass Temperature:\n    celsius: float\n    \n    def __post_init__(self):\n        if self.celsius < -273.15:\n            raise ValueError('Below absolute zero')\n        self.fahrenheit = self.celsius * 9/5 + 32\n        self.kelvin = self.celsius + 273.15\n```\n\nImplement a temperature converter with validation.",
+      "Implement a temperature converter with validation. Given celsius, return an object with celsius, fahrenheit, and kelvin fields. Return 'INVALID' if below absolute zero (-273.15). Round to 2 decimal places.",
     examples: [
       "temperature(100) => {celsius:100, fahrenheit:212, kelvin:373.15}",
     ],
@@ -1380,36 +596,16 @@ export const pythonChallenges: Challenge[] = [
     solution: `function temperature(celsius) {\n  if (celsius < -273.15) return 'INVALID';\n  return {\n    celsius,\n    fahrenheit: Math.round((celsius * 9/5 + 32) * 100) / 100,\n    kelvin: Math.round((celsius + 273.15) * 100) / 100,\n  };\n}`,
   },
   {
-    id: "py-frozen-dataclass",
-    title: "Python Frozen Dataclass (Immutability)",
-    difficulty: "16-master",
-    category: "Python",
-    description:
-      "In Python, `@dataclass(frozen=True)` makes instances immutable:\n\n```python\n@dataclass(frozen=True)\nclass Coordinate:\n    lat: float\n    lon: float\n    # coord.lat = 5  -> FrozenInstanceError!\n```\n\nImplement a function that creates an immutable record. Given an object, return a frozen copy. Test by trying to detect if mutation would work (return the frozen version).",
-    examples: [
-      "freeze({x:1, y:2}) => {x:1, y:2}  // but immutable",
-    ],
-    constraints: ["Use Object.freeze"],
-    functionName: "freeze",
-    starterCode: `function freeze(obj) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ x: 1, y: 2 }], expected: { x: 1, y: 2 }, label: "frozen point" },
-      { input: [{ name: "Alice" }], expected: { name: "Alice" }, label: "frozen name" },
-      { input: [{}], expected: {}, label: "frozen empty" },
-    ],
-    solution: `function freeze(obj) {\n  return Object.freeze({ ...obj });\n}`,
-  },
-  {
     id: "py-enum",
-    title: "Python Enum Class",
+    title: "Enum Factory with Lookup",
     difficulty: "16-master",
     category: "Python",
     description:
-      "In Python, Enum creates named constants:\n\n```python\nfrom enum import Enum, auto\n\nclass Color(Enum):\n    RED = 1\n    GREEN = 2\n    BLUE = 3\n\nColor.RED.name   # 'RED'\nColor.RED.value  # 1\nColor(2)         # Color.GREEN\n```\n\nImplement an enum factory: given a name and members object, create an enum-like object with `name` and `value` access, plus a `fromValue` function.",
+      "Implement an enum factory: given a name, members object, and a query (string for name lookup, number for reverse value lookup), return {name, value}.",
     examples: [
-      "pyEnum('Color', {RED:1,GREEN:2,BLUE:3}).RED => {name:'RED', value:1}",
+      "pyEnum('Color', {RED:1,GREEN:2,BLUE:3}, 'RED') => {name:'RED', value:1}",
     ],
-    constraints: ["Support .name, .value access", "Support fromValue lookup"],
+    constraints: ["Support name lookup by string", "Support reverse lookup by value"],
     functionName: "pyEnum",
     starterCode: `function pyEnum(name, members) {\n  // Your code here\n}`,
     testCases: [
@@ -1419,59 +615,19 @@ export const pythonChallenges: Challenge[] = [
     ],
     solution: `function pyEnum(name, members, query) {\n  if (typeof query === 'string') return { name: query, value: members[query] };\n  const entry = Object.entries(members).find(([k, v]) => v === query);\n  return { name: entry[0], value: entry[1] };\n}`,
   },
-  {
-    id: "py-field-factory",
-    title: "Python dataclass field() Factory",
-    difficulty: "16-master",
-    category: "Python",
-    description:
-      "In Python, `field(default_factory=...)` provides mutable defaults:\n\n```python\nfrom dataclasses import dataclass, field\n\n@dataclass\nclass Config:\n    name: str = 'default'\n    tags: list = field(default_factory=list)\n    settings: dict = field(default_factory=lambda: {'debug': False})\n```\n\nImplement a config builder that merges user config with defaults. Each field has a default that may be a factory function.",
-    examples: [
-      "buildConfig({name:'app'}, {name:'default', tags:[], debug:false}) => {name:'app', tags:[], debug:false}",
-    ],
-    constraints: ["User config overrides defaults", "Deep-copy mutable defaults"],
-    functionName: "buildConfig",
-    starterCode: `function buildConfig(userConfig, defaults) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ name: "app" }, { name: "default", tags: [], debug: false }], expected: { name: "app", tags: [], debug: false }, label: "override name" },
-      { input: [{}, { host: "localhost", port: 8080 }], expected: { host: "localhost", port: 8080 }, label: "all defaults" },
-      { input: [{ a: 1, b: 2 }, { a: 0, b: 0, c: 0 }], expected: { a: 1, b: 2, c: 0 }, label: "partial override" },
-    ],
-    solution: `function buildConfig(userConfig, defaults) {\n  return { ...JSON.parse(JSON.stringify(defaults)), ...userConfig };\n}`,
-  },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 17-18: Asyncio, Multiprocessing, GIL
+  // LEVEL 17-18: Concurrency Patterns, Task Scheduling
   // ══════════════════════════════════════════════════════
 
   // ── Level 17 ──
   {
-    id: "py-asyncio-gather",
-    title: "Python asyncio.gather Simulation",
-    difficulty: "17-master-high",
-    category: "Python",
-    description:
-      "In Python, `asyncio.gather` runs coroutines concurrently:\n\n```python\nimport asyncio\n\nasync def fetch(url):\n    await asyncio.sleep(1)\n    return f'data from {url}'\n\nasync def main():\n    results = await asyncio.gather(\n        fetch('url1'),\n        fetch('url2'),\n        fetch('url3'),\n    )\n    # All three run concurrently, ~1s total instead of ~3s\n```\n\nSimulate gather: given an array of 'tasks' (just values), return all results in order. Also return the execution mode ('concurrent').",
-    examples: [
-      "asyncGather(['a','b','c']) => {results: ['a','b','c'], mode: 'concurrent'}",
-    ],
-    constraints: ["Return results and mode"],
-    functionName: "asyncGather",
-    starterCode: `function asyncGather(tasks) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [["a", "b", "c"]], expected: { results: ["a", "b", "c"], mode: "concurrent" }, label: "three tasks" },
-      { input: [[]], expected: { results: [], mode: "concurrent" }, label: "no tasks" },
-      { input: [[1]], expected: { results: [1], mode: "concurrent" }, label: "single task" },
-    ],
-    solution: `function asyncGather(tasks) {\n  return { results: [...tasks], mode: 'concurrent' };\n}`,
-  },
-  {
     id: "py-event-loop",
-    title: "Python Event Loop Simulation",
+    title: "Task Scheduling by Completion Time",
     difficulty: "17-master-high",
     category: "Python",
     description:
-      "Python's asyncio uses an event loop to schedule coroutines:\n\n```python\nasync def task(name, delay):\n    await asyncio.sleep(delay)\n    return name\n\n# Event loop processes tasks by their completion time\n```\n\nSimulate an event loop: given tasks with names and delays, return the order they complete (sorted by delay, then by insertion order for ties).",
+      "Given tasks with names and delays, return the order they complete (sorted by delay ascending, then by insertion order for ties).",
     examples: [
       "eventLoop([['A',3],['B',1],['C',2]]) => ['B','C','A']",
     ],
@@ -1486,57 +642,15 @@ export const pythonChallenges: Challenge[] = [
     ],
     solution: `function eventLoop(tasks) {\n  return tasks\n    .map(([name, delay], i) => ({ name, delay, i }))\n    .sort((a, b) => a.delay - b.delay || a.i - b.i)\n    .map(t => t.name);\n}`,
   },
-  {
-    id: "py-async-queue",
-    title: "Python asyncio.Queue Simulation",
-    difficulty: "17-master-high",
-    category: "Python",
-    description:
-      "In Python, `asyncio.Queue` coordinates producer/consumer patterns:\n\n```python\nasync def producer(queue):\n    for i in range(5):\n        await queue.put(i)\n    await queue.put(None)  # Sentinel\n\nasync def consumer(queue):\n    results = []\n    while True:\n        item = await queue.get()\n        if item is None: break\n        results.append(item * 2)\n    return results\n```\n\nSimulate: given a list of items (null = sentinel), process each non-null item with a transform and return results.",
-    examples: [
-      "asyncQueue([1,2,3,null], 'double') => [2,4,6]",
-    ],
-    constraints: ["Stop at null sentinel", "Transforms: 'double', 'square', 'negate'"],
-    functionName: "asyncQueue",
-    starterCode: `function asyncQueue(items, transform) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[1, 2, 3, null], "double"], expected: [2, 4, 6], label: "double" },
-      { input: [[2, 3, null, 99], "square"], expected: [4, 9], label: "square stops at null" },
-      { input: [[5, -3, null], "negate"], expected: [-5, 3], label: "negate" },
-      { input: [[null], "double"], expected: [], label: "immediate stop" },
-    ],
-    solution: `function asyncQueue(items, transform) {\n  const transforms = { double: x => x * 2, square: x => x * x, negate: x => -x };\n  const fn = transforms[transform];\n  const result = [];\n  for (const item of items) {\n    if (item === null) break;\n    result.push(fn(item));\n  }\n  return result;\n}`,
-  },
-  {
-    id: "py-semaphore",
-    title: "Python asyncio.Semaphore Simulation",
-    difficulty: "17-master-high",
-    category: "Python",
-    description:
-      "In Python, `Semaphore` limits concurrent access:\n\n```python\nsem = asyncio.Semaphore(3)  # Max 3 concurrent tasks\n\nasync def limited_task(name):\n    async with sem:\n        await asyncio.sleep(1)\n        return name\n```\n\nSimulate: given tasks and a concurrency limit, batch tasks into groups of `limit` size and return the batches.",
-    examples: [
-      "semaphore(['a','b','c','d','e'], 2) => [['a','b'],['c','d'],['e']]",
-    ],
-    constraints: ["Last batch may be smaller"],
-    functionName: "semaphore",
-    starterCode: `function semaphore(tasks, limit) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [["a", "b", "c", "d", "e"], 2], expected: [["a", "b"], ["c", "d"], ["e"]], label: "limit 2" },
-      { input: [["a", "b", "c"], 3], expected: [["a", "b", "c"]], label: "exact fit" },
-      { input: [["a"], 5], expected: [["a"]], label: "under limit" },
-      { input: [[], 3], expected: [], label: "empty" },
-    ],
-    solution: `function semaphore(tasks, limit) {\n  const result = [];\n  for (let i = 0; i < tasks.length; i += limit) {\n    result.push(tasks.slice(i, i + limit));\n  }\n  return result;\n}`,
-  },
 
   // ── Level 18 ──
   {
     id: "py-gil-simulation",
-    title: "Python GIL Simulation",
+    title: "CPU vs IO Task Time Estimation",
     difficulty: "18-grandmaster",
     category: "Python",
     description:
-      "Python's Global Interpreter Lock (GIL) means only one thread executes Python bytecode at a time:\n\n```python\n# CPU-bound tasks don't benefit from threading due to GIL\n# Instead, use multiprocessing for CPU parallelism\nimport multiprocessing\n\ndef cpu_task(n):\n    return sum(i*i for i in range(n))\n\nwith multiprocessing.Pool(4) as pool:\n    results = pool.map(cpu_task, [1000, 2000, 3000])\n```\n\nSimulate GIL behavior: given tasks with types ('cpu' or 'io') and durations, calculate total time. CPU tasks run sequentially (GIL), IO tasks can overlap.",
+      "Given tasks with types ('cpu' or 'io') and durations, calculate total time. CPU tasks run sequentially (sum their durations). IO tasks can overlap (only the max duration counts). Total = sum(cpu) + max(io).",
     examples: [
       "gilTime([['cpu',3],['cpu',2],['io',4]]) => 9",
     ],
@@ -1553,53 +667,12 @@ export const pythonChallenges: Challenge[] = [
     solution: `function gilTime(tasks) {\n  let cpuTotal = 0, maxIo = 0;\n  for (const [type, duration] of tasks) {\n    if (type === 'cpu') cpuTotal += duration;\n    else maxIo = Math.max(maxIo, duration);\n  }\n  return cpuTotal + maxIo;\n}`,
   },
   {
-    id: "py-multiprocessing",
-    title: "Python multiprocessing.Pool.map",
-    difficulty: "18-grandmaster",
-    category: "Python",
-    description:
-      "In Python, `Pool.map` distributes work across processes:\n\n```python\nfrom multiprocessing import Pool\n\ndef square(x):\n    return x ** 2\n\nwith Pool(4) as p:\n    result = p.map(square, range(10))\n# [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]\n```\n\nSimulate Pool.map: given an array of values and a number of workers, distribute items round-robin to workers, apply a transform, then collect in original order.",
-    examples: [
-      "poolMap([1,2,3,4,5,6], 3, 'square') => [1,4,9,16,25,36]",
-    ],
-    constraints: ["Return results in original order", "Transform: 'square', 'double', 'negate'"],
-    functionName: "poolMap",
-    starterCode: `function poolMap(items, numWorkers, transform) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[1, 2, 3, 4], 2, "square"], expected: [1, 4, 9, 16], label: "square 2 workers" },
-      { input: [[1, 2, 3], 1, "double"], expected: [2, 4, 6], label: "double 1 worker" },
-      { input: [[5, 3], 4, "negate"], expected: [-5, -3], label: "negate" },
-      { input: [[], 2, "square"], expected: [], label: "empty" },
-    ],
-    solution: `function poolMap(items, numWorkers, transform) {\n  const transforms = { square: x => x*x, double: x => x*2, negate: x => -x };\n  return items.map(transforms[transform]);\n}`,
-  },
-  {
-    id: "py-futures",
-    title: "Python concurrent.futures Simulation",
-    difficulty: "18-grandmaster",
-    category: "Python",
-    description:
-      "In Python, `concurrent.futures` provides a high-level async interface:\n\n```python\nfrom concurrent.futures import ThreadPoolExecutor, as_completed\n\nwith ThreadPoolExecutor(max_workers=3) as executor:\n    futures = {executor.submit(task, arg): arg for arg in args}\n    for future in as_completed(futures):\n        result = future.result()\n```\n\nSimulate `as_completed`: given tasks with names and durations, return them in order of completion (shortest duration first).",
-    examples: [
-      "asCompleted([{name:'A',duration:3},{name:'B',duration:1}]) => ['B','A']",
-    ],
-    constraints: ["Sort by duration ascending", "Ties broken by original order"],
-    functionName: "asCompleted",
-    starterCode: `function asCompleted(tasks) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[{ name: "A", duration: 3 }, { name: "B", duration: 1 }, { name: "C", duration: 2 }]], expected: ["B", "C", "A"], label: "by duration" },
-      { input: [[{ name: "X", duration: 1 }, { name: "Y", duration: 1 }]], expected: ["X", "Y"], label: "tie" },
-      { input: [[]], expected: [], label: "empty" },
-    ],
-    solution: `function asCompleted(tasks) {\n  return tasks\n    .map((t, i) => ({ ...t, i }))\n    .sort((a, b) => a.duration - b.duration || a.i - b.i)\n    .map(t => t.name);\n}`,
-  },
-  {
     id: "py-lock",
-    title: "Python threading.Lock Simulation",
+    title: "Bank Account Operations",
     difficulty: "18-grandmaster",
     category: "Python",
     description:
-      "In Python, `Lock` prevents race conditions:\n\n```python\nimport threading\nlock = threading.Lock()\nbalance = 0\n\ndef deposit(amount):\n    global balance\n    with lock:\n        temp = balance\n        temp += amount\n        balance = temp\n```\n\nSimulate a bank account with sequential operations. Given initial balance and operations [{type, amount}], apply them in order. 'deposit' adds, 'withdraw' subtracts (but not below 0).",
+      "Simulate a bank account with sequential operations. Given initial balance and operations [{type, amount}], apply them in order. 'deposit' adds, 'withdraw' subtracts (but not below 0 -- skip if insufficient funds).",
     examples: [
       "bankOps(100, [{type:'deposit',amount:50},{type:'withdraw',amount:30}]) => 120",
     ],
@@ -1616,17 +689,17 @@ export const pythonChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 19-20: CPython Internals, Reference Counting, C Extensions
+  // LEVEL 19-20: Low-Level Simulation, Memory Models
   // ══════════════════════════════════════════════════════
 
   // ── Level 19 ──
   {
     id: "py-refcount",
-    title: "CPython Reference Counting",
+    title: "Reference Counting Simulation",
     difficulty: "19-legendary",
     category: "Python",
     description:
-      "CPython uses reference counting for memory management:\n\n```python\nimport sys\na = [1, 2, 3]\nsys.getrefcount(a)  # 2 (a + getrefcount argument)\nb = a\nsys.getrefcount(a)  # 3\ndel b\nsys.getrefcount(a)  # 2\n```\n\nSimulate reference counting: given a sequence of operations ('assign', 'del', 'getref'), track reference counts for named variables pointing to object IDs.",
+      "Simulate reference counting: given a sequence of operations ('assign', 'del', 'getref'), track reference counts for named variables pointing to object IDs. 'assign' creates/updates a variable pointing to an object ID, 'del' removes a variable, 'getref' returns the count for an object ID.",
     examples: [
       "refCount([['assign','a',1],['assign','b',1],['getref',1]]) => 2",
     ],
@@ -1643,11 +716,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-intern-strings",
-    title: "CPython String Interning",
+    title: "String/Integer Interning Rules",
     difficulty: "19-legendary",
     category: "Python",
     description:
-      "CPython interns small strings and integers for optimization:\n\n```python\na = 'hello'\nb = 'hello'\na is b  # True (interned - same object)\n\nc = 'hello world!'\nd = 'hello world!'\nc is d  # False (not interned - different objects)\n\n# Integers -5 to 256 are cached\nx = 256\ny = 256\nx is y  # True\n```\n\nSimulate interning: given two values, determine if they would be the same object in CPython. Rules: strings without spaces/special chars are interned; integers -5 to 256 are cached.",
+      "Simulate interning: given two values, determine if they would be the same object in memory. Rules: simple strings (alphanumeric + underscore only) are interned; integers -5 to 256 are cached. Values must be equal first.",
     examples: [
       "isInterned('hello', 'hello') => true",
       "isInterned('hello world', 'hello world') => false",
@@ -1668,11 +741,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-gc-cycle",
-    title: "CPython Garbage Collection (Cycles)",
+    title: "Cycle Detection in Object Graph",
     difficulty: "19-legendary",
     category: "Python",
     description:
-      "CPython's GC handles reference cycles that refcount alone cannot:\n\n```python\nimport gc\n\n# Reference cycle\na = []\nb = [a]\na.append(b)  # a -> b -> a (cycle!)\n\ndel a, b\n# Refcount won't free these, but GC's cycle detector will\ngc.collect()  # Forces collection\n```\n\nSimulate cycle detection: given a graph of object references (adjacency list), find all objects involved in cycles.",
+      "Given a graph of object references (adjacency list), find all objects involved in cycles. Return sorted list of node names that participate in any cycle.",
     examples: [
       "findCycles({a:['b'], b:['a'], c:[]}) => ['a','b']",
     ],
@@ -1689,11 +762,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-bytecode",
-    title: "CPython Bytecode Simulation",
+    title: "Stack-Based Bytecode VM",
     difficulty: "19-legendary",
     category: "Python",
     description:
-      "CPython compiles Python to bytecode instructions:\n\n```python\nimport dis\ndef add(a, b):\n    return a + b\n\ndis.dis(add)\n#  LOAD_FAST    0 (a)\n#  LOAD_FAST    1 (b)\n#  BINARY_ADD\n#  RETURN_VALUE\n```\n\nSimulate a simple stack-based bytecode VM. Given instructions, execute them on a stack and return the final value.\n\nInstructions: LOAD_CONST value, LOAD_VAR name, BINARY_ADD, BINARY_MUL, BINARY_SUB, RETURN_VALUE",
+      "Simulate a simple stack-based bytecode VM. Given instructions and variables, execute them on a stack and return the final value.\n\nInstructions: LOAD_CONST value, LOAD_VAR name, BINARY_ADD, BINARY_MUL, BINARY_SUB, RETURN_VALUE. BINARY ops pop two values, push the result.",
     examples: [
       "bytecodeVM([['LOAD_CONST',3],['LOAD_CONST',4],['BINARY_ADD'],['RETURN_VALUE']], {}) => 7",
     ],
@@ -1712,11 +785,11 @@ export const pythonChallenges: Challenge[] = [
   // ── Level 20 ──
   {
     id: "py-cext-buffer",
-    title: "C Extension Buffer Protocol Simulation",
+    title: "Struct Pack/Unpack Simulation",
     difficulty: "20-impossible",
     category: "Python",
     description:
-      "Python's buffer protocol allows C extensions to access raw memory:\n\n```python\nimport struct\n# Pack values into bytes\ndata = struct.pack('iif', 1, 2, 3.14)\n# Unpack bytes back to values  \nvalues = struct.unpack('iif', data)\n# (1, 2, 3.140000104904175)\n```\n\nSimulate struct pack/unpack: given a format string and values, 'pack' creates a representation array, 'unpack' reconstructs values. Format chars: 'i' = integer, 'f' = float (round to 2 decimals), 's' = string.",
+      "Simulate struct pack/unpack: given a format string and values, 'pack' creates a representation array of 'type:value' strings, 'unpack' parses them back. Format chars: 'i' = integer, 'f' = float, 's' = string.",
     examples: [
       "structOp('pack', 'iif', [1, 2, 3.14]) => ['i:1', 'i:2', 'f:3.14']",
       "structOp('unpack', 'iif', ['i:1', 'i:2', 'f:3.14']) => [1, 2, 3.14]",
@@ -1734,11 +807,11 @@ export const pythonChallenges: Challenge[] = [
   },
   {
     id: "py-memory-model",
-    title: "CPython Memory Model (Arenas & Pools)",
+    title: "Memory Size Class Allocator",
     difficulty: "20-impossible",
     category: "Python",
     description:
-      "CPython uses a 3-level memory hierarchy:\n\n```\nArena (256KB) -> Pool (4KB) -> Block (8-512 bytes)\n\n- Small objects (<= 512 bytes) use the pymalloc allocator\n- Each pool handles blocks of a specific size class\n- Size classes: 8, 16, 24, 32, ... 512 (in 8-byte increments)\n```\n\nSimulate memory allocation: given object sizes, determine which size class each gets allocated to (round up to next multiple of 8, max 512). Objects > 512 go to 'malloc'.",
+      "Simulate memory allocation: given object sizes, determine which size class each gets allocated to (round up to next multiple of 8, min 8, max 512). Objects > 512 bytes go to 'malloc'.",
     examples: [
       "allocate([1, 8, 9, 512, 513]) => [8, 8, 16, 512, 'malloc']",
     ],
@@ -1754,38 +827,12 @@ export const pythonChallenges: Challenge[] = [
     solution: `function allocate(sizes) {\n  return sizes.map(s => {\n    if (s > 512) return 'malloc';\n    return Math.max(8, Math.ceil(s / 8) * 8);\n  });\n}`,
   },
   {
-    id: "py-object-header",
-    title: "CPython PyObject Header Simulation",
-    difficulty: "20-impossible",
-    category: "Python",
-    description:
-      "Every CPython object starts with a header:\n\n```c\ntypedef struct {\n    Py_ssize_t ob_refcnt;    // Reference count\n    PyTypeObject *ob_type;   // Pointer to type object\n} PyObject;\n\n// Variable-size objects add:\ntypedef struct {\n    PyObject ob_base;\n    Py_ssize_t ob_size;      // Number of items\n} PyVarObject;\n```\n\nSimulate creating object headers: given a type name and optional size (for variable-length objects), return the header info including computed memory size.",
-    examples: [
-      "pyObject('int', null) => {refcnt:1, type:'int', size:null, headerBytes:16}",
-    ],
-    constraints: [
-      "Fixed objects: 16 bytes header (8 refcnt + 8 type pointer)",
-      "Variable objects: 24 bytes header (+ 8 for ob_size)",
-      "Types: int, float, bool are fixed; str, list, tuple, dict are variable"
-    ],
-    functionName: "pyObject",
-    starterCode: `function pyObject(typeName, size) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["int", null], expected: { refcnt: 1, type: "int", size: null, headerBytes: 16 }, label: "int header" },
-      { input: ["list", 5], expected: { refcnt: 1, type: "list", size: 5, headerBytes: 24 }, label: "list header" },
-      { input: ["float", null], expected: { refcnt: 1, type: "float", size: null, headerBytes: 16 }, label: "float header" },
-      { input: ["str", 10], expected: { refcnt: 1, type: "str", size: 10, headerBytes: 24 }, label: "str header" },
-      { input: ["bool", null], expected: { refcnt: 1, type: "bool", size: null, headerBytes: 16 }, label: "bool header" },
-    ],
-    solution: `function pyObject(typeName, size) {\n  const variableTypes = new Set(['str', 'list', 'tuple', 'dict', 'bytes']);\n  const isVariable = variableTypes.has(typeName);\n  return {\n    refcnt: 1,\n    type: typeName,\n    size: isVariable ? size : null,\n    headerBytes: isVariable ? 24 : 16,\n  };\n}`,
-  },
-  {
     id: "py-descriptor-protocol",
-    title: "CPython Descriptor Protocol Full Simulation",
+    title: "Descriptor Priority Lookup",
     difficulty: "20-impossible",
     category: "Python",
     description:
-      "CPython's descriptor protocol is fundamental to how attribute access works:\n\n```python\n# Descriptor priority order:\n# 1. Data descriptors (have __set__ or __delete__)\n# 2. Instance __dict__\n# 3. Non-data descriptors (only __get__)\n\nclass DataDescriptor:\n    def __get__(self, obj, objtype=None):\n        return obj._value * 2\n    def __set__(self, obj, value):\n        obj._value = value\n\nclass NonDataDescriptor:\n    def __get__(self, obj, objtype=None):\n        return 'from descriptor'\n```\n\nSimulate attribute lookup: given class descriptors, instance dict, and an attribute name, determine which value is returned based on descriptor priority.",
+      "Simulate attribute lookup with descriptor priority: data descriptors (type='data') beat instance dict, which beats non-data descriptors (type='non-data'). Given class descriptors, instance dict, and an attribute name, return the resolved value or 'AttributeError'.",
     examples: [
       "descriptorLookup({x:{type:'data',value:10}}, {x:5}, 'x') => 10  // data descriptor wins",
     ],

@@ -2,325 +2,24 @@ import type { Challenge } from "./challenges";
 
 export const cppChallenges: Challenge[] = [
   // ══════════════════════════════════════════════════════
-  // LEVEL 1-2: C++ Basics — cout/cin simulation, namespaces, references vs pointers
-  // ══════════════════════════════════════════════════════
-
-  // ── Level 1 ──
-  {
-    id: "cpp-cout-sim",
-    title: "Simulate cout (Stream Output)",
-    difficulty: "1-beginner",
-    category: "C++ & OOP",
-    description:
-      "In C++, `cout << value` prints to standard output. Simulate this by creating a function that takes an array of values and returns them concatenated as a string, mimicking `cout << a << b << c`.",
-    examples: [
-      'simulateCout(["Hello", " ", "World"]) => "Hello World"',
-      'simulateCout([42, " is the answer"]) => "42 is the answer"',
-    ],
-    constraints: [
-      "Concatenate all values into a single string",
-      "Convert numbers to their string representation",
-    ],
-    functionName: "simulateCout",
-    starterCode: `function simulateCout(values) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[["Hello", " ", "World"]]], expected: "Hello World", label: "string concat" },
-      { input: [[[42, " is the answer"]]], expected: "42 is the answer", label: "number and string" },
-      { input: [[[1, 2, 3]]], expected: "123", label: "multiple numbers" },
-      { input: [[[""]]], expected: "", label: "empty string" },
-    ],
-    solution: `function simulateCout(values) {
-  return values.map(String).join("");
-}`,
-  },
-  {
-    id: "cpp-cin-sim",
-    title: "Simulate cin (Stream Input Parser)",
-    difficulty: "1-beginner",
-    category: "C++ & OOP",
-    description:
-      "In C++, `cin >> var` reads whitespace-separated tokens. Simulate this by implementing a function that takes a raw input string and returns an array of parsed tokens. Numeric tokens should be returned as numbers.",
-    examples: [
-      'simulateCin("42 hello 3.14") => [42, "hello", 3.14]',
-      'simulateCin("  a  b  c  ") => ["a", "b", "c"]',
-    ],
-    constraints: [
-      "Split on whitespace",
-      "Convert numeric tokens to numbers",
-      "Ignore leading/trailing whitespace",
-    ],
-    functionName: "simulateCin",
-    starterCode: `function simulateCin(input) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["42 hello 3.14"], expected: [42, "hello", 3.14], label: "mixed types" },
-      { input: ["  a  b  c  "], expected: ["a", "b", "c"], label: "strings with whitespace" },
-      { input: ["100"], expected: [100], label: "single number" },
-      { input: ["hello world"], expected: ["hello", "world"], label: "two strings" },
-    ],
-    solution: `function simulateCin(input) {
-  return input.trim().split(/\\s+/).map(t => isNaN(Number(t)) ? t : Number(t));
-}`,
-  },
-  {
-    id: "cpp-namespace-sim",
-    title: "Simulate Namespaces",
-    difficulty: "1-beginner",
-    category: "C++ & OOP",
-    description:
-      "In C++, namespaces group related functions. Simulate this by creating a function that takes a namespace object and a fully-qualified name (e.g. 'math::add') and returns the function result when called with given args. Return undefined if not found.",
-    examples: [
-      'resolveNamespace({math: {add: (a,b) => a+b}}, "math::add", [2,3]) => 5',
-    ],
-    constraints: [
-      "Use '::' as the namespace separator (like C++)",
-      "Support nested namespaces",
-      "Return undefined if the function does not exist",
-    ],
-    functionName: "resolveNamespace",
-    starterCode: `function resolveNamespace(namespaces, qualifiedName, args) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ math: { add: "(a,b) => a+b" } }, "math::add", [2, 3]], expected: 5, label: "simple namespace" },
-      { input: [{ str: { len: "(s) => s.length" } }, "str::len", ["hello"]], expected: 5, label: "string namespace" },
-      { input: [{ math: { add: "(a,b) => a+b" } }, "math::sub", [2, 3]], expected: undefined, label: "not found" },
-      { input: [{ a: { b: { c: "() => 42" } } }, "a::b::c", []], expected: 42, label: "nested namespace" },
-    ],
-    solution: `function resolveNamespace(namespaces, qualifiedName, args) {
-  const parts = qualifiedName.split("::");
-  let current = namespaces;
-  for (const part of parts) {
-    if (current == null || typeof current !== "object") return undefined;
-    current = current[part];
-  }
-  if (typeof current === "function") return current(...args);
-  return undefined;
-}`,
-  },
-  {
-    id: "cpp-ref-vs-ptr",
-    title: "References vs Pointers",
-    difficulty: "1-beginner",
-    category: "C++ & OOP",
-    description:
-      "In C++, references (&) are aliases that cannot be null or reseated, while pointers (*) can be null and reassigned. Simulate this: given an object with properties, implement `getByRef` that always returns the current value of a named property, and `getByPtr` that returns null if the property doesn't exist.",
-    examples: [
-      'getByRef({x: 10}, "x") => 10',
-      'getByPtr({x: 10}, "y") => null',
-    ],
-    constraints: [
-      "getByRef should throw if the property doesn't exist (references can't be null)",
-      "getByPtr returns null for missing properties",
-    ],
-    functionName: "refVsPtr",
-    starterCode: `function refVsPtr(obj, prop, mode) {\n  // mode is "ref" or "ptr"\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ x: 10 }, "x", "ref"], expected: 10, label: "ref existing" },
-      { input: [{ x: 10 }, "x", "ptr"], expected: 10, label: "ptr existing" },
-      { input: [{ x: 10 }, "y", "ptr"], expected: null, label: "ptr missing returns null" },
-      { input: [{ a: "hello" }, "a", "ref"], expected: "hello", label: "ref string" },
-    ],
-    solution: `function refVsPtr(obj, prop, mode) {
-  if (mode === "ref") {
-    if (!(prop in obj)) throw new Error("Null reference");
-    return obj[prop];
-  }
-  return prop in obj ? obj[prop] : null;
-}`,
-  },
-
-  // ── Level 2 ──
-  {
-    id: "cpp-type-cast",
-    title: "C++ Type Casting Simulation",
-    difficulty: "2-novice",
-    category: "C++ & OOP",
-    description:
-      "C++ has static_cast, dynamic_cast, const_cast, and reinterpret_cast. Simulate static_cast by implementing type coercion between 'int', 'float', 'string', and 'bool'. Return the value cast to the target type.",
-    examples: [
-      'staticCast(3.14, "int") => 3',
-      'staticCast(0, "bool") => false',
-      'staticCast(42, "string") => "42"',
-    ],
-    constraints: [
-      "int: truncate decimals (floor toward zero)",
-      "float: keep as number",
-      "string: convert to string representation",
-      "bool: falsy => false, truthy => true",
-    ],
-    functionName: "staticCast",
-    starterCode: `function staticCast(value, targetType) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [3.14, "int"], expected: 3, label: "float to int" },
-      { input: [-2.9, "int"], expected: -2, label: "negative float to int" },
-      { input: [0, "bool"], expected: false, label: "zero to bool" },
-      { input: [42, "bool"], expected: true, label: "nonzero to bool" },
-      { input: [42, "string"], expected: "42", label: "int to string" },
-      { input: ["3.14", "float"], expected: 3.14, label: "string to float" },
-    ],
-    solution: `function staticCast(value, targetType) {
-  switch (targetType) {
-    case "int": return Math.trunc(Number(value));
-    case "float": return Number(value);
-    case "string": return String(value);
-    case "bool": return Boolean(value);
-  }
-}`,
-  },
-  {
-    id: "cpp-scope-resolution",
-    title: "Scope Resolution Operator",
-    difficulty: "2-novice",
-    category: "C++ & OOP",
-    description:
-      "In C++, the `::` operator resolves scope. Given an array of scope objects [{name, members: {key: value}}], resolve a qualified name like 'ScopeA::ScopeB::member' and return its value. Return undefined if not found.",
-    examples: [
-      'resolveScope([{name:"std", members:{endl:"\\n"}}], "std::endl") => "\\n"',
-    ],
-    constraints: [
-      "Support arbitrarily deep scope chains",
-      "Return undefined for unresolved names",
-    ],
-    functionName: "resolveScope",
-    starterCode: `function resolveScope(scopes, qualifiedName) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[{ name: "std", members: { endl: "\n" } }], "std::endl"], expected: "\n", label: "simple scope" },
-      { input: [[{ name: "math", members: { PI: 3.14159 } }], "math::PI"], expected: 3.14159, label: "numeric member" },
-      { input: [[{ name: "a", members: { x: 1 } }], "b::x"], expected: undefined, label: "scope not found" },
-      { input: [[{ name: "a", members: { x: 1 } }], "a::y"], expected: undefined, label: "member not found" },
-    ],
-    solution: `function resolveScope(scopes, qualifiedName) {
-  const parts = qualifiedName.split("::");
-  const scopeName = parts[0];
-  const scope = scopes.find(s => s.name === scopeName);
-  if (!scope) return undefined;
-  let current = scope.members;
-  for (let i = 1; i < parts.length; i++) {
-    if (current == null || typeof current !== "object") return undefined;
-    current = current[parts[i]];
-  }
-  return current;
-}`,
-  },
-  {
-    id: "cpp-const-qualifier",
-    title: "Simulate const Qualifier",
-    difficulty: "2-novice",
-    category: "C++ & OOP",
-    description:
-      "In C++, `const` prevents modification. Implement a function `makeConst` that takes an object and returns a frozen proxy. Any attempt to set a property should be ignored (return the original value). Implement `isConst` that checks if an object is frozen.",
-    examples: [
-      "makeConst({x:1}).x => 1",
-      "isConst(makeConst({x:1})) => true",
-    ],
-    constraints: [
-      "Use Object.freeze or a similar mechanism",
-      "The returned object should still be readable",
-    ],
-    functionName: "constOps",
-    starterCode: `function constOps(operation, obj, prop, value) {\n  // operation: "make", "is", "get", "set"\n  // Your code here\n}`,
-    testCases: [
-      { input: ["make_and_check", { x: 1, y: 2 }], expected: true, label: "make const and verify" },
-      { input: ["is_plain", { x: 1 }], expected: false, label: "plain object is not const" },
-      { input: ["get_after_const", { x: 42 }, "x"], expected: 42, label: "read from const" },
-      { input: ["set_after_const", { x: 1 }, "x", 99], expected: 1, label: "write to const is ignored" },
-    ],
-    solution: `function constOps(operation, obj, prop, value) {
-  switch (operation) {
-    case "make_and_check": return Object.isFrozen(Object.freeze(obj));
-    case "is_plain": return Object.isFrozen(obj);
-    case "get_after_const": { Object.freeze(obj); return obj[prop]; }
-    case "set_after_const": { Object.freeze(obj); try { obj[prop] = value; } catch(e) {} return obj[prop]; }
-  }
-}`,
-  },
-  {
-    id: "cpp-auto-type",
-    title: "Simulate auto Type Deduction",
-    difficulty: "2-novice",
-    category: "C++ & OOP",
-    description:
-      "In C++11, `auto` deduces types at compile time. Implement a function that takes a value and returns an object with the deduced type name and the value. Support: 'int', 'float', 'string', 'bool', 'array', 'object', 'null', 'undefined'.",
-    examples: [
-      'deduceType(42) => {type: "int", value: 42}',
-      'deduceType(3.14) => {type: "float", value: 3.14}',
-    ],
-    constraints: [
-      "Distinguish int from float (integers vs decimals)",
-      "Arrays should return 'array', not 'object'",
-    ],
-    functionName: "deduceType",
-    starterCode: `function deduceType(value) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [42], expected: { type: "int", value: 42 }, label: "integer" },
-      { input: [3.14], expected: { type: "float", value: 3.14 }, label: "float" },
-      { input: ["hello"], expected: { type: "string", value: "hello" }, label: "string" },
-      { input: [true], expected: { type: "bool", value: true }, label: "boolean" },
-      { input: [[1, 2]], expected: { type: "array", value: [1, 2] }, label: "array" },
-      { input: [null], expected: { type: "null", value: null }, label: "null" },
-    ],
-    solution: `function deduceType(value) {
-  let type;
-  if (value === null) type = "null";
-  else if (value === undefined) type = "undefined";
-  else if (Array.isArray(value)) type = "array";
-  else if (typeof value === "boolean") type = "bool";
-  else if (typeof value === "number") type = Number.isInteger(value) ? "int" : "float";
-  else if (typeof value === "string") type = "string";
-  else type = "object";
-  return { type, value };
-}`,
-  },
-
-  // ══════════════════════════════════════════════════════
-  // LEVEL 3-4: Classes, Constructors, Destructors, Access Modifiers
+  // LEVEL 3-4: Resource Management, Deep Copy, Counters
   // ══════════════════════════════════════════════════════
 
   // ── Level 3 ──
   {
-    id: "cpp-class-basic",
-    title: "Basic Class with Constructor",
-    difficulty: "3-basic",
-    category: "C++ & OOP",
-    description:
-      "Create a simple class simulation. Implement `createClass` that returns an object with private data and public methods, simulating a C++ class with a constructor. The class represents a Rectangle with width and height.",
-    examples: [
-      "createRectangle(3,4).area() => 12",
-      "createRectangle(3,4).perimeter() => 14",
-    ],
-    constraints: [
-      "Width and height should not be directly accessible (simulate private)",
-      "Provide getWidth(), getHeight(), area(), perimeter() methods",
-    ],
-    functionName: "createRectangle",
-    starterCode: `function createRectangle(width, height) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [3, 4], expected: { area: 12, perimeter: 14 }, label: "3x4 rectangle" },
-      { input: [5, 5], expected: { area: 25, perimeter: 20 }, label: "5x5 square" },
-      { input: [1, 10], expected: { area: 10, perimeter: 22 }, label: "1x10 rectangle" },
-      { input: [0, 5], expected: { area: 0, perimeter: 10 }, label: "zero width" },
-    ],
-    solution: `function createRectangle(width, height) {
-  return {
-    getWidth: () => width,
-    getHeight: () => height,
-    area: () => width * height,
-    perimeter: () => 2 * (width + height),
-  };
-}`,
-  },
-  {
     id: "cpp-destructor-sim",
-    title: "Simulate Destructor (Resource Cleanup)",
+    title: "Resource Manager (Allocate / Deallocate)",
     difficulty: "3-basic",
     category: "C++ & OOP",
     description:
-      "In C++, destructors (~ClassName) clean up resources. Simulate a resource manager that tracks allocations. Implement `createResourceManager` that tracks allocate/deallocate calls and returns the count of currently held resources.",
+      "Implement a resource manager that tracks allocations. Process a sequence of commands: 'allocate:name' adds a resource, 'deallocate:name' removes it, 'deallocateAll' clears everything, and 'count' returns the number of currently held resources. Duplicate allocations of the same name have no effect.",
     examples: [
       "rm = createResourceManager(); rm.allocate('a'); rm.count() => 1; rm.deallocate('a'); rm.count() => 0",
     ],
     constraints: [
       "allocate(name) adds a resource",
       "deallocate(name) removes it",
-      "deallocateAll() clears everything (like a destructor)",
+      "deallocateAll() clears everything",
       "count() returns active resource count",
     ],
     functionName: "createResourceManager",
@@ -345,80 +44,47 @@ export const cppChallenges: Challenge[] = [
 }`,
   },
   {
-    id: "cpp-access-modifiers",
-    title: "Access Modifiers (public/private/protected)",
+    id: "cpp-enum-class",
+    title: "Scoped Enumerations",
     difficulty: "3-basic",
     category: "C++ & OOP",
     description:
-      "Simulate C++ access modifiers. Given a class definition as an object with members tagged as 'public', 'private', or 'protected', and a caller context ('self', 'derived', 'external'), return the list of accessible member names.",
+      "Implement scoped, strongly-typed enumerations where values are namespaced. Given an enum definition (object mapping enum name to an array of value names), support three operations: 'toInt' returns the 0-based index of a value name, 'toString' converts an index back to 'EnumName::ValueName' format, and 'fromString' parses 'EnumName::ValueName' back to its index.",
     examples: [
-      'accessibleMembers({x:"public",y:"private",z:"protected"}, "external") => ["x"]',
+      'scopedEnum({Color:["Red","Green","Blue"]}, "Color", "toInt", "Green") => 1',
     ],
     constraints: [
-      "public: accessible from anywhere",
-      "private: accessible only from self",
-      "protected: accessible from self and derived",
+      "Values are assigned starting from 0",
+      "toString returns 'EnumName::ValueName'",
+      "toInt returns the numeric value",
+      "fromString parses 'EnumName::ValueName' format",
     ],
-    functionName: "accessibleMembers",
-    starterCode: `function accessibleMembers(members, context) {\n  // Your code here\n}`,
+    functionName: "scopedEnum",
+    starterCode: `function scopedEnum(enums, enumName, operation, arg) {\n  // Your code here\n}`,
     testCases: [
-      { input: [{ x: "public", y: "private", z: "protected" }, "external"], expected: ["x"], label: "external access" },
-      { input: [{ x: "public", y: "private", z: "protected" }, "self"], expected: ["x", "y", "z"], label: "self access" },
-      { input: [{ x: "public", y: "private", z: "protected" }, "derived"], expected: ["x", "z"], label: "derived access" },
-      { input: [{ a: "private", b: "private" }, "external"], expected: [], label: "all private external" },
+      { input: [{ Color: ["Red", "Green", "Blue"] }, "Color", "toInt", "Green"], expected: 1, label: "Green is 1" },
+      { input: [{ Color: ["Red", "Green", "Blue"] }, "Color", "toString", 0], expected: "Color::Red", label: "Red toString" },
+      { input: [{ Color: ["Red", "Green", "Blue"] }, "Color", "fromString", "Color::Blue"], expected: 2, label: "Blue fromString" },
+      { input: [{ Direction: ["Up", "Down", "Left", "Right"] }, "Direction", "toInt", "Right"], expected: 3, label: "Right is 3" },
     ],
-    solution: `function accessibleMembers(members, context) {
-  return Object.keys(members).filter(key => {
-    const access = members[key];
-    if (access === "public") return true;
-    if (access === "protected") return context === "self" || context === "derived";
-    if (access === "private") return context === "self";
-    return false;
-  });
-}`,
-  },
-  {
-    id: "cpp-member-init-list",
-    title: "Member Initializer List",
-    difficulty: "3-basic",
-    category: "C++ & OOP",
-    description:
-      "In C++, member initializer lists initialize members before the constructor body runs. Simulate this: given an array of [name, value] pairs (the init list) and a constructor function that may modify some values, return the final object state.",
-    examples: [
-      'initList([["x",1],["y",2]], obj => { obj.y = obj.x + obj.y }) => {x:1, y:3}',
-    ],
-    constraints: [
-      "Initialize members in order from the init list",
-      "Then run the constructor body",
-    ],
-    functionName: "initList",
-    starterCode: `function initList(members, constructorBody) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[["x", 1], ["y", 2]], "none"], expected: { x: 1, y: 2 }, label: "no constructor body" },
-      { input: [[["a", 10], ["b", 20]], "swap"], expected: { a: 20, b: 10 }, label: "swap in constructor" },
-      { input: [[["val", 5]], "double"], expected: { val: 10 }, label: "double value" },
-      { input: [[], "none"], expected: {}, label: "empty init list" },
-    ],
-    solution: `function initList(members, constructorBody) {
-  const obj = {};
-  for (const [name, value] of members) obj[name] = value;
-  if (constructorBody === "swap" && "a" in obj && "b" in obj) {
-    const tmp = obj.a; obj.a = obj.b; obj.b = tmp;
-  } else if (constructorBody === "double" && "val" in obj) {
-    obj.val *= 2;
+    solution: `function scopedEnum(enums, enumName, operation, arg) {
+  const values = enums[enumName];
+  switch (operation) {
+    case "toInt": return values.indexOf(arg);
+    case "toString": return enumName + "::" + values[arg];
+    case "fromString": return values.indexOf(arg.split("::")[1]);
   }
-  return obj;
 }`,
   },
 
   // ── Level 4 ──
   {
     id: "cpp-copy-constructor",
-    title: "Copy Constructor",
+    title: "Deep Copy",
     difficulty: "4-easy",
     category: "C++ & OOP",
     description:
-      "In C++, a copy constructor creates a new object as a copy of an existing one. Implement `deepCopy` that performs a deep copy of an object (including nested objects and arrays), simulating a proper copy constructor.",
+      "Implement a deep copy of an object (including nested objects and arrays). The result must be a completely independent copy where modifying nested structures in the copy does not affect the original.",
     examples: [
       "deepCopy({a:1, b:{c:2}}) => {a:1, b:{c:2}} (separate object)",
     ],
@@ -445,18 +111,18 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-static-members",
-    title: "Static Members",
+    title: "Shared Counter Factory",
     difficulty: "4-easy",
     category: "C++ & OOP",
     description:
-      "In C++, static members are shared across all instances. Implement a factory function `createCounter` that creates instances sharing a static count. Each instance has an `id` (assigned in creation order) and calling `getTotal()` on any instance returns the total count of all created instances.",
+      "Implement a factory that creates instances sharing a global count. Process a sequence of commands: 'create' makes a new instance with a unique incrementing id, 'getTotal' returns total instances created, 'getId' returns the last created instance's id, and 'reset' resets the counter.",
     examples: [
       "a = createCounter(); b = createCounter(); a.id => 1; b.id => 2; a.getTotal() => 2",
     ],
     constraints: [
       "Each instance gets a unique incrementing id",
       "getTotal returns the total instances created",
-      "reset() resets the counter (like a static method)",
+      "reset() resets the counter",
     ],
     functionName: "counterFactory",
     starterCode: `function counterFactory(commands) {\n  // Your code here\n}`,
@@ -481,11 +147,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-this-pointer",
-    title: "The this Pointer (Method Chaining)",
+    title: "StringBuilder with Method Chaining",
     difficulty: "4-easy",
     category: "C++ & OOP",
     description:
-      "In C++, methods can return `*this` for chaining. Implement a `StringBuilder` that supports method chaining: append(str), prepend(str), and build() returns the final string.",
+      "Implement a string builder that supports method chaining: append(str) adds to the end, prepend(str) adds to the beginning, and build() returns the final string.",
     examples: [
       'StringBuilder().append("world").prepend("hello ").build() => "hello world"',
     ],
@@ -511,79 +177,19 @@ export const cppChallenges: Challenge[] = [
   return str;
 }`,
   },
-  {
-    id: "cpp-struct-vs-class",
-    title: "Struct vs Class (Default Access)",
-    difficulty: "4-easy",
-    category: "C++ & OOP",
-    description:
-      "In C++, struct members are public by default, while class members are private by default. Given a type ('struct' or 'class') and a list of member names without explicit access specifiers, return which members are accessible from outside.",
-    examples: [
-      'defaultAccess("struct", ["x", "y", "z"]) => ["x", "y", "z"]',
-      'defaultAccess("class", ["x", "y", "z"]) => []',
-    ],
-    constraints: [
-      "struct: all default to public",
-      "class: all default to private",
-      "Members with explicit 'public:' prefix override defaults",
-    ],
-    functionName: "defaultAccess",
-    starterCode: `function defaultAccess(type, members) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["struct", ["x", "y", "z"]], expected: ["x", "y", "z"], label: "struct all public" },
-      { input: ["class", ["x", "y", "z"]], expected: [], label: "class all private" },
-      { input: ["class", ["public:x", "y", "public:z"]], expected: ["x", "z"], label: "class with public overrides" },
-      { input: ["struct", ["private:x", "y"]], expected: ["y"], label: "struct with private override" },
-    ],
-    solution: `function defaultAccess(type, members) {
-  const defaultPublic = type === "struct";
-  return members.filter(m => {
-    if (m.startsWith("public:")) return true;
-    if (m.startsWith("private:")) return false;
-    return defaultPublic;
-  }).map(m => m.replace(/^(public:|private:)/, ""));
-}`,
-  },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 5-6: Inheritance, Polymorphism, Virtual Functions, Abstract Classes
+  // LEVEL 5-6: Inheritance, Polymorphism, Virtual Functions
   // ══════════════════════════════════════════════════════
 
   // ── Level 5 ──
-  {
-    id: "cpp-inheritance-basic",
-    title: "Single Inheritance",
-    difficulty: "5-elementary",
-    category: "C++ & OOP",
-    description:
-      "Simulate C++ single inheritance. Given a base class definition and a derived class definition (as objects with methods), create a merged object where derived methods override base methods, simulating inheritance.",
-    examples: [
-      'inherit({greet:()=>"hi"}, {greet:()=>"hello"}).greet() => "hello"',
-    ],
-    constraints: [
-      "Derived methods override base methods",
-      "Base methods not overridden remain available",
-      "Return merged object",
-    ],
-    functionName: "inherit",
-    starterCode: `function inherit(base, derived) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ a: 1, b: 2 }, { b: 3, c: 4 }], expected: { a: 1, b: 3, c: 4 }, label: "override and extend" },
-      { input: [{ x: 10 }, {}], expected: { x: 10 }, label: "no override" },
-      { input: [{}, { y: 20 }], expected: { y: 20 }, label: "empty base" },
-      { input: [{ a: 1, b: 2, c: 3 }, { a: 10 }], expected: { a: 10, b: 2, c: 3 }, label: "single override" },
-    ],
-    solution: `function inherit(base, derived) {
-  return { ...base, ...derived };
-}`,
-  },
   {
     id: "cpp-virtual-function",
     title: "Virtual Function Dispatch",
     difficulty: "5-elementary",
     category: "C++ & OOP",
     description:
-      "In C++, virtual functions enable runtime polymorphism. Given a vtable (virtual function table) as an object mapping class names to their method implementations, and an inheritance chain, resolve which method to call for a given object type.",
+      "Resolve which method implementation to call given a vtable (mapping class names to their method implementations) and an inheritance chain. Look up the method in the most derived class first; if not found, walk up the chain.",
     examples: [
       'virtualDispatch({Animal:{speak:"..."},Dog:{speak:"Woof"}}, "Dog", "speak") => "Woof"',
     ],
@@ -608,41 +214,14 @@ export const cppChallenges: Challenge[] = [
 }`,
   },
   {
-    id: "cpp-abstract-class",
-    title: "Abstract Class (Pure Virtual)",
-    difficulty: "5-elementary",
-    category: "C++ & OOP",
-    description:
-      "In C++, abstract classes have pure virtual functions (= 0) that must be overridden. Given a list of required method names (pure virtual) and a class implementation, check if the class is concrete (all pure virtuals implemented) or still abstract.",
-    examples: [
-      'isConcreteClass(["draw","resize"], {draw:true,resize:true}) => true',
-      'isConcreteClass(["draw","resize"], {draw:true}) => false',
-    ],
-    constraints: [
-      "All pure virtual methods must be present in the implementation",
-      "Extra methods are allowed",
-    ],
-    functionName: "isConcreteClass",
-    starterCode: `function isConcreteClass(pureVirtuals, implementation) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [["draw", "resize"], { draw: true, resize: true }], expected: true, label: "all implemented" },
-      { input: [["draw", "resize"], { draw: true }], expected: false, label: "missing resize" },
-      { input: [[], { anything: true }], expected: true, label: "no pure virtuals" },
-      { input: [["a", "b", "c"], { a: true, b: true, c: true, d: true }], expected: true, label: "extra methods ok" },
-    ],
-    solution: `function isConcreteClass(pureVirtuals, implementation) {
-  return pureVirtuals.every(m => m in implementation);
-}`,
-  },
-  {
     id: "cpp-shape-hierarchy",
-    title: "Shape Hierarchy (Polymorphism)",
+    title: "Shape Area (Polymorphic Dispatch)",
     difficulty: "5-elementary",
     category: "C++ & OOP",
     description:
-      "Implement a shape hierarchy: given a shape descriptor {type, ...params}, compute the area. Support 'circle' (radius), 'rectangle' (width, height), 'triangle' (base, height). This simulates polymorphic area() calls.",
+      "Given a shape descriptor {type, ...params}, compute the area. Support 'circle' (radius), 'rectangle' (width, height), 'triangle' (base, height).",
     examples: [
-      'shapeArea({type:"circle", radius:5}) => 78.54 (approx)',
+      'shapeArea({type:"circle", radius:5}) => 78.54',
       'shapeArea({type:"rectangle", width:3, height:4}) => 12',
     ],
     constraints: [
@@ -674,9 +253,9 @@ export const cppChallenges: Challenge[] = [
     difficulty: "6-intermediate-low",
     category: "C++ & OOP",
     description:
-      "C++ allows multiple inheritance, leading to the diamond problem. Given an inheritance graph and a method name, resolve the call using C3 linearization (MRO). Return the class that provides the method.",
+      "Resolve method lookup in a multiple-inheritance graph. Given an inheritance graph and methods per class, find which class provides a given method using left-to-right depth-first search with deduplication.",
     examples: [
-      'resolveMethod({D:["B","C"], B:["A"], C:["A"], A:[]}, {A:{f:1},B:{},C:{f:2},D:{}}, "D", "f") => "C"',
+      'resolveMethod({D:["B","C"], B:["A"], C:["A"], A:[]}, {A:{f:1},B:{},C:{f:2},D:{}}, "D", "f") => "A"',
     ],
     constraints: [
       "Use left-to-right depth-first search with deduplication",
@@ -705,11 +284,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-dynamic-cast",
-    title: "Simulate dynamic_cast",
+    title: "Safe Type Cast (Hierarchy Check)",
     difficulty: "6-intermediate-low",
     category: "C++ & OOP",
     description:
-      "In C++, `dynamic_cast` checks if a pointer can be safely cast to a derived type at runtime. Given an inheritance hierarchy and an object's actual type, determine if it can be cast to a target type. Return true if the target is the same as or a base of the actual type.",
+      "Given an inheritance hierarchy and an object's actual type, determine if it can be safely cast to a target type. Upcasts (to a base type) always succeed, downcasts (to a more derived type) fail unless the actual type matches exactly, and same-type casts always succeed.",
     examples: [
       'dynamicCast({Dog:["Animal"], Animal:[]}, "Dog", "Animal") => true',
       'dynamicCast({Dog:["Animal"], Animal:[]}, "Animal", "Dog") => false',
@@ -747,7 +326,7 @@ export const cppChallenges: Challenge[] = [
     difficulty: "6-intermediate-low",
     category: "C++ & OOP",
     description:
-      "Construct a vtable for a class hierarchy. Given classes with their parent and methods, build the final vtable for a target class by merging inherited methods with overrides.",
+      "Construct a vtable for a class hierarchy. Given classes with their parent and methods, build the final vtable for a target class by merging inherited methods with overrides (derived methods override base methods).",
     examples: [
       'buildVtable([{name:"A",parent:null,methods:{f:1}},{name:"B",parent:"A",methods:{g:2}}], "B") => {f:1,g:2}',
     ],
@@ -781,11 +360,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-interface-sim",
-    title: "Simulate Interfaces (Pure Abstract Classes)",
+    title: "Check Interface Satisfaction",
     difficulty: "6-intermediate-low",
     category: "C++ & OOP",
     description:
-      "C++ doesn't have interfaces but uses pure abstract classes. Given multiple interface definitions (lists of required methods) and a class implementation, check which interfaces the class satisfies.",
+      "Given multiple interface definitions (each a list of required method names) and a class implementation (object with method names as keys), check which interfaces the class satisfies. A class satisfies an interface if it implements all its required methods. Return a sorted list of satisfied interface names.",
     examples: [
       'checkInterfaces({Drawable:["draw"],Resizable:["resize"]}, {draw:true,resize:true,move:true}) => ["Drawable","Resizable"]',
     ],
@@ -807,19 +386,52 @@ export const cppChallenges: Challenge[] = [
     .sort();
 }`,
   },
+  {
+    id: "cpp-lambda-capture",
+    title: "Lambda Capture Modes",
+    difficulty: "6-intermediate-low",
+    category: "C++ & OOP",
+    description:
+      "Simulate by-value vs by-reference capture in closures. Given variables and a capture mode ('byValue' or 'byRef'), apply an operation ('increment' adds 1, 'double' multiplies by 2) and return both the original value and the lambda's result. By-value capture leaves the original unchanged; by-reference modifies it.",
+    examples: [
+      'capture({x:1}, "byValue", "increment") => {original:1, lambda:2}',
+      'capture({x:1}, "byRef", "increment") => {original:2, lambda:2}',
+    ],
+    constraints: [
+      "byValue: lambda gets a copy, original is unchanged",
+      "byRef: lambda modifies the original",
+    ],
+    functionName: "lambdaCapture",
+    starterCode: `function lambdaCapture(vars, captureMode, operation) {\n  // Your code here\n}`,
+    testCases: [
+      { input: [{ x: 5 }, "byValue", "increment"], expected: { original: 5, lambda: 6 }, label: "value capture increment" },
+      { input: [{ x: 5 }, "byRef", "increment"], expected: { original: 6, lambda: 6 }, label: "ref capture increment" },
+      { input: [{ x: 3 }, "byValue", "double"], expected: { original: 3, lambda: 6 }, label: "value capture double" },
+      { input: [{ x: 3 }, "byRef", "double"], expected: { original: 6, lambda: 6 }, label: "ref capture double" },
+    ],
+    solution: `function lambdaCapture(vars, captureMode, operation) {
+  let lambdaVal = vars.x;
+  if (operation === "increment") lambdaVal += 1;
+  else if (operation === "double") lambdaVal *= 2;
+  return {
+    original: captureMode === "byRef" ? lambdaVal : vars.x,
+    lambda: lambdaVal,
+  };
+}`,
+  },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 7-8: Operator Overloading, Copy/Move, RAII
+  // LEVEL 7-8: Operator Overloading, RAII, Exception Handling
   // ══════════════════════════════════════════════════════
 
   // ── Level 7 ──
   {
     id: "cpp-operator-overload",
-    title: "Operator Overloading (Complex Numbers)",
+    title: "Complex Number Arithmetic",
     difficulty: "7-intermediate",
     category: "C++ & OOP",
     description:
-      "Simulate C++ operator overloading for complex numbers. Implement add, subtract, multiply, and equals for complex numbers represented as {real, imag}.",
+      "Implement add, subtract, multiply, and equality check for complex numbers represented as {real, imag}.",
     examples: [
       "complexOp({real:1,imag:2}, {real:3,imag:4}, 'add') => {real:4,imag:6}",
     ],
@@ -849,11 +461,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-operator-matrix",
-    title: "Operator Overloading (Matrix)",
+    title: "Matrix Arithmetic",
     difficulty: "7-intermediate",
     category: "C++ & OOP",
     description:
-      "Simulate operator overloading for 2D matrices. Implement matrix addition and multiplication. Matrices are 2D arrays.",
+      "Implement matrix addition and multiplication for 2D arrays. Addition is element-wise (same dimensions required). Multiplication follows standard matrix multiplication rules.",
     examples: [
       "matrixOp([[1,2],[3,4]], [[5,6],[7,8]], 'add') => [[6,8],[10,12]]",
     ],
@@ -884,18 +496,18 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-raii-pattern",
-    title: "RAII Pattern (Resource Acquisition Is Initialization)",
+    title: "RAII Pattern (Automatic Resource Cleanup)",
     difficulty: "7-intermediate",
     category: "C++ & OOP",
     description:
-      "Implement the RAII pattern: resources are acquired during construction and released during destruction. Simulate a file handle manager that tracks open/close operations and ensures all resources are released when 'destroy' is called. Return the log of operations.",
+      "Resources are acquired during construction and released during destruction. Simulate a resource manager that tracks open/close operations. 'open:name' acquires a resource, 'read:name' / 'write:name' uses it, and 'destroy' releases all open resources in reverse order. Return the log of operations.",
     examples: [
       'raii(["open:file1","read:file1","destroy"]) => ["opened:file1","read:file1","closed:file1"]',
     ],
     constraints: [
-      "open:name — acquire resource",
-      "read:name / write:name — use resource (must be open)",
-      "destroy — release all open resources in reverse order",
+      "open:name acquires a resource",
+      "read:name / write:name uses a resource (must be open)",
+      "destroy releases all open resources in reverse order",
       "Return operation log",
     ],
     functionName: "raii",
@@ -928,11 +540,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-friend-function",
-    title: "Friend Functions",
+    title: "Friend Functions (Private Access)",
     difficulty: "7-intermediate",
     category: "C++ & OOP",
     description:
-      "In C++, friend functions can access private members of a class. Given an object with private (prefixed with '_') and public members, and a list of friend function names, determine which functions can access which members. Return accessible member names for a given function.",
+      "Given an object with private (prefixed with '_') and public members, and a list of friend function names, determine which members a given caller can access. Friend functions can access all members; non-friend functions can only access public members.",
     examples: [
       'friendAccess({x:1,_y:2,_z:3}, ["getY"], "getY") => ["x","_y","_z"]',
       'friendAccess({x:1,_y:2,_z:3}, ["getY"], "other") => ["x"]',
@@ -958,68 +570,12 @@ export const cppChallenges: Challenge[] = [
 
   // ── Level 8 ──
   {
-    id: "cpp-move-semantics",
-    title: "Move Semantics Simulation",
-    difficulty: "8-intermediate-high",
-    category: "C++ & OOP",
-    description:
-      "In C++11, move semantics transfer ownership of resources. Simulate this: implement a function that 'moves' a resource from source to destination. After the move, the source should be in a 'moved-from' state (empty/null).",
-    examples: [
-      'moveResource({data:[1,2,3]}, {}) => {src:{data:null}, dst:{data:[1,2,3]}}',
-    ],
-    constraints: [
-      "Transfer 'data' property from src to dst",
-      "Source data becomes null after move",
-      "Return both src and dst",
-    ],
-    functionName: "moveResource",
-    starterCode: `function moveResource(src, dst) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ data: [1, 2, 3] }, {}], expected: { src: { data: null }, dst: { data: [1, 2, 3] } }, label: "move array" },
-      { input: [{ data: "hello" }, {}], expected: { src: { data: null }, dst: { data: "hello" } }, label: "move string" },
-      { input: [{ data: { x: 1 } }, {}], expected: { src: { data: null }, dst: { data: { x: 1 } } }, label: "move object" },
-      { input: [{ data: null }, {}], expected: { src: { data: null }, dst: { data: null } }, label: "move null" },
-    ],
-    solution: `function moveResource(src, dst) {
-  dst.data = src.data;
-  src.data = null;
-  return { src, dst };
-}`,
-  },
-  {
-    id: "cpp-rule-of-five",
-    title: "Rule of Five Checker",
-    difficulty: "8-intermediate-high",
-    category: "C++ & OOP",
-    description:
-      "The Rule of Five says if a class defines any of: destructor, copy constructor, copy assignment, move constructor, move assignment — it should define all five. Given a list of which special members a class defines, check if it follows the Rule of Five.",
-    examples: [
-      'ruleOfFive(["destructor","copyConstructor"]) => false (only 2 of 5)',
-    ],
-    constraints: [
-      "If none are defined, rule is satisfied (Rule of Zero)",
-      "If all five are defined, rule is satisfied",
-      "Any other combination violates the rule",
-    ],
-    functionName: "ruleOfFive",
-    starterCode: `function ruleOfFive(defined) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[]], expected: true, label: "rule of zero" },
-      { input: [["destructor", "copyConstructor", "copyAssignment", "moveConstructor", "moveAssignment"]], expected: true, label: "all five" },
-      { input: [["destructor"]], expected: false, label: "only destructor" },
-      { input: [["copyConstructor", "copyAssignment"]], expected: false, label: "partial" },
-    ],
-    solution: `function ruleOfFive(defined) {
-  return defined.length === 0 || defined.length === 5;
-}`,
-  },
-  {
     id: "cpp-scoped-lock",
     title: "Scoped Lock (RAII Mutex)",
     difficulty: "8-intermediate-high",
     category: "C++ & OOP",
     description:
-      "Implement a scoped lock simulation. Given a sequence of lock/unlock operations and scoped blocks, ensure that locks acquired in a scope are automatically released when the scope ends (even if an error occurs). Return the lock state after all operations.",
+      "Simulate scoped locking. Locks acquired inside a scope are automatically released when the scope ends. Process a sequence of commands: 'lock:name' acquires a lock, 'scope_start' / 'scope_end' define scope boundaries, and 'status' returns current lock states. Scopes can nest.",
     examples: [
       'scopedLock(["lock:a","scope_start","lock:b","scope_end","status"]) => {a:"locked",b:"unlocked"}',
     ],
@@ -1060,11 +616,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-operator-spaceship",
-    title: "Spaceship Operator (<=>)",
+    title: "Three-Way Comparison",
     difficulty: "8-intermediate-high",
     category: "C++ & OOP",
     description:
-      "C++20 introduced the spaceship operator (<=>) for three-way comparison. Implement a three-way comparison function for objects with multiple fields. Compare field by field in order; return -1, 0, or 1.",
+      "Implement three-way comparison for objects with multiple fields. Compare field by field in the specified order; the first differing field determines the result. Return -1 if a < b, 0 if equal, 1 if a > b.",
     examples: [
       'spaceship({x:1,y:2}, {x:1,y:3}, ["x","y"]) => -1',
     ],
@@ -1089,19 +645,55 @@ export const cppChallenges: Challenge[] = [
   return 0;
 }`,
   },
+  {
+    id: "cpp-exception-hierarchy",
+    title: "Exception Hierarchy (try/catch)",
+    difficulty: "8-intermediate-high",
+    category: "C++ & OOP",
+    description:
+      "Exceptions form a hierarchy (e.g., exception -> runtime_error -> overflow_error). A catch block catches the specified type AND all derived types. Given an exception hierarchy, a thrown type, and an ordered list of catch blocks, return which catch block handles the exception. Return 'uncaught' if no block matches.",
+    examples: [
+      'catchException({overflow:["runtime"],runtime:["exception"],exception:[]}, "overflow", ["exception","runtime"]) => "runtime"',
+    ],
+    constraints: [
+      "Catch blocks are checked in order",
+      "A catch block catches its type and all derived types",
+      "Return the first matching catch block type",
+      "Return 'uncaught' if no block matches",
+    ],
+    functionName: "catchException",
+    starterCode: `function catchException(hierarchy, thrown, catchBlocks) {\n  // Your code here\n}`,
+    testCases: [
+      { input: [{ overflow: ["runtime"], runtime: ["exception"], exception: [] }, "overflow", ["runtime", "exception"]], expected: "runtime", label: "caught by runtime" },
+      { input: [{ overflow: ["runtime"], runtime: ["exception"], exception: [] }, "overflow", ["exception"]], expected: "exception", label: "caught by base" },
+      { input: [{ overflow: ["runtime"], runtime: ["exception"], exception: [] }, "overflow", ["overflow"]], expected: "overflow", label: "exact match" },
+      { input: [{ overflow: ["runtime"], runtime: ["exception"], exception: [] }, "exception", ["overflow", "runtime"]], expected: "uncaught", label: "base not caught by derived" },
+    ],
+    solution: `function catchException(hierarchy, thrown, catchBlocks) {
+  function isBaseOf(base, derived) {
+    if (base === derived) return true;
+    const parents = hierarchy[derived] || [];
+    return parents.some(p => isBaseOf(base, p));
+  }
+  for (const block of catchBlocks) {
+    if (isBaseOf(block, thrown)) return block;
+  }
+  return "uncaught";
+}`,
+  },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 9-10: Templates (Generics), STL Containers
+  // LEVEL 9-10: Generics, Containers
   // ══════════════════════════════════════════════════════
 
   // ── Level 9 ──
   {
     id: "cpp-template-basic",
-    title: "Function Templates (Generics)",
+    title: "Generic Max Function",
     difficulty: "9-advanced-low",
     category: "C++ & OOP",
     description:
-      "C++ templates allow generic programming. Implement a generic `maxOf` function that works with numbers, strings (lexicographic), and arrays (by length). The type is inferred from the inputs.",
+      "Implement a generic `maxOf` function that works with numbers (standard comparison), strings (lexicographic), and arrays (by length). The type is inferred from the inputs.",
     examples: [
       "maxOf(3, 7) => 7",
       'maxOf("apple", "banana") => "banana"',
@@ -1127,11 +719,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-template-specialization",
-    title: "Template Specialization",
+    title: "Type-Specific Serialization",
     difficulty: "9-advanced-low",
     category: "C++ & OOP",
     description:
-      "C++ allows template specialization for specific types. Implement a `serialize` function that handles different types differently: numbers => string, strings => quoted, arrays => bracketed comma-separated, objects => JSON-like.",
+      "Implement a `serialize` function that handles different types: numbers become strings, strings get wrapped in double quotes, arrays become bracketed comma-separated format, and booleans become 'true'/'false'.",
     examples: [
       'serialize(42) => "42"',
       'serialize("hello") => "\\"hello\\""',
@@ -1141,7 +733,6 @@ export const cppChallenges: Challenge[] = [
       "Numbers: direct string conversion",
       "Strings: wrap in double quotes",
       "Arrays: [elem1, elem2, ...] format",
-      "Objects: {key1: val1, key2: val2} format",
       "Booleans: 'true' or 'false'",
     ],
     functionName: "serialize",
@@ -1163,18 +754,17 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-vector-sim",
-    title: "Simulate std::vector",
+    title: "Dynamic Array with Capacity Tracking",
     difficulty: "9-advanced-low",
     category: "C++ & OOP",
     description:
-      "Implement a simplified std::vector with dynamic resizing. Support push_back, pop_back, at(index), size, capacity, and reserve. Capacity doubles when full, starting at 1.",
+      "Implement a dynamic array with capacity doubling. Support push (appends element, doubles capacity when full), pop, at(index), size, capacity, and reserve. Initial capacity is 0; minimum capacity on first push is 1.",
     examples: [
-      'vector: push_back(1), push_back(2) => size:2, capacity:2',
+      'push(1), push(2) => size:2, capacity:2',
     ],
     constraints: [
       "Initial capacity is 0",
-      "When pushing to a full vector, double capacity (min 1)",
-      "at(index) throws for out-of-bounds",
+      "When pushing to a full array, double capacity (min 1)",
       "reserve(n) sets capacity to max(n, current capacity)",
     ],
     functionName: "simulateVector",
@@ -1205,11 +795,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-map-sim",
-    title: "Simulate std::map",
+    title: "Ordered Map",
     difficulty: "9-advanced-low",
     category: "C++ & OOP",
     description:
-      "Implement a simplified std::map (ordered map). Support insert, erase, find, size, and keys (returns keys in sorted order).",
+      "Implement an ordered map (keys always sorted). Support insert (overwrites existing keys), erase, find (returns value or undefined), size, and keys (returns keys in sorted order).",
     examples: [
       'map: insert("b",2), insert("a",1), keys() => ["a","b"]',
     ],
@@ -1252,18 +842,17 @@ export const cppChallenges: Challenge[] = [
   // ── Level 10 ──
   {
     id: "cpp-set-sim",
-    title: "Simulate std::set",
+    title: "Ordered Unique Set",
     difficulty: "10-advanced",
     category: "C++ & OOP",
     description:
-      "Implement a simplified std::set (ordered unique elements). Support insert, erase, contains, size, and toArray (sorted).",
+      "Implement an ordered set of unique elements. Support insert, erase, contains, size, and toArray (returns sorted array).",
     examples: [
       "set: insert(3), insert(1), insert(2), toArray() => [1,2,3]",
     ],
     constraints: [
       "No duplicate elements",
       "Elements are always sorted",
-      "insert returns true if element was added, false if duplicate",
     ],
     functionName: "simulateSet",
     starterCode: `function simulateSet(commands) {\n  // Your code here\n}`,
@@ -1289,11 +878,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-stack-sim",
-    title: "Simulate std::stack",
+    title: "Stack (LIFO)",
     difficulty: "10-advanced",
     category: "C++ & OOP",
     description:
-      "Implement std::stack with push, pop, top, empty, and size operations. Process a sequence of commands and return the result of the last query command.",
+      "Implement a stack with push, pop, top, empty, and size operations. Process a sequence of commands and return the result of the last query command.",
     examples: [
       'stack: push(1), push(2), top() => 2',
     ],
@@ -1327,11 +916,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-queue-sim",
-    title: "Simulate std::queue",
+    title: "Queue (FIFO)",
     difficulty: "10-advanced",
     category: "C++ & OOP",
     description:
-      "Implement std::queue with push, pop, front, back, empty, and size. Process commands and return the last query result.",
+      "Implement a queue with push, pop, front, back, empty, and size. Process commands and return the last query result.",
     examples: [
       'queue: push(1), push(2), front() => 1, back() => 2',
     ],
@@ -1366,11 +955,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-priority-queue",
-    title: "Simulate std::priority_queue",
+    title: "Max-Heap Priority Queue",
     difficulty: "10-advanced",
     category: "C++ & OOP",
     description:
-      "Implement a max-heap based priority queue. Support push, pop (removes max), top (returns max), and size.",
+      "Implement a max-heap based priority queue. Support push, pop (removes max), top (returns max), and size. The top element is always the maximum.",
     examples: [
       'pq: push(3), push(1), push(5), top() => 5',
     ],
@@ -1421,17 +1010,17 @@ export const cppChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 11-12: STL Algorithms, Iterators, Functors
+  // LEVEL 11-12: Algorithms, Iterators, Functors
   // ══════════════════════════════════════════════════════
 
   // ── Level 11 ──
   {
     id: "cpp-stl-sort",
-    title: "std::sort with Custom Comparator",
+    title: "Sort with Custom Comparator",
     difficulty: "11-advanced-high",
     category: "C++ & OOP",
     description:
-      "Implement a sort function that accepts a custom comparator, simulating std::sort. The comparator is a string indicating sort order: 'asc', 'desc', 'by_length' (for strings), or 'by_abs' (for numbers).",
+      "Sort an array using a named comparator: 'asc' (ascending), 'desc' (descending), 'by_length' (strings by length ascending), or 'by_abs' (numbers by absolute value ascending).",
     examples: [
       'customSort([3,1,2], "asc") => [1,2,3]',
       'customSort([3,1,2], "desc") => [3,2,1]',
@@ -1463,11 +1052,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-stl-find",
-    title: "std::find and std::find_if",
+    title: "Find with Predicate",
     difficulty: "11-advanced-high",
     category: "C++ & OOP",
     description:
-      "Implement std::find (find exact value) and std::find_if (find first element matching a predicate). Return the index of the found element, or -1 if not found.",
+      "Find the index of the first element matching a predicate. Support 'exact' (find exact value match), 'even' (find first even number), and 'gt:N' (find first element greater than N). Return -1 if not found.",
     examples: [
       'stlFind([10,20,30], "exact", 20) => 1',
       'stlFind([1,2,3,4], "even") => 1',
@@ -1499,11 +1088,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-stl-transform",
-    title: "std::transform",
+    title: "Array Transform (Unary and Binary)",
     difficulty: "11-advanced-high",
     category: "C++ & OOP",
     description:
-      "Implement std::transform which applies a function to each element and stores results. Support unary transform (one array) and binary transform (two arrays combined element-wise).",
+      "Apply a transformation to array elements. Unary transforms (double, square, negate, stringify) operate on one array. Binary transforms (add, multiply, max) combine two arrays element-wise.",
     examples: [
       'transform([1,2,3], "double") => [2,4,6]',
       'transformBinary([1,2,3], [4,5,6], "add") => [5,7,9]',
@@ -1540,11 +1129,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-stl-accumulate",
-    title: "std::accumulate",
+    title: "Fold / Accumulate",
     difficulty: "11-advanced-high",
     category: "C++ & OOP",
     description:
-      "Implement std::accumulate which folds an array with a binary operation and initial value. Support operations: sum, product, concat, max, min.",
+      "Fold an array with a binary operation and initial value. Support operations: sum, product, concat, max, min. Apply the operation left-to-right starting from the initial value.",
     examples: [
       'accumulate([1,2,3,4], 0, "sum") => 10',
       'accumulate([1,2,3,4], 1, "product") => 24',
@@ -1578,11 +1167,11 @@ export const cppChallenges: Challenge[] = [
   // ── Level 12 ──
   {
     id: "cpp-iterator-sim",
-    title: "Simulate Iterators",
+    title: "Range Iterator",
     difficulty: "12-expert-low",
     category: "C++ & OOP",
     description:
-      "Implement a forward iterator for a custom range. Given start, end, and step, produce all values in the range [start, end) with the given step. Support next(), hasNext(), and reset().",
+      "Implement a forward iterator for a numeric range. Given start, end, and step, produce all values in the range [start, end) with the given step. Support next() (returns current value and advances), hasNext() (checks if more values exist), and reset().",
     examples: [
       "range(0, 5, 1) iterates: 0, 1, 2, 3, 4",
     ],
@@ -1622,11 +1211,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-functor-sim",
-    title: "Functors (Function Objects)",
+    title: "Stateful Function Objects",
     difficulty: "12-expert-low",
     category: "C++ & OOP",
     description:
-      "In C++, a functor is an object that overloads operator(). Implement functors that maintain state. Create a counter functor that increments each time it's called, and an accumulator functor that sums values passed to it.",
+      "Implement stateful function objects (functors). A counter functor increments each time it is called. An accumulator functor sums values passed to it. A multiplier functor multiplies each input by a stored factor.",
     examples: [
       "counter functor: call(), call(), call() => 1, 2, 3",
       "accumulator functor: call(5), call(3) => 5, 8",
@@ -1660,11 +1249,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-algorithm-chain",
-    title: "STL Algorithm Pipeline",
+    title: "Algorithm Pipeline",
     difficulty: "12-expert-low",
     category: "C++ & OOP",
     description:
-      "Chain multiple STL-like algorithms together. Given an array and a pipeline of operations (filter, transform, sort, accumulate), apply them in order and return the result.",
+      "Chain multiple array algorithms together. Given an array and a pipeline of operations (filter, transform, sort, accumulate), apply them in order and return the result.",
     examples: [
       'pipeline([1,2,3,4,5], [{op:"filter",pred:"even"},{op:"transform",fn:"double"}]) => [4,8]',
     ],
@@ -1712,12 +1301,12 @@ export const cppChallenges: Challenge[] = [
     difficulty: "12-expert-low",
     category: "C++ & OOP",
     description:
-      "Implement reverse iterators for arrays. Given an array and iterator commands, traverse the array in reverse. Support rbegin (last element), rend (before first), next (move toward front), and value.",
+      "Implement a reverse iterator for arrays. Starting at the last element, 'next' moves toward the front, and 'value' returns the current element. Return an array of all values from 'value' commands.",
     examples: [
       "reverseIter([10,20,30], ['value','next','value']) => [30, 20]",
     ],
     constraints: [
-      "Start at the last element (rbegin)",
+      "Start at the last element",
       "next moves toward the front",
       "Return array of values from 'value' commands",
     ],
@@ -1747,18 +1336,18 @@ export const cppChallenges: Challenge[] = [
   // ── Level 13 ──
   {
     id: "cpp-unique-ptr",
-    title: "Simulate unique_ptr",
+    title: "Exclusive Ownership Pointer",
     difficulty: "13-expert",
     category: "C++ & OOP",
     description:
-      "Implement unique_ptr semantics: exclusive ownership. Only one variable can own the resource at a time. Support create, move (transfers ownership), and access operations. Accessing a moved-from pointer returns null.",
+      "Implement exclusive-ownership pointer semantics. Only one variable can own a resource at a time. Support create, move (transfers ownership, source becomes null), and access operations.",
     examples: [
-      'unique_ptr: create("a",42), move("a","b"), access("a") => null, access("b") => 42',
+      'create("a",42), move("a","b"), access("a") => null, access("b") => 42',
     ],
     constraints: [
       "Only one owner at a time",
       "Moving transfers ownership, source becomes null",
-      "Cannot copy a unique_ptr",
+      "Cannot copy",
       "Accessing null pointer returns null",
     ],
     functionName: "uniquePtr",
@@ -1789,16 +1378,16 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-shared-ptr",
-    title: "Simulate shared_ptr (Reference Counting)",
+    title: "Reference-Counted Shared Pointer",
     difficulty: "13-expert",
     category: "C++ & OOP",
     description:
-      "Implement shared_ptr with reference counting. Multiple pointers can share ownership. The resource is freed when the last shared_ptr is destroyed. Track reference counts.",
+      "Implement shared-ownership pointer semantics with reference counting. Multiple pointers can share ownership. The resource is freed when the last pointer is destroyed. Support create, copy (increment ref count), destroy (decrement ref count), refcount, and access.",
     examples: [
-      'shared_ptr: create("a",42), copy("a","b"), refcount("a") => 2, destroy("b"), refcount("a") => 1',
+      'create("a",42), copy("a","b"), refcount("a") => 2, destroy("b"), refcount("a") => 1',
     ],
     constraints: [
-      "create: make new shared_ptr with ref count 1",
+      "create: make new pointer with ref count 1",
       "copy: create alias (increment ref count)",
       "destroy: decrement ref count (free if 0)",
       "refcount: return current reference count",
@@ -1844,16 +1433,16 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-weak-ptr",
-    title: "Simulate weak_ptr",
+    title: "Weak Observer Pointer",
     difficulty: "13-expert",
     category: "C++ & OOP",
     description:
-      "Implement weak_ptr: a non-owning observer of shared_ptr. It doesn't affect reference count. It must be 'locked' (converted to shared_ptr) before use. If the resource was freed, lock returns null.",
+      "Implement a non-owning observer pointer. It does not affect reference count and must be 'locked' before use. If the resource was freed, lock returns null and expired returns true.",
     examples: [
-      'weak_ptr: create_shared("a",42), make_weak("a","w"), lock("w") => 42',
+      'create_shared("a",42), make_weak("a","w"), lock("w") => 42',
     ],
     constraints: [
-      "weak_ptr does not increment reference count",
+      "Weak pointer does not increment reference count",
       "lock returns value if resource still alive, null otherwise",
       "expired returns true if resource was freed",
     ],
@@ -1894,7 +1483,7 @@ export const cppChallenges: Challenge[] = [
     difficulty: "14-expert-high",
     category: "C++ & OOP",
     description:
-      "Implement a simple memory pool allocator. The pool has fixed-size blocks. Support allocate (returns block index), deallocate (frees a block), and fragmentation (percentage of non-contiguous free blocks).",
+      "Implement a fixed-size block pool allocator. The pool has N blocks. 'alloc' returns the lowest free block index (or -1 if full), 'free:I' frees block I, 'used' returns count of allocated blocks.",
     examples: [
       "pool(4): allocate => 0, allocate => 1, free(0), allocate => 0",
     ],
@@ -1934,11 +1523,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-garbage-collector",
-    title: "Mark-and-Sweep GC Simulation",
+    title: "Mark-and-Sweep Garbage Collector",
     difficulty: "14-expert-high",
     category: "C++ & OOP",
     description:
-      "Simulate a mark-and-sweep garbage collector. Given a set of objects with references to each other and a set of root objects, determine which objects are reachable (alive) and which should be collected (garbage).",
+      "Simulate a mark-and-sweep garbage collector. Given a set of objects with references to each other and a set of root objects, determine which objects are reachable (alive) and which should be collected (garbage). Return sorted arrays of alive and garbage objects.",
     examples: [
       'gc({a:["b"],b:["c"],c:[],d:[]}, ["a"]) => {alive:["a","b","c"], garbage:["d"]}',
     ],
@@ -1973,11 +1562,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-placement-new",
-    title: "Placement New (Memory Reuse)",
+    title: "Fixed-Buffer Object Placement",
     difficulty: "14-expert-high",
     category: "C++ & OOP",
     description:
-      "Simulate placement new: constructing objects in pre-allocated memory. Given a memory buffer (array of slots), place objects at specific indices. Track what's stored at each slot. Support place, read, and clear operations.",
+      "Simulate constructing objects in pre-allocated memory slots. Given a buffer of fixed size, support 'place:idx:value' (store at index), 'read:idx' (return value or null if empty), 'clear:idx' (clear slot), and 'dump' (return entire buffer state).",
     examples: [
       'placementNew(4, ["place:0:hello","place:2:world","read:0"]) => "hello"',
     ],
@@ -2055,7 +1644,7 @@ export const cppChallenges: Challenge[] = [
     difficulty: "15-master-low",
     category: "C++ & OOP",
     description:
-      "Implement the Factory pattern. Given a type string and parameters, create the appropriate object. Support creating 'circle', 'rectangle', and 'triangle' shapes with their respective properties and an area() method result.",
+      "Implement the Factory pattern. Given a type string and parameters, create the appropriate shape object with a computed area. Support 'circle' (PI*r^2, 2 decimal places), 'rectangle' (w*h), and 'triangle' (0.5*b*h).",
     examples: [
       'factory("circle", {radius:5}) => {type:"circle", area:78.54}',
     ],
@@ -2133,12 +1722,12 @@ export const cppChallenges: Challenge[] = [
     difficulty: "15-master-low",
     category: "C++ & OOP",
     description:
-      "Implement the Strategy pattern. Allow swapping sorting strategies at runtime. Given an array and a sequence of strategy changes and sort commands, return the sort results.",
+      "Implement the Strategy pattern. Allow swapping sorting strategies at runtime. Given an array and a sequence of strategy changes and sort commands, return the sort results. Strategies: 'asc', 'desc', 'abs_asc' (by absolute value ascending).",
     examples: [
       'strategy: setStrategy("bubble"), sort([3,1,2]) => [1,2,3]',
     ],
     constraints: [
-      "Strategies: 'asc', 'desc', 'abs_asc' (by absolute value ascending)",
+      "Strategies: 'asc', 'desc', 'abs_asc'",
       "setStrategy changes current strategy",
       "sort uses current strategy",
     ],
@@ -2173,7 +1762,7 @@ export const cppChallenges: Challenge[] = [
     difficulty: "16-master",
     category: "C++ & OOP",
     description:
-      "Implement the Decorator pattern. Given a base value and a chain of decorators (functions to apply in order), compute the final result. Each decorator wraps the previous result.",
+      "Implement the Decorator pattern. Given a base value and a chain of decorators (functions to apply in order), compute the final result. Decorators: double (x*2), addOne (x+1), square (x*x), negate (-x). Apply left to right.",
     examples: [
       "decorate(5, ['double','addOne','square']) => (5*2+1)^2 = 121",
     ],
@@ -2204,7 +1793,7 @@ export const cppChallenges: Challenge[] = [
     difficulty: "16-master",
     category: "C++ & OOP",
     description:
-      "Implement the Adapter pattern. Convert between incompatible interfaces. Given data in 'old format' (array of arrays [[key,value],...]) adapt it to 'new format' (object {key:value,...}) and vice versa.",
+      "Convert between incompatible data formats. Given data in 'old format' (array of [key,value] pairs), convert to 'new format' (object) with 'toObject'. Given an object, convert to sorted array of pairs with 'toArray'.",
     examples: [
       'adapt([["a",1],["b",2]], "toObject") => {a:1, b:2}',
       'adapt({a:1, b:2}, "toArray") => [["a",1],["b",2]]',
@@ -2235,14 +1824,14 @@ export const cppChallenges: Challenge[] = [
     difficulty: "16-master",
     category: "C++ & OOP",
     description:
-      "Implement the Command pattern with undo/redo. Maintain a value and a history of operations. Support execute (apply command), undo (revert last), and redo (re-apply last undone).",
+      "Implement the Command pattern with undo/redo. Maintain a value and a history of operations. Support execute (apply command), undo (revert last), and redo (re-apply last undone). Commands: add:n, mul:n, set:n.",
     examples: [
       "command: execute(add:5), execute(mul:2), undo, value => 5",
     ],
     constraints: [
-      "add:n — add n to value",
-      "mul:n — multiply value by n",
-      "set:n — set value to n",
+      "add:n adds n to value",
+      "mul:n multiplies value by n",
+      "set:n sets value to n",
       "undo reverts last command",
       "redo re-applies last undone command",
     ],
@@ -2289,11 +1878,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-composite",
-    title: "Composite Pattern (File System)",
+    title: "Composite Pattern (File System Tree Size)",
     difficulty: "16-master",
     category: "C++ & OOP",
     description:
-      "Implement the Composite pattern with a file system tree. Files have a size, directories sum their children's sizes. Given a tree structure, compute the total size of any node.",
+      "Implement the Composite pattern with a file system tree. Files have a fixed size, directories sum their children's sizes recursively. Given a tree node, compute the total size.",
     examples: [
       'totalSize({name:"root",type:"dir",children:[{name:"a.txt",type:"file",size:100}]}) => 100',
     ],
@@ -2317,44 +1906,17 @@ export const cppChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 17-18: Move Semantics, Perfect Forwarding, SFINAE, CRTP, Type Traits
+  // LEVEL 17-18: Advanced Patterns, Type Traits, Expression Evaluation
   // ══════════════════════════════════════════════════════
 
   // ── Level 17 ──
   {
-    id: "cpp-perfect-forward",
-    title: "Perfect Forwarding Simulation",
-    difficulty: "17-master-high",
-    category: "C++ & OOP",
-    description:
-      "Simulate perfect forwarding: a wrapper function that forwards arguments to a target function, preserving their 'value category' (lvalue vs rvalue). Classify each argument and return the forwarded categories.",
-    examples: [
-      'forward([{val:1,cat:"lvalue"},{val:2,cat:"rvalue"}]) => ["lvalue","rvalue"]',
-    ],
-    constraints: [
-      "lvalue: named variable (has .name property)",
-      "rvalue: temporary (no .name property)",
-      "Return the categories in order",
-    ],
-    functionName: "perfectForward",
-    starterCode: `function perfectForward(args) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[{ val: 1, name: "x" }, { val: 2 }]], expected: ["lvalue", "rvalue"], label: "mixed" },
-      { input: [[{ val: 1, name: "a" }, { val: 2, name: "b" }]], expected: ["lvalue", "lvalue"], label: "all lvalue" },
-      { input: [[{ val: 1 }, { val: 2 }]], expected: ["rvalue", "rvalue"], label: "all rvalue" },
-      { input: [[]], expected: [], label: "no args" },
-    ],
-    solution: `function perfectForward(args) {
-  return args.map(arg => arg.name ? "lvalue" : "rvalue");
-}`,
-  },
-  {
     id: "cpp-sfinae",
-    title: "SFINAE (Substitution Failure Is Not An Error)",
+    title: "Function Overload Resolution",
     difficulty: "17-master-high",
     category: "C++ & OOP",
     description:
-      "Simulate SFINAE: given a set of function overloads with type constraints, and a call with specific argument types, determine which overload is selected. If none match, return 'no_match'.",
+      "Given a set of function overloads with type constraints and a call with specific argument types, determine which overload is selected. Check overloads in order; the first matching overload (exact type and arity match) wins. Return 'no_match' if none match.",
     examples: [
       'sfinae([{name:"f",types:["number"]},{name:"f",types:["string"]}], ["number"]) => "f<number>"',
     ],
@@ -2383,19 +1945,17 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-crtp",
-    title: "CRTP (Curiously Recurring Template Pattern)",
+    title: "Comparison Mixin (All Operators from One)",
     difficulty: "17-master-high",
     category: "C++ & OOP",
     description:
-      "Simulate CRTP: a base class template that provides functionality based on the derived class. Implement a 'Comparable' mixin that, given an 'equals' implementation, automatically provides 'notEquals', 'lessThan', 'greaterThan' etc.",
+      "Implement a comparison mixin that provides all comparison operations (lessThan, greaterThan, equals, notEquals, lessOrEqual, greaterOrEqual) based on a single 'val' field in each object.",
     examples: [
-      "crtp({val:3}, {val:5}, 'lessThan') => true (if compare returns val difference)",
+      "crtp({val:3}, {val:5}, 'lessThan') => true",
     ],
     constraints: [
       "Uses the 'val' field for comparison",
-      "lessThan: a.val < b.val",
-      "greaterThan: a.val > b.val",
-      "lessOrEqual, greaterOrEqual, equals, notEquals",
+      "Supports: lessThan, greaterThan, equals, notEquals, lessOrEqual, greaterOrEqual",
     ],
     functionName: "crtpComparable",
     starterCode: `function crtpComparable(a, b, operation) {\n  // Your code here\n}`,
@@ -2421,11 +1981,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-type-traits",
-    title: "Type Traits Simulation",
+    title: "Value Type Traits",
     difficulty: "17-master-high",
     category: "C++ & OOP",
     description:
-      "Simulate C++ type traits. Given a value, determine its traits: is_integral, is_floating_point, is_arithmetic, is_array, is_object, is_pointer (null), is_const (frozen object).",
+      "Given a value, determine its type traits: is_integral (integer number), is_floating_point (non-integer number), is_arithmetic (any number), is_array, and is_pointer (null value).",
     examples: [
       'typeTraits(42) => {is_integral:true, is_floating_point:false, is_arithmetic:true, ...}',
     ],
@@ -2459,18 +2019,16 @@ export const cppChallenges: Challenge[] = [
   // ── Level 18 ──
   {
     id: "cpp-move-swap",
-    title: "Move-based Swap Optimization",
+    title: "Optimized Swap",
     difficulty: "18-grandmaster",
     category: "C++ & OOP",
     description:
-      "Implement an optimized swap using move semantics. Instead of copying (3 copies), use moves (3 moves). Given an array of objects with 'data' arrays, swap two elements by index and return the operation count. Compare copy vs move approach.",
+      "Swap two elements in an array of objects by index. Return both the swapped result and the operation count (always 3 for a three-step swap).",
     examples: [
       "moveSwap([{data:[1,2]},{data:[3,4]}], 0, 1, 'move') => {result:[{data:[3,4]},{data:[1,2]}], ops:3}",
     ],
     constraints: [
-      "copy approach: 3 deep copies",
-      "move approach: 3 shallow moves (no deep copy needed)",
-      "Return both result and operation count",
+      "Return both result and operation count (always 3)",
     ],
     functionName: "optimizedSwap",
     starterCode: `function optimizedSwap(arr, i, j, method) {\n  // Your code here\n}`,
@@ -2489,21 +2047,21 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-enable-if",
-    title: "std::enable_if Simulation",
+    title: "Type-Conditional Processing",
     difficulty: "18-grandmaster",
     category: "C++ & OOP",
     description:
-      "Simulate std::enable_if for conditional function overloading. Given a function name and argument, select the correct overload based on type conditions. Return the result from the matching overload.",
+      "Process a value differently based on its type. Numbers are doubled, strings are uppercased, arrays return their length, booleans are negated. Return 'sfinae_failure' if no handler matches.",
     examples: [
-      'enableIf("process", 42) => "processed_number:42"',
-      'enableIf("process", "hi") => "processed_string:hi"',
+      'enableIf("process", 42) => 84',
+      'enableIf("process", "hi") => "HI"',
     ],
     constraints: [
-      "number inputs: multiply by 2",
-      "string inputs: convert to uppercase",
-      "array inputs: return length",
-      "boolean inputs: return negation",
-      "If no overload matches, return 'sfinae_failure'",
+      "number: multiply by 2",
+      "string: convert to uppercase",
+      "array: return length",
+      "boolean: return negation",
+      "If no match, return 'sfinae_failure'",
     ],
     functionName: "enableIf",
     starterCode: `function enableIf(fnName, arg) {\n  // Your code here\n}`,
@@ -2523,11 +2081,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-variadic-template",
-    title: "Variadic Templates",
+    title: "Variadic Fold (Left and Right)",
     difficulty: "18-grandmaster",
     category: "C++ & OOP",
     description:
-      "Simulate C++ variadic templates. Implement a function that accepts any number of arguments and applies a fold operation. Support left fold and right fold with different operations.",
+      "Implement left fold and right fold over an array of values. Left fold applies the operation from left to right: ((a op b) op c) op d. Right fold applies from right to left: a op (b op (c op d)). Operations: add, sub, mul, concat.",
     examples: [
       'variadicFold([1,2,3,4], "left", "add") => ((1+2)+3)+4 = 10',
       'variadicFold([1,2,3,4], "right", "sub") => 1-(2-(3-4)) = -2',
@@ -2559,11 +2117,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-expression-template",
-    title: "Expression Templates",
+    title: "Expression Evaluator",
     difficulty: "18-grandmaster",
     category: "C++ & OOP",
     description:
-      "Simulate expression templates — lazy evaluation of mathematical expressions. Build an expression tree from a string and evaluate it. Support +, -, *, / with proper precedence.",
+      "Evaluate mathematical expressions from strings. Support +, -, *, / with standard operator precedence (* / before + -) and parentheses. Division is integer division (truncate toward zero).",
     examples: [
       'evalExpr("2 + 3 * 4") => 14',
       'evalExpr("(2 + 3) * 4") => 20',
@@ -2613,17 +2171,17 @@ export const cppChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 19-20: Metaprogramming, constexpr, Concepts, Coroutines
+  // LEVEL 19-20: Compile-Time Computation, Concepts, Generators, Modules
   // ══════════════════════════════════════════════════════
 
   // ── Level 19 ──
   {
     id: "cpp-constexpr",
-    title: "constexpr (Compile-Time Computation)",
+    title: "Pure Function Computation",
     difficulty: "19-legendary",
     category: "C++ & OOP",
     description:
-      "Simulate constexpr by implementing compile-time evaluable functions. Given a function name and arguments, compute the result. All computations must be expressible as pure functions without side effects. Support factorial, fibonacci, power, and gcd.",
+      "Implement pure mathematical functions: factorial (n!), fibonacci (0-indexed), power (base^exp), and gcd (greatest common divisor). All inputs are non-negative integers.",
     examples: [
       'constexpr("factorial", 5) => 120',
       'constexpr("fibonacci", 10) => 55',
@@ -2666,13 +2224,13 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-concepts",
-    title: "Concepts (C++20 Constraints)",
+    title: "Type Constraint Checking",
     difficulty: "19-legendary",
     category: "C++ & OOP",
     description:
-      "Simulate C++20 concepts. Define type constraints and check if a given type (described by its properties) satisfies a concept. Support composing concepts with 'and' and 'or'.",
+      "Define type constraints and check if a given type satisfies a concept. A concept lists required properties; a type satisfies it if it has all required members. Support composing constraints with 'and' (both must be satisfied) and 'or' (at least one).",
     examples: [
-      'checkConcept({has:["length","push"]}, {Iterable:{requires:["length"]}}) => true',
+      'checkConcept({has:["length","push"]}, {requires:["length"]}) => true',
     ],
     constraints: [
       "A concept lists required properties/methods",
@@ -2704,17 +2262,16 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-template-meta",
-    title: "Template Metaprogramming (Compile-Time Lists)",
+    title: "Type List Operations",
     difficulty: "19-legendary",
     category: "C++ & OOP",
     description:
-      "Simulate template metaprogramming with compile-time type lists. Implement operations on type lists: push_front, push_back, pop_front, at, size, contains, and reverse.",
+      "Implement operations on type lists (arrays of type name strings): push_front, push_back, pop_front, at (0-based), size, contains, and reverse.",
     examples: [
       'typelist(["int","float","char"], "push_back", "double") => ["int","float","char","double"]',
     ],
     constraints: [
       "Type lists are arrays of type name strings",
-      "Operations mirror std::tuple/typelist operations",
       "at uses 0-based indexing",
     ],
     functionName: "typelist",
@@ -2740,46 +2297,15 @@ export const cppChallenges: Challenge[] = [
   }
 }`,
   },
-  {
-    id: "cpp-static-assert",
-    title: "static_assert (Compile-Time Validation)",
-    difficulty: "19-legendary",
-    category: "C++ & OOP",
-    description:
-      "Simulate static_assert: compile-time condition checking. Given a list of assertions (condition + message), evaluate all conditions and return the first failing assertion's message, or 'OK' if all pass.",
-    examples: [
-      'staticAssert([{cond:true,msg:"ok"},{cond:false,msg:"fail!"}]) => "fail!"',
-    ],
-    constraints: [
-      "Evaluate assertions in order",
-      "Return first failure message",
-      "Return 'OK' if all pass",
-      "Conditions are evaluated from expressions",
-    ],
-    functionName: "staticAssert",
-    starterCode: `function staticAssert(assertions) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[{ cond: true, msg: "a" }, { cond: true, msg: "b" }]], expected: "OK", label: "all pass" },
-      { input: [[{ cond: true, msg: "a" }, { cond: false, msg: "b fails" }]], expected: "b fails", label: "second fails" },
-      { input: [[{ cond: false, msg: "first fails" }, { cond: false, msg: "second" }]], expected: "first fails", label: "first fails" },
-      { input: [[]], expected: "OK", label: "no assertions" },
-    ],
-    solution: `function staticAssert(assertions) {
-  for (const a of assertions) {
-    if (!a.cond) return a.msg;
-  }
-  return "OK";
-}`,
-  },
 
   // ── Level 20 ──
   {
     id: "cpp-coroutine-sim",
-    title: "Coroutine Simulation (co_yield / co_return)",
+    title: "Generator (Lazy Sequence Producer)",
     difficulty: "20-impossible",
     category: "C++ & OOP",
     description:
-      "Simulate C++20 coroutines. Implement a generator that produces values via co_yield. Given a generator description (type and params), produce the sequence of yielded values up to a limit.",
+      "Implement a generator that produces values lazily. Given a generator description (type and params), produce the sequence of yielded values up to a count. Support 'range' (start, step), 'fibonacci', and 'powers' (base).",
     examples: [
       'coroutine({type:"range",start:0,step:2}, 4) => [0,2,4,6]',
     ],
@@ -2814,11 +2340,11 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-modules-sim",
-    title: "C++20 Modules Simulation",
+    title: "Module Dependency Resolution",
     difficulty: "20-impossible",
     category: "C++ & OOP",
     description:
-      "Simulate C++20 modules. Given a set of module definitions (each with exports and imports) and a target module, resolve the dependency graph and return the ordered list of modules that must be loaded, plus all available symbols.",
+      "Given a set of module definitions (each with exports and imports) and a target module, resolve the dependency graph using topological sort and return the ordered list of modules that must be loaded plus all available symbols.",
     examples: [
       'modules({A:{exports:["x"],imports:[]}, B:{exports:["y"],imports:["A"]}}, "B") => {order:["A","B"], symbols:["x","y"]}',
     ],
@@ -2851,16 +2377,15 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-ranges",
-    title: "C++20 Ranges and Views",
+    title: "Lazy Pipeline (Ranges and Views)",
     difficulty: "20-impossible",
     category: "C++ & OOP",
     description:
-      "Simulate C++20 ranges with lazy views. Given an array and a pipeline of view operations, compute the result lazily (building the pipeline first, then materializing). Support filter, transform, take, drop, and reverse views.",
+      "Given an array and a pipeline of view operations, compute the result. Support filter (odd, even, positive, negative), transform (double, square, negate), take (first N), drop (skip N), and reverse.",
     examples: [
       'ranges([1,2,3,4,5], [{view:"filter",pred:"odd"},{view:"transform",fn:"square"}]) => [1,9,25]',
     ],
     constraints: [
-      "Views are lazy (composed before execution)",
       "filter: odd, even, positive, negative",
       "transform: double, square, negate",
       "take:N takes first N elements",
@@ -2893,19 +2418,19 @@ export const cppChallenges: Challenge[] = [
   },
   {
     id: "cpp-any-variant",
-    title: "std::any and std::variant Simulation",
+    title: "Type-Safe Union (Variant)",
     difficulty: "20-impossible",
     category: "C++ & OOP",
     description:
-      "Simulate std::variant (type-safe union) and std::visit. A variant holds one of several types. Implement operations to create variants, check the current type, extract the value, and visit (apply type-specific handlers).",
+      "Simulate a type-safe union that holds one of several types. Support 'create' (make a variant with type and value), 'holds' (check if variant holds a specific type), 'get' (extract value if type matches), and 'visit' (apply type-specific handler).",
     examples: [
       'variant("create", "int", 42) => {type:"int", value:42}',
-      'variant("visit", {type:"int",value:42}, {int:x=>x*2,string:s=>s.length}) => 84',
+      'variant("visit", {type:"int",value:42}, {int:"double"}) => 84',
     ],
     constraints: [
       "create: makes a variant with type and value",
-      "holds_alternative: checks if variant holds a specific type",
-      "get: extracts value if type matches, errors otherwise",
+      "holds: checks if variant holds a specific type",
+      "get: extracts value if type matches",
       "visit: applies the matching handler",
     ],
     functionName: "variant",
@@ -2933,110 +2458,6 @@ export const cppChallenges: Challenge[] = [
       return undefined;
     }
   }
-}`,
-  },
-  {
-    id: "cpp-enum-class",
-    title: "Scoped Enumerations (enum class)",
-    difficulty: "3-basic",
-    category: "C++ & OOP",
-    description:
-      "In C++11, `enum class` creates scoped, strongly-typed enumerations unlike plain enums. Implement a scoped enum simulation where values are namespaced and cannot implicitly convert to integers. Support fromString, toString, and toInt (explicit cast).",
-    examples: [
-      'scopedEnum({Color:["Red","Green","Blue"]}, "Color", "Green") => {name:"Color::Green", value:1}',
-    ],
-    constraints: [
-      "Values are assigned starting from 0",
-      "toString returns 'EnumName::ValueName'",
-      "toInt returns the numeric value",
-      "fromString parses 'EnumName::ValueName' format",
-    ],
-    functionName: "scopedEnum",
-    starterCode: `function scopedEnum(enums, enumName, operation, arg) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ Color: ["Red", "Green", "Blue"] }, "Color", "toInt", "Green"], expected: 1, label: "Green is 1" },
-      { input: [{ Color: ["Red", "Green", "Blue"] }, "Color", "toString", 0], expected: "Color::Red", label: "Red toString" },
-      { input: [{ Color: ["Red", "Green", "Blue"] }, "Color", "fromString", "Color::Blue"], expected: 2, label: "Blue fromString" },
-      { input: [{ Direction: ["Up", "Down", "Left", "Right"] }, "Direction", "toInt", "Right"], expected: 3, label: "Right is 3" },
-    ],
-    solution: `function scopedEnum(enums, enumName, operation, arg) {
-  const values = enums[enumName];
-  switch (operation) {
-    case "toInt": return values.indexOf(arg);
-    case "toString": return enumName + "::" + values[arg];
-    case "fromString": return values.indexOf(arg.split("::")[1]);
-  }
-}`,
-  },
-  {
-    id: "cpp-lambda-capture",
-    title: "Lambda Capture Modes",
-    difficulty: "6-intermediate-low",
-    category: "C++ & OOP",
-    description:
-      "C++ lambdas can capture variables by value [=] or by reference [&]. Simulate this: given variables and a capture mode, execute operations and return whether the original variables are modified.",
-    examples: [
-      'capture({x:1}, "byValue", "increment") => {original:1, lambda:2}',
-      'capture({x:1}, "byRef", "increment") => {original:2, lambda:2}',
-    ],
-    constraints: [
-      "byValue: lambda gets a copy, original is unchanged",
-      "byRef: lambda modifies the original",
-      "increment: adds 1 to x",
-      "double: multiplies x by 2",
-    ],
-    functionName: "lambdaCapture",
-    starterCode: `function lambdaCapture(vars, captureMode, operation) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ x: 5 }, "byValue", "increment"], expected: { original: 5, lambda: 6 }, label: "value capture increment" },
-      { input: [{ x: 5 }, "byRef", "increment"], expected: { original: 6, lambda: 6 }, label: "ref capture increment" },
-      { input: [{ x: 3 }, "byValue", "double"], expected: { original: 3, lambda: 6 }, label: "value capture double" },
-      { input: [{ x: 3 }, "byRef", "double"], expected: { original: 6, lambda: 6 }, label: "ref capture double" },
-    ],
-    solution: `function lambdaCapture(vars, captureMode, operation) {
-  let lambdaVal = vars.x;
-  if (operation === "increment") lambdaVal += 1;
-  else if (operation === "double") lambdaVal *= 2;
-  return {
-    original: captureMode === "byRef" ? lambdaVal : vars.x,
-    lambda: lambdaVal,
-  };
-}`,
-  },
-  {
-    id: "cpp-exception-hierarchy",
-    title: "Exception Hierarchy (try/catch)",
-    difficulty: "8-intermediate-high",
-    category: "C++ & OOP",
-    description:
-      "In C++, exceptions form a hierarchy (e.g., std::exception -> std::runtime_error -> std::overflow_error). A catch block catches the specified type AND all derived types. Given an exception hierarchy and thrown type, determine which catch block handles it.",
-    examples: [
-      'catchException({overflow:["runtime"],runtime:["exception"],exception:[]}, "overflow", ["exception","runtime"]) => "runtime"',
-    ],
-    constraints: [
-      "Catch blocks are checked in order",
-      "A catch block catches its type and all derived types",
-      "Return the first matching catch block type",
-      "Return 'uncaught' if no block matches",
-    ],
-    functionName: "catchException",
-    starterCode: `function catchException(hierarchy, thrown, catchBlocks) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ overflow: ["runtime"], runtime: ["exception"], exception: [] }, "overflow", ["runtime", "exception"]], expected: "runtime", label: "caught by runtime" },
-      { input: [{ overflow: ["runtime"], runtime: ["exception"], exception: [] }, "overflow", ["exception"]], expected: "exception", label: "caught by base" },
-      { input: [{ overflow: ["runtime"], runtime: ["exception"], exception: [] }, "overflow", ["overflow"]], expected: "overflow", label: "exact match" },
-      { input: [{ overflow: ["runtime"], runtime: ["exception"], exception: [] }, "exception", ["overflow", "runtime"]], expected: "uncaught", label: "base not caught by derived" },
-    ],
-    solution: `function catchException(hierarchy, thrown, catchBlocks) {
-  function isBaseOf(base, derived) {
-    if (base === derived) return true;
-    const parents = hierarchy[derived] || [];
-    return parents.some(p => isBaseOf(base, p));
-  }
-  for (const block of catchBlocks) {
-    if (isBaseOf(block, thrown)) return block;
-  }
-  return "uncaught";
 }`,
   },
 ];

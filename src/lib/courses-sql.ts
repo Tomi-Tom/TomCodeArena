@@ -5,25 +5,6 @@ export const sqlChallenges: Challenge[] = [
   // LEVEL 1-BEGINNER: SELECT (filter basics)
   // ═══════════════════════════════════════════════════════════
   {
-    id: "sql-select-all",
-    title: "SELECT * (Return All Rows)",
-    difficulty: "1-beginner",
-    category: "SQL & Databases",
-    description:
-      "Given a table (array of objects), return all rows. This simulates `SELECT * FROM table`.",
-    examples: [
-      'selectAll([{id:1,name:"Alice"},{id:2,name:"Bob"}]) => [{id:1,name:"Alice"},{id:2,name:"Bob"}]',
-    ],
-    constraints: ["Return a new array (do not mutate the input)", "Preserve row order"],
-    functionName: "selectAll",
-    starterCode: `function selectAll(table) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[{ id: 1, name: "Alice" }, { id: 2, name: "Bob" }]], expected: [{ id: 1, name: "Alice" }, { id: 2, name: "Bob" }], label: "Two rows" },
-      { input: [[]], expected: [], label: "Empty table" },
-      { input: [[{ id: 1, name: "Zara", age: 30 }]], expected: [{ id: 1, name: "Zara", age: 30 }], label: "Single row" },
-    ],
-  },
-  {
     id: "sql-select-columns",
     title: "SELECT Columns",
     difficulty: "1-beginner",
@@ -103,44 +84,6 @@ export const sqlChallenges: Challenge[] = [
       { input: [[{ id: 3, name: "C" }, { id: 1, name: "A" }, { id: 2, name: "B" }], "id", "ASC"], expected: [{ id: 1, name: "A" }, { id: 2, name: "B" }, { id: 3, name: "C" }], label: "ASC by id" },
       { input: [[{ id: 3, name: "C" }, { id: 1, name: "A" }, { id: 2, name: "B" }], "id", "DESC"], expected: [{ id: 3, name: "C" }, { id: 2, name: "B" }, { id: 1, name: "A" }], label: "DESC by id" },
       { input: [[{ id: 1, name: "Banana" }, { id: 2, name: "Apple" }], "name", "ASC"], expected: [{ id: 2, name: "Apple" }, { id: 1, name: "Banana" }], label: "ASC by name" },
-    ],
-  },
-  {
-    id: "sql-limit",
-    title: "LIMIT (Take N Rows)",
-    difficulty: "2-novice",
-    category: "SQL & Databases",
-    description:
-      "Given a table and a number n, return only the first n rows. Simulates `SELECT * FROM table LIMIT n`.",
-    examples: [
-      'limitRows([{id:1},{id:2},{id:3}], 2) => [{id:1},{id:2}]',
-    ],
-    constraints: ["If n > table length, return all rows", "n >= 0"],
-    functionName: "limitRows",
-    starterCode: `function limitRows(table, n) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[{ id: 1 }, { id: 2 }, { id: 3 }], 2], expected: [{ id: 1 }, { id: 2 }], label: "Limit 2" },
-      { input: [[{ id: 1 }, { id: 2 }], 5], expected: [{ id: 1 }, { id: 2 }], label: "Limit exceeds size" },
-      { input: [[{ id: 1 }, { id: 2 }, { id: 3 }], 0], expected: [], label: "Limit 0" },
-    ],
-  },
-  {
-    id: "sql-offset-limit",
-    title: "OFFSET + LIMIT (Pagination)",
-    difficulty: "2-novice",
-    category: "SQL & Databases",
-    description:
-      "Given a table, an offset, and a limit, return rows starting from the offset position. Simulates `SELECT * FROM table LIMIT n OFFSET m`.",
-    examples: [
-      'offsetLimit([{id:1},{id:2},{id:3},{id:4}], 1, 2) => [{id:2},{id:3}]',
-    ],
-    constraints: ["offset >= 0", "limit >= 0"],
-    functionName: "offsetLimit",
-    starterCode: `function offsetLimit(table, offset, limit) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }], 1, 2], expected: [{ id: 2 }, { id: 3 }], label: "Offset 1, Limit 2" },
-      { input: [[{ id: 1 }, { id: 2 }, { id: 3 }], 0, 2], expected: [{ id: 1 }, { id: 2 }], label: "Offset 0" },
-      { input: [[{ id: 1 }, { id: 2 }], 5, 2], expected: [], label: "Offset past end" },
     ],
   },
   {
@@ -728,24 +671,6 @@ export const sqlChallenges: Challenge[] = [
         expected: [{ id: 2, name: "Bob" }],
         label: "IS NOT NULL",
       },
-    ],
-  },
-  {
-    id: "sql-union-all",
-    title: "UNION ALL (Keep Duplicates)",
-    difficulty: "8-intermediate-high",
-    category: "SQL & Databases",
-    description:
-      "Given two tables, return all rows from both tables concatenated, keeping duplicates.",
-    examples: [
-      'unionAll([{id:1},{id:2}],[{id:2},{id:3}]) => [{id:1},{id:2},{id:2},{id:3}]',
-    ],
-    constraints: ["Simply concatenate both tables"],
-    functionName: "unionAll",
-    starterCode: `function unionAll(table1, table2) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[{ id: 1 }, { id: 2 }], [{ id: 2 }, { id: 3 }]], expected: [{ id: 1 }, { id: 2 }, { id: 2 }, { id: 3 }], label: "Union all" },
-      { input: [[], [{ id: 1 }]], expected: [{ id: 1 }], label: "Empty first" },
     ],
   },
   {

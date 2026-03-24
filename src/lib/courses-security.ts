@@ -250,27 +250,6 @@ export const securityChallenges: Challenge[] = [
     ],
   },
   {
-    id: "sec-generate-salt",
-    title: "Generate Salt",
-    difficulty: "3-basic",
-    category: "Cybersecurity",
-    description:
-      "Write a function that generates a random salt string of the given length using characters from the set: a-z, A-Z, 0-9. Return a string of the specified length. Each call should produce a different result (we test length and character validity).",
-    examples: [
-      'generateSalt(16) => "aB3kL9mNpQ2rS5tW" (random)',
-    ],
-    constraints: ["Use alphanumeric characters only", "Return string of exact specified length"],
-    functionName: "generateSalt",
-    starterCode: `function generateSalt(length) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [16], expected: 16, label: "Length 16 (check length)" },
-      { input: [8], expected: 8, label: "Length 8 (check length)" },
-      { input: [1], expected: 1, label: "Length 1 (check length)" },
-      { input: [32], expected: 32, label: "Length 32 (check length)" },
-      { input: [0], expected: 0, label: "Length 0 (check length)" },
-    ],
-  },
-  {
     id: "sec-bcrypt-sim",
     title: "Bcrypt Cost Simulation",
     difficulty: "4-easy",
@@ -422,27 +401,6 @@ export const securityChallenges: Challenge[] = [
       { input: [""], expected: {}, label: "Empty string" },
       { input: ["key=a%26b"], expected: {key: "a&amp;b"}, label: "Encoded ampersand" },
       { input: ["x=1"], expected: {x: "1"}, label: "Single param" },
-    ],
-  },
-  {
-    id: "sec-csrf-token",
-    title: "CSRF Token Generator",
-    difficulty: "6-intermediate-low",
-    category: "Cybersecurity",
-    description:
-      "Write a function that generates a CSRF token. The token should be a hex string of the specified byte length (each byte = 2 hex chars). Use Math.random() to generate each byte (0-255). Return the hex string (lowercase).",
-    examples: [
-      'generateCSRFToken(16) => "a3f2b1..." (32 hex chars)',
-    ],
-    constraints: ["Each byte is 0-255, represented as 2 hex chars", "Pad single-digit hex with leading zero", "Return lowercase hex"],
-    functionName: "generateCSRFToken",
-    starterCode: `function generateCSRFToken(byteLength) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [16], expected: 32, label: "16 bytes = 32 hex chars (check length)" },
-      { input: [32], expected: 64, label: "32 bytes = 64 hex chars (check length)" },
-      { input: [1], expected: 2, label: "1 byte = 2 hex chars (check length)" },
-      { input: [0], expected: 0, label: "0 bytes = empty (check length)" },
-      { input: [8], expected: 16, label: "8 bytes = 16 hex chars (check length)" },
     ],
   },
   {

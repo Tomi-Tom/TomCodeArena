@@ -70,24 +70,6 @@ export const networkChallenges: Challenge[] = [
       { input: ["00001010000000000000000000000001"], expected: "10.0.0.1", label: 'binaryToIP("00001010...") => "10.0.0.1"' },
     ],
   },
-  {
-    id: "net-ipv4-octets",
-    title: "Extract IPv4 Octets",
-    difficulty: "1-beginner",
-    category: "Networking",
-    description:
-      "Given a valid IPv4 address string, return an array of its four octets as numbers.",
-    examples: ['getOctets("192.168.1.1") => [192, 168, 1, 1]'],
-    constraints: ["Input is always a valid IPv4 address"],
-    functionName: "getOctets",
-    starterCode: `function getOctets(ip) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["192.168.1.1"], expected: [192, 168, 1, 1], label: 'getOctets("192.168.1.1")' },
-      { input: ["10.0.0.1"], expected: [10, 0, 0, 1], label: 'getOctets("10.0.0.1")' },
-      { input: ["255.255.255.0"], expected: [255, 255, 255, 0], label: 'getOctets("255.255.255.0")' },
-      { input: ["0.0.0.0"], expected: [0, 0, 0, 0], label: 'getOctets("0.0.0.0")' },
-    ],
-  },
 
   // ══════════════════════════════════════════════════════════
   // LEVEL 2 – NOVICE: IPv6 & MAC addresses
@@ -155,29 +137,6 @@ export const networkChallenges: Challenge[] = [
       { input: ["AABBCCDDEEFF"], expected: false, label: "No separator" },
       { input: ["GG:BB:CC:DD:EE:FF"], expected: false, label: "Invalid hex" },
       { input: ["AA:BB:CC:DD:EE"], expected: false, label: "Only 5 bytes" },
-    ],
-  },
-  {
-    id: "net-ip-class",
-    title: "Classify IPv4 Address",
-    difficulty: "2-novice",
-    category: "Networking",
-    description:
-      "Given a valid IPv4 address string, return its classful network class: 'A' (0-127), 'B' (128-191), 'C' (192-223), 'D' (224-239 multicast), or 'E' (240-255 experimental).",
-    examples: [
-      'ipClass("10.0.0.1") => "A"',
-      'ipClass("192.168.1.1") => "C"',
-    ],
-    constraints: ["Input is always a valid IPv4 address"],
-    functionName: "ipClass",
-    starterCode: `function ipClass(ip) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["10.0.0.1"], expected: "A", label: "Class A" },
-      { input: ["127.0.0.1"], expected: "A", label: "Loopback (A)" },
-      { input: ["172.16.0.1"], expected: "B", label: "Class B" },
-      { input: ["192.168.1.1"], expected: "C", label: "Class C" },
-      { input: ["224.0.0.1"], expected: "D", label: "Multicast" },
-      { input: ["240.0.0.1"], expected: "E", label: "Experimental" },
     ],
   },
 
@@ -408,27 +367,6 @@ export const networkChallenges: Challenge[] = [
       { input: ["1.2.3.4"], expected: "4.3.2.1.in-addr.arpa", label: "Sequential" },
     ],
   },
-  {
-    id: "net-dns-record-type",
-    title: "Classify DNS Record",
-    difficulty: "5-elementary",
-    category: "Networking",
-    description:
-      'Given a DNS record object { name, type, value }, return a human-readable description. Types: "A" => "IPv4 address", "AAAA" => "IPv6 address", "CNAME" => "canonical name alias", "MX" => "mail exchange", "TXT" => "text record", "NS" => "name server".',
-    examples: [
-      'describeRecord({ name: "example.com", type: "A", value: "1.2.3.4" }) => "example.com has IPv4 address 1.2.3.4"',
-    ],
-    constraints: ["type is one of A, AAAA, CNAME, MX, TXT, NS"],
-    functionName: "describeRecord",
-    starterCode: `function describeRecord(record) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ name: "example.com", type: "A", value: "1.2.3.4" }], expected: "example.com has IPv4 address 1.2.3.4", label: "A record" },
-      { input: [{ name: "example.com", type: "AAAA", value: "::1" }], expected: "example.com has IPv6 address ::1", label: "AAAA record" },
-      { input: [{ name: "www.example.com", type: "CNAME", value: "example.com" }], expected: "www.example.com has canonical name alias example.com", label: "CNAME" },
-      { input: [{ name: "example.com", type: "MX", value: "mail.example.com" }], expected: "example.com has mail exchange mail.example.com", label: "MX" },
-      { input: [{ name: "example.com", type: "NS", value: "ns1.example.com" }], expected: "example.com has name server ns1.example.com", label: "NS" },
-    ],
-  },
 
   // ══════════════════════════════════════════════════════════
   // LEVEL 6 – INTERMEDIATE LOW: DNS advanced
@@ -479,24 +417,6 @@ export const networkChallenges: Challenge[] = [
         expected: [null],
         label: "Not found",
       },
-    ],
-  },
-  {
-    id: "net-domain-hierarchy",
-    title: "Domain Hierarchy Level",
-    difficulty: "6-intermediate-low",
-    category: "Networking",
-    description:
-      "Given a fully qualified domain name (FQDN), return the hierarchy level. The root (.) is level 0. Each label adds a level. 'com' is level 1, 'example.com' is level 2, 'www.example.com' is level 3.",
-    examples: ['domainLevel("www.example.com") => 3', 'domainLevel("com") => 1'],
-    constraints: ["Input does not include trailing dot"],
-    functionName: "domainLevel",
-    starterCode: `function domainLevel(fqdn) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["www.example.com"], expected: 3, label: "3 labels" },
-      { input: ["com"], expected: 1, label: "TLD only" },
-      { input: ["example.com"], expected: 2, label: "2 labels" },
-      { input: ["a.b.c.d.example.com"], expected: 6, label: "6 labels" },
     ],
   },
   {
@@ -552,26 +472,6 @@ export const networkChallenges: Challenge[] = [
   // ══════════════════════════════════════════════════════════
   // LEVEL 7 – INTERMEDIATE: HTTP basics
   // ══════════════════════════════════════════════════════════
-  {
-    id: "net-http-status-class",
-    title: "HTTP Status Code Classification",
-    difficulty: "7-intermediate",
-    category: "Networking",
-    description:
-      'Given an HTTP status code number, return its class: "Informational" (1xx), "Success" (2xx), "Redirection" (3xx), "Client Error" (4xx), "Server Error" (5xx). Return "Unknown" for anything else.',
-    examples: ['statusClass(200) => "Success"', 'statusClass(404) => "Client Error"'],
-    constraints: ["100 <= code <= 599 for valid codes"],
-    functionName: "statusClass",
-    starterCode: `function statusClass(code) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [100], expected: "Informational", label: "100 Continue" },
-      { input: [200], expected: "Success", label: "200 OK" },
-      { input: [301], expected: "Redirection", label: "301 Moved" },
-      { input: [404], expected: "Client Error", label: "404 Not Found" },
-      { input: [500], expected: "Server Error", label: "500 Internal" },
-      { input: [600], expected: "Unknown", label: "Invalid code" },
-    ],
-  },
   {
     id: "net-parse-http-request",
     title: "Parse HTTP Request Line",
@@ -986,23 +886,6 @@ export const networkChallenges: Challenge[] = [
   // ══════════════════════════════════════════════════════════
   // LEVEL 11 – ADVANCED HIGH: UDP & NAT
   // ══════════════════════════════════════════════════════════
-  {
-    id: "net-udp-datagram",
-    title: "Build UDP Datagram Header",
-    difficulty: "11-advanced-high",
-    category: "Networking",
-    description:
-      "Given source port, destination port, and payload length, build a UDP header object. The UDP header length is always payload length + 8 (header size). The checksum should be 0 (simplified). Return { srcPort, dstPort, length, checksum }.",
-    examples: ["udpHeader(12345, 80, 100) => { srcPort: 12345, dstPort: 80, length: 108, checksum: 0 }"],
-    constraints: ["Ports: 0-65535", "Payload length >= 0"],
-    functionName: "udpHeader",
-    starterCode: `function udpHeader(srcPort, dstPort, payloadLen) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [12345, 80, 100], expected: { srcPort: 12345, dstPort: 80, length: 108, checksum: 0 }, label: "HTTP payload" },
-      { input: [53, 53, 0], expected: { srcPort: 53, dstPort: 53, length: 8, checksum: 0 }, label: "Empty DNS" },
-      { input: [0, 65535, 512], expected: { srcPort: 0, dstPort: 65535, length: 520, checksum: 0 }, label: "Edge ports" },
-    ],
-  },
   {
     id: "net-nat-translate",
     title: "NAT Translation Table",

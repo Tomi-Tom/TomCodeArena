@@ -2,100 +2,10 @@ import type { Challenge } from "./challenges";
 
 export const rustChallenges: Challenge[] = [
   // ══════════════════════════════════════════════════════
-  // LEVEL 1-2: Variables, Mutability, Shadowing, Data Types
+  // LEVEL 1-2: Range Checks, Number Formatting, Expressions
   // ══════════════════════════════════════════════════════
 
   // ── Level 1 ──
-  {
-    id: "rust-let-bindings",
-    title: "Rust Let Bindings",
-    difficulty: "1-beginner",
-    category: "Rust",
-    description:
-      "In Rust, variables are declared with `let` and are **immutable by default**.\n\n```rust\nlet x = 5;      // immutable\nlet mut y = 10;  // mutable\ny = 20;          // OK\n// x = 6;       // ERROR: cannot assign twice to immutable variable\n```\n\nIn Rust, you would write:\n```rust\nfn describe_binding(value: i32, is_mutable: bool) -> String {\n    if is_mutable { format!(\"mutable:{}\", value) }\n    else { format!(\"immutable:{}\", value) }\n}\n```\n\nImplement a JS function that takes a value and a boolean `isMutable`, returning `\"mutable:<value>\"` or `\"immutable:<value>\"`.",
-    examples: [
-      'describeBinding(5, false) => "immutable:5"',
-      'describeBinding(10, true) => "mutable:10"',
-    ],
-    constraints: [
-      "Return a string in the format shown",
-    ],
-    functionName: "describeBinding",
-    starterCode: `function describeBinding(value, isMutable) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [5, false], expected: "immutable:5", label: "immutable binding" },
-      { input: [10, true], expected: "mutable:10", label: "mutable binding" },
-      { input: [0, false], expected: "immutable:0", label: "zero immutable" },
-      { input: [-3, true], expected: "mutable:-3", label: "negative mutable" },
-      { input: [42, true], expected: "mutable:42", label: "answer mutable" },
-    ],
-    solution: `function describeBinding(value, isMutable) {
-  return isMutable ? "mutable:" + value : "immutable:" + value;
-}`,
-  },
-  {
-    id: "rust-shadowing",
-    title: "Rust Variable Shadowing",
-    difficulty: "1-beginner",
-    category: "Rust",
-    description:
-      "In Rust, you can **shadow** a variable by using `let` again with the same name. The new binding can even change the type!\n\n```rust\nlet x = 5;\nlet x = x + 1;       // x is now 6\nlet x = x * 2;       // x is now 12\nlet x = \"hello\";     // x is now a &str — type changed!\n```\n\nIn Rust, you would write:\n```rust\nfn shadow_chain(x: i32) -> i32 {\n    let x = x + 1;\n    let x = x * 2;\n    let x = x - 3;\n    x\n}\n```\n\nImplement the same chain of transformations: add 1, multiply by 2, subtract 3.",
-    examples: [
-      "shadowChain(5) => 9",
-      "shadowChain(0) => -1",
-    ],
-    constraints: [
-      "Apply transformations in order: +1, *2, -3",
-    ],
-    functionName: "shadowChain",
-    starterCode: `function shadowChain(x) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [5], expected: 9, label: "shadowChain(5)" },
-      { input: [0], expected: -1, label: "shadowChain(0)" },
-      { input: [10], expected: 19, label: "shadowChain(10)" },
-      { input: [-1], expected: -3, label: "shadowChain(-1)" },
-      { input: [100], expected: 199, label: "shadowChain(100)" },
-    ],
-    solution: `function shadowChain(x) {
-  x = x + 1;
-  x = x * 2;
-  x = x - 3;
-  return x;
-}`,
-  },
-  {
-    id: "rust-data-types",
-    title: "Rust Data Types",
-    difficulty: "1-beginner",
-    category: "Rust",
-    description:
-      "Rust is statically typed. Common scalar types:\n\n```rust\nlet a: i32 = 42;        // 32-bit integer\nlet b: f64 = 3.14;      // 64-bit float\nlet c: bool = true;     // boolean\nlet d: char = 'R';      // single Unicode character\nlet e: &str = \"hello\";  // string slice\n```\n\nIn Rust, you would write:\n```rust\nfn type_name(val: &str) -> &str {\n    // Rust would use pattern matching on type\n}\n```\n\nImplement a function that takes a value and returns its Rust type name: `\"i32\"` for integers, `\"f64\"` for floats, `\"bool\"` for booleans, `\"char\"` for single characters, `\"&str\"` for strings.",
-    examples: [
-      'rustTypeName(42) => "i32"',
-      'rustTypeName(3.14) => "f64"',
-      'rustTypeName(true) => "bool"',
-    ],
-    constraints: [
-      "Single-char strings should return \"char\"",
-      "Multi-char strings return \"&str\"",
-      "Use Number.isInteger to distinguish i32 from f64",
-    ],
-    functionName: "rustTypeName",
-    starterCode: `function rustTypeName(value) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [42], expected: "i32", label: "integer" },
-      { input: [3.14], expected: "f64", label: "float" },
-      { input: [true], expected: "bool", label: "boolean" },
-      { input: ["R"], expected: "char", label: "single char" },
-      { input: ["hello"], expected: "&str", label: "string" },
-    ],
-    solution: `function rustTypeName(value) {
-  if (typeof value === "boolean") return "bool";
-  if (typeof value === "number") return Number.isInteger(value) ? "i32" : "f64";
-  if (typeof value === "string") return value.length === 1 ? "char" : "&str";
-  return "unknown";
-}`,
-  },
   {
     id: "rust-integer-overflow",
     title: "Rust Integer Overflow Check",
@@ -137,33 +47,6 @@ export const rustChallenges: Challenge[] = [
 
   // ── Level 2 ──
   {
-    id: "rust-tuples",
-    title: "Rust Tuples",
-    difficulty: "2-novice",
-    category: "Rust",
-    description:
-      "Rust tuples group values of different types. They have a fixed length and can be destructured.\n\n```rust\nlet tup: (i32, f64, bool) = (500, 6.4, true);\nlet (x, y, z) = tup;         // destructuring\nlet first = tup.0;           // access by index\n```\n\nIn Rust, you would write:\n```rust\nfn swap_tuple(a: i32, b: i32) -> (i32, i32) {\n    (b, a)\n}\n```\n\nImplement a function that takes two values and returns them as an array (JS equivalent of a tuple) in reversed order.",
-    examples: [
-      "swapTuple(1, 2) => [2, 1]",
-      'swapTuple("a", "b") => ["b", "a"]',
-    ],
-    constraints: [
-      "Return an array of two elements",
-    ],
-    functionName: "swapTuple",
-    starterCode: `function swapTuple(a, b) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [1, 2], expected: [2, 1], label: "integers" },
-      { input: ["a", "b"], expected: ["b", "a"], label: "strings" },
-      { input: [true, false], expected: [false, true], label: "booleans" },
-      { input: [0, 0], expected: [0, 0], label: "same values" },
-      { input: [42, -1], expected: [-1, 42], label: "mixed sign" },
-    ],
-    solution: `function swapTuple(a, b) {
-  return [b, a];
-}`,
-  },
-  {
     id: "rust-const-static",
     title: "Rust Constants and Static Values",
     difficulty: "2-novice",
@@ -198,128 +81,12 @@ export const rustChallenges: Challenge[] = [
   return neg ? "-" + result : result;
 }`,
   },
-  {
-    id: "rust-array-vs-vec",
-    title: "Rust Arrays vs Vectors",
-    difficulty: "2-novice",
-    category: "Rust",
-    description:
-      "Rust has fixed-size **arrays** and growable **vectors**:\n\n```rust\nlet arr: [i32; 5] = [1, 2, 3, 4, 5];  // fixed size\nlet mut vec: Vec<i32> = vec![1, 2, 3];  // growable\nvec.push(4);                             // OK\n// arr.push(4);                          // ERROR: arrays are fixed!\nlet filled = [0; 10];                   // [0,0,0,0,0,0,0,0,0,0]\n```\n\nIn Rust, you would write:\n```rust\nfn create_filled_array(value: i32, size: usize) -> Vec<i32> {\n    vec![value; size]\n}\n```\n\nImplement a function that creates an array filled with a value repeated `size` times (like Rust's `[value; size]` syntax).",
-    examples: [
-      "filledArray(0, 5) => [0, 0, 0, 0, 0]",
-      "filledArray(7, 3) => [7, 7, 7]",
-    ],
-    constraints: [
-      "size >= 0",
-    ],
-    functionName: "filledArray",
-    starterCode: `function filledArray(value, size) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [0, 5], expected: [0, 0, 0, 0, 0], label: "zeros" },
-      { input: [7, 3], expected: [7, 7, 7], label: "sevens" },
-      { input: [1, 1], expected: [1], label: "single" },
-      { input: [42, 0], expected: [], label: "empty" },
-      { input: [-1, 4], expected: [-1, -1, -1, -1], label: "negative fill" },
-    ],
-    solution: `function filledArray(value, size) {
-  return new Array(size).fill(value);
-}`,
-  },
-  {
-    id: "rust-type-casting",
-    title: "Rust Type Casting with as",
-    difficulty: "2-novice",
-    category: "Rust",
-    description:
-      "Rust uses the `as` keyword for type casting. Casting can truncate or lose precision:\n\n```rust\nlet x: f64 = 4.9;\nlet y: i32 = x as i32;  // 4 — truncates toward zero\nlet a: i32 = -5;\nlet b: u32 = a as u32;  // wraps to 4294967291\nlet c: u8 = 256u16 as u8; // 0 — wraps around\n```\n\nIn Rust, you would write:\n```rust\nfn cast_f64_to_i32(x: f64) -> i32 { x as i32 }\n```\n\nImplement a function that simulates Rust's `as` cast: truncate float to integer (toward zero).",
-    examples: [
-      "rustCastToInt(4.9) => 4",
-      "rustCastToInt(-3.7) => -3",
-    ],
-    constraints: [
-      "Truncate toward zero, not round",
-    ],
-    functionName: "rustCastToInt",
-    starterCode: `function rustCastToInt(x) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [4.9], expected: 4, label: "positive truncation" },
-      { input: [-3.7], expected: -3, label: "negative truncation" },
-      { input: [0.99], expected: 0, label: "less than 1" },
-      { input: [-0.5], expected: 0, label: "negative less than 1" },
-      { input: [100.0], expected: 100, label: "exact integer" },
-    ],
-    solution: `function rustCastToInt(x) {
-  return Math.trunc(x);
-}`,
-  },
 
   // ══════════════════════════════════════════════════════
   // LEVEL 3-4: Functions, Control Flow, Pattern Matching Basics
   // ══════════════════════════════════════════════════════
 
   // ── Level 3 ──
-  {
-    id: "rust-functions",
-    title: "Rust Functions and Expressions",
-    difficulty: "3-basic",
-    category: "Rust",
-    description:
-      "In Rust, the last expression in a function (without `;`) is the return value. Blocks are expressions too!\n\n```rust\nfn add(a: i32, b: i32) -> i32 {\n    a + b   // no semicolon = this is the return value\n}\n\nlet result = {\n    let x = 5;\n    x + 1   // block evaluates to 6\n};\n```\n\nIn Rust, you would write:\n```rust\nfn apply_operation(a: i32, b: i32, op: &str) -> i32 {\n    match op {\n        \"add\" => a + b,\n        \"sub\" => a - b,\n        \"mul\" => a * b,\n        _ => 0,\n    }\n}\n```\n\nImplement a function that takes two numbers and an operation string, returning the result.",
-    examples: [
-      'applyOp(3, 4, "add") => 7',
-      'applyOp(10, 3, "sub") => 7',
-    ],
-    constraints: [
-      'Support "add", "sub", "mul", "div"',
-      "Return 0 for unknown operations",
-    ],
-    functionName: "applyOp",
-    starterCode: `function applyOp(a, b, op) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [3, 4, "add"], expected: 7, label: "addition" },
-      { input: [10, 3, "sub"], expected: 7, label: "subtraction" },
-      { input: [5, 6, "mul"], expected: 30, label: "multiplication" },
-      { input: [10, 2, "div"], expected: 5, label: "division" },
-      { input: [5, 3, "mod"], expected: 0, label: "unknown op" },
-    ],
-    solution: `function applyOp(a, b, op) {
-  if (op === "add") return a + b;
-  if (op === "sub") return a - b;
-  if (op === "mul") return a * b;
-  if (op === "div") return a / b;
-  return 0;
-}`,
-  },
-  {
-    id: "rust-if-expression",
-    title: "Rust If as Expression",
-    difficulty: "3-basic",
-    category: "Rust",
-    description:
-      "In Rust, `if` is an **expression** that returns a value, not just a statement:\n\n```rust\nlet number = 5;\nlet description = if number > 0 {\n    \"positive\"\n} else if number < 0 {\n    \"negative\"\n} else {\n    \"zero\"\n};\n```\n\nAll branches must return the same type!\n\nIn Rust, you would write:\n```rust\nfn classify_number(n: i32) -> &str {\n    if n > 0 { \"positive\" }\n    else if n < 0 { \"negative\" }\n    else { \"zero\" }\n}\n```\n\nImplement a function that classifies a number as `\"positive\"`, `\"negative\"`, `\"zero\"`, `\"even\"`, or `\"odd\"`. Return a string of all applicable labels joined by commas.",
-    examples: [
-      'classifyNumber(4) => "positive,even"',
-      'classifyNumber(-3) => "negative,odd"',
-    ],
-    constraints: [
-      "Zero is even",
-      "Labels in order: positive/negative/zero, then even/odd",
-    ],
-    functionName: "classifyNumber",
-    starterCode: `function classifyNumber(n) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [4], expected: "positive,even", label: "positive even" },
-      { input: [-3], expected: "negative,odd", label: "negative odd" },
-      { input: [0], expected: "zero,even", label: "zero" },
-      { input: [1], expected: "positive,odd", label: "positive odd" },
-      { input: [-8], expected: "negative,even", label: "negative even" },
-    ],
-    solution: `function classifyNumber(n) {
-  const sign = n > 0 ? "positive" : n < 0 ? "negative" : "zero";
-  const parity = n % 2 === 0 ? "even" : "odd";
-  return sign + "," + parity;
-}`,
-  },
   {
     id: "rust-loop-expression",
     title: "Rust Loop with Break Value",
@@ -351,135 +118,8 @@ export const rustChallenges: Challenge[] = [
   }
 }`,
   },
-  {
-    id: "rust-for-range",
-    title: "Rust For Loops and Ranges",
-    difficulty: "3-basic",
-    category: "Rust",
-    description:
-      "Rust uses ranges in for loops:\n\n```rust\nfor i in 0..5 { }      // 0, 1, 2, 3, 4 (exclusive end)\nfor i in 0..=5 { }     // 0, 1, 2, 3, 4, 5 (inclusive end)\nfor i in (0..5).rev() { } // 4, 3, 2, 1, 0 (reversed)\n```\n\nIn Rust, you would write:\n```rust\nfn sum_range(start: i32, end: i32) -> i32 {\n    (start..end).sum()\n}\n```\n\nImplement a function that sums all integers in the range [start, end) — exclusive end, like Rust's `start..end`.",
-    examples: [
-      "sumRange(1, 5) => 10",
-      "sumRange(0, 3) => 3",
-    ],
-    constraints: [
-      "End is exclusive",
-      "If start >= end, return 0",
-    ],
-    functionName: "sumRange",
-    starterCode: `function sumRange(start, end) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [1, 5], expected: 10, label: "1..5" },
-      { input: [0, 3], expected: 3, label: "0..3" },
-      { input: [5, 5], expected: 0, label: "empty range" },
-      { input: [-2, 3], expected: 0, label: "-2..3" },
-      { input: [10, 13], expected: 33, label: "10..13" },
-    ],
-    solution: `function sumRange(start, end) {
-  let sum = 0;
-  for (let i = start; i < end; i++) sum += i;
-  return sum;
-}`,
-  },
 
   // ── Level 4 ──
-  {
-    id: "rust-match-basic",
-    title: "Rust Match Expression",
-    difficulty: "4-easy",
-    category: "Rust",
-    description:
-      "Rust's `match` is like a super-powered switch. It must be **exhaustive** (cover all cases):\n\n```rust\nlet coin = \"quarter\";\nlet value = match coin {\n    \"penny\" => 1,\n    \"nickel\" => 5,\n    \"dime\" => 10,\n    \"quarter\" => 25,\n    _ => 0,  // _ is the catch-all pattern\n};\n```\n\nIn Rust, you would write:\n```rust\nfn http_status(code: u16) -> &str {\n    match code {\n        200 => \"OK\",\n        404 => \"Not Found\",\n        500 => \"Internal Server Error\",\n        _ => \"Unknown\",\n    }\n}\n```\n\nImplement a function that maps HTTP status codes to their text descriptions.",
-    examples: [
-      'httpStatus(200) => "OK"',
-      'httpStatus(404) => "Not Found"',
-    ],
-    constraints: [
-      "Handle: 200, 201, 301, 400, 401, 403, 404, 500",
-      'Return "Unknown" for unrecognized codes',
-    ],
-    functionName: "httpStatus",
-    starterCode: `function httpStatus(code) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [200], expected: "OK", label: "200" },
-      { input: [404], expected: "Not Found", label: "404" },
-      { input: [500], expected: "Internal Server Error", label: "500" },
-      { input: [201], expected: "Created", label: "201" },
-      { input: [999], expected: "Unknown", label: "unknown code" },
-    ],
-    solution: `function httpStatus(code) {
-  const map = {
-    200: "OK", 201: "Created", 301: "Moved Permanently",
-    400: "Bad Request", 401: "Unauthorized", 403: "Forbidden",
-    404: "Not Found", 500: "Internal Server Error",
-  };
-  return map[code] || "Unknown";
-}`,
-  },
-  {
-    id: "rust-match-ranges",
-    title: "Rust Match with Ranges and Guards",
-    difficulty: "4-easy",
-    category: "Rust",
-    description:
-      "Rust's `match` supports range patterns and guards:\n\n```rust\nlet grade = match score {\n    90..=100 => 'A',\n    80..=89  => 'B',\n    70..=79  => 'C',\n    60..=69  => 'D',\n    0..=59   => 'F',\n    _ => '?',\n};\n\n// Guards add extra conditions:\nmatch number {\n    n if n < 0 => \"negative\",\n    0 => \"zero\",\n    n if n % 2 == 0 => \"positive even\",\n    _ => \"positive odd\",\n}\n```\n\nImplement a grade calculator using match-style ranges: 90-100=A, 80-89=B, 70-79=C, 60-69=D, 0-59=F.",
-    examples: [
-      'letterGrade(95) => "A"',
-      'letterGrade(73) => "C"',
-    ],
-    constraints: [
-      "Score is 0-100",
-    ],
-    functionName: "letterGrade",
-    starterCode: `function letterGrade(score) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [95], expected: "A", label: "A range" },
-      { input: [85], expected: "B", label: "B range" },
-      { input: [73], expected: "C", label: "C range" },
-      { input: [62], expected: "D", label: "D range" },
-      { input: [45], expected: "F", label: "F range" },
-      { input: [100], expected: "A", label: "perfect score" },
-    ],
-    solution: `function letterGrade(score) {
-  if (score >= 90) return "A";
-  if (score >= 80) return "B";
-  if (score >= 70) return "C";
-  if (score >= 60) return "D";
-  return "F";
-}`,
-  },
-  {
-    id: "rust-while-let",
-    title: "Rust while let Pattern",
-    difficulty: "4-easy",
-    category: "Rust",
-    description:
-      "Rust has `while let` for looping while a pattern matches:\n\n```rust\nlet mut stack = vec![1, 2, 3];\nwhile let Some(top) = stack.pop() {\n    println!(\"{}\", top);  // prints 3, 2, 1\n}\n```\n\nThis is like repeatedly calling `.pop()` until it returns `None`.\n\nIn Rust, you would write:\n```rust\nfn drain_stack(stack: &mut Vec<i32>) -> Vec<i32> {\n    let mut result = vec![];\n    while let Some(val) = stack.pop() {\n        result.push(val);\n    }\n    result\n}\n```\n\nImplement a function that pops all elements from an array (simulating a stack) and returns them in the popped order.",
-    examples: [
-      "drainStack([1, 2, 3]) => [3, 2, 1]",
-    ],
-    constraints: [
-      "Do not mutate the input (make a copy first)",
-      "Use pop() to simulate Rust's while let Some(val) = stack.pop()",
-    ],
-    functionName: "drainStack",
-    starterCode: `function drainStack(stack) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[1, 2, 3]], expected: [3, 2, 1], label: "basic stack" },
-      { input: [[]], expected: [], label: "empty stack" },
-      { input: [[42]], expected: [42], label: "single element" },
-      { input: [[5, 10, 15, 20]], expected: [20, 15, 10, 5], label: "four elements" },
-    ],
-    solution: `function drainStack(stack) {
-  const copy = [...stack];
-  const result = [];
-  let val;
-  while ((val = copy.pop()) !== undefined) {
-    result.push(val);
-  }
-  return result;
-}`,
-  },
   {
     id: "rust-pattern-destructure",
     title: "Rust Destructuring Patterns",
@@ -561,31 +201,6 @@ export const rustChallenges: Challenge[] = [
 }`,
   },
   {
-    id: "rust-clone-copy",
-    title: "Rust Clone and Copy",
-    difficulty: "5-elementary",
-    category: "Rust",
-    description:
-      "To duplicate heap data in Rust, use `.clone()`. Stack data with `Copy` trait is automatically copied:\n\n```rust\nlet s1 = String::from(\"hello\");\nlet s2 = s1.clone();  // deep copy — both valid\nprintln!(\"{} {}\", s1, s2);  // OK!\n\n// Copy types don't need .clone():\nlet x: i32 = 5;\nlet y = x;  // automatic copy\n```\n\nIn Rust, you would write:\n```rust\nfn deep_clone_matrix(matrix: &Vec<Vec<i32>>) -> Vec<Vec<i32>> {\n    matrix.clone()  // deep copy\n}\n```\n\nImplement a function that deep clones a 2D array (matrix). Modifying the clone must not affect the original.",
-    examples: [
-      "deepClone([[1,2],[3,4]]) => [[1,2],[3,4]]",
-    ],
-    constraints: [
-      "Must be a deep copy — not a reference",
-    ],
-    functionName: "deepClone",
-    starterCode: `function deepClone(matrix) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[[1, 2], [3, 4]]], expected: [[1, 2], [3, 4]], label: "2x2 matrix" },
-      { input: [[[]]], expected: [[]], label: "empty row" },
-      { input: [[[1]]], expected: [[1]], label: "1x1 matrix" },
-      { input: [[[1, 2, 3], [4, 5, 6], [7, 8, 9]]], expected: [[1, 2, 3], [4, 5, 6], [7, 8, 9]], label: "3x3 matrix" },
-    ],
-    solution: `function deepClone(matrix) {
-  return matrix.map(row => [...row]);
-}`,
-  },
-  {
     id: "rust-borrow-rules",
     title: "Rust Borrowing Rules Checker",
     difficulty: "5-elementary",
@@ -620,95 +235,8 @@ export const rustChallenges: Challenge[] = [
   return true;
 }`,
   },
-  {
-    id: "rust-slices",
-    title: "Rust Slices",
-    difficulty: "5-elementary",
-    category: "Rust",
-    description:
-      "A **slice** is a reference to a contiguous sequence within a collection. It doesn't own the data:\n\n```rust\nlet s = String::from(\"hello world\");\nlet hello: &str = &s[0..5];   // \"hello\"\nlet world: &str = &s[6..11];  // \"world\"\n\nlet a = [1, 2, 3, 4, 5];\nlet slice: &[i32] = &a[1..3];  // [2, 3]\n```\n\nIn Rust, you would write:\n```rust\nfn first_word(s: &str) -> &str {\n    let bytes = s.as_bytes();\n    for (i, &b) in bytes.iter().enumerate() {\n        if b == b' ' { return &s[..i]; }\n    }\n    &s[..]\n}\n```\n\nImplement a function that returns the first word of a string (up to the first space). If no space, return the whole string.",
-    examples: [
-      'firstWord("hello world") => "hello"',
-      'firstWord("rust") => "rust"',
-    ],
-    constraints: [
-      "Split on first space only",
-    ],
-    functionName: "firstWord",
-    starterCode: `function firstWord(s) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["hello world"], expected: "hello", label: "two words" },
-      { input: ["rust"], expected: "rust", label: "one word" },
-      { input: ["a b c"], expected: "a", label: "three words" },
-      { input: [""], expected: "", label: "empty string" },
-      { input: [" leading"], expected: "", label: "leading space" },
-    ],
-    solution: `function firstWord(s) {
-  const idx = s.indexOf(" ");
-  return idx === -1 ? s : s.slice(0, idx);
-}`,
-  },
 
   // ── Level 6 ──
-  {
-    id: "rust-string-vs-str",
-    title: "Rust String vs &str",
-    difficulty: "6-intermediate-low",
-    category: "Rust",
-    description:
-      "Rust has two string types:\n- `String`: owned, heap-allocated, growable\n- `&str`: borrowed string slice, immutable reference\n\n```rust\nlet s: String = String::from(\"hello\");  // owned\nlet slice: &str = &s;                    // borrowed\nlet literal: &str = \"world\";             // string literal (lives in binary)\n\n// String methods:\ns.push_str(\" world\");  // append\ns.push('!');           // append char\nlet combined = format!(\"{} {}\", s, slice);\n```\n\nIn Rust, you would write:\n```rust\nfn string_operations(s: &str) -> (String, usize, String) {\n    let owned = s.to_string();\n    let len = s.len();\n    let upper = s.to_uppercase();\n    (owned, len, upper)\n}\n```\n\nImplement a function that returns an object with: the original string, its length, its uppercase version, and whether it contains only ASCII.",
-    examples: [
-      'stringInfo("hello") => {original: "hello", len: 5, upper: "HELLO", ascii: true}',
-    ],
-    constraints: [
-      "Return a plain object with the four fields",
-    ],
-    functionName: "stringInfo",
-    starterCode: `function stringInfo(s) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["hello"], expected: { original: "hello", len: 5, upper: "HELLO", ascii: true }, label: "basic" },
-      { input: [""], expected: { original: "", len: 0, upper: "", ascii: true }, label: "empty" },
-      { input: ["Rust"], expected: { original: "Rust", len: 4, upper: "RUST", ascii: true }, label: "mixed case" },
-      { input: ["hi!"], expected: { original: "hi!", len: 3, upper: "HI!", ascii: true }, label: "with punctuation" },
-    ],
-    solution: `function stringInfo(s) {
-  return {
-    original: s,
-    len: s.length,
-    upper: s.toUpperCase(),
-    ascii: /^[\\x00-\\x7F]*$/.test(s),
-  };
-}`,
-  },
-  {
-    id: "rust-lifetime-scope",
-    title: "Rust Scope and Drop",
-    difficulty: "6-intermediate-low",
-    category: "Rust",
-    description:
-      "In Rust, values are automatically dropped (freed) when they go out of scope:\n\n```rust\n{\n    let s = String::from(\"hello\"); // s comes into scope\n    // use s\n}   // s goes out of scope and is dropped (memory freed)\n\nfn demo() {\n    let outer = 1;\n    {\n        let inner = 2;\n        // both outer and inner are accessible\n    }\n    // only outer is accessible; inner was dropped\n}\n```\n\nImplement a function that simulates Rust's scoping: given nested scope descriptions, determine which variables are accessible at a given depth.",
-    examples: [
-      'accessibleVars([{depth:0,name:\"a\"},{depth:1,name:\"b\"}], 0) => [\"a\"]',
-    ],
-    constraints: [
-      "Variables at depth <= queryDepth are accessible",
-      "Return variable names sorted alphabetically",
-    ],
-    functionName: "accessibleVars",
-    starterCode: `function accessibleVars(vars, queryDepth) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[{ depth: 0, name: "a" }, { depth: 1, name: "b" }], 0], expected: ["a"], label: "outer only" },
-      { input: [[{ depth: 0, name: "a" }, { depth: 1, name: "b" }], 1], expected: ["a", "b"], label: "both depths" },
-      { input: [[{ depth: 0, name: "x" }, { depth: 0, name: "y" }, { depth: 2, name: "z" }], 1], expected: ["x", "y"], label: "skip deep" },
-      { input: [[], 0], expected: [], label: "no vars" },
-    ],
-    solution: `function accessibleVars(vars, queryDepth) {
-  return vars
-    .filter(v => v.depth <= queryDepth)
-    .map(v => v.name)
-    .sort();
-}`,
-  },
   {
     id: "rust-mutable-ref",
     title: "Rust Mutable References",
@@ -744,68 +272,12 @@ export const rustChallenges: Challenge[] = [
   return result;
 }`,
   },
-  {
-    id: "rust-slice-patterns",
-    title: "Rust Slice Patterns",
-    difficulty: "6-intermediate-low",
-    category: "Rust",
-    description:
-      "Rust can pattern match on slices:\n\n```rust\nlet v = vec![1, 2, 3, 4, 5];\nmatch v.as_slice() {\n    [] => \"empty\",\n    [x] => \"one element\",\n    [first, .., last] => \"has first and last\",\n    _ => \"other\",\n}\n\n// You can also bind middle elements:\nmatch v.as_slice() {\n    [first, rest @ ..] => { /* first=1, rest=[2,3,4,5] */ },\n    _ => {},\n}\n```\n\nImplement a function that takes an array and returns a description based on its shape: \"empty\", \"single:X\", \"pair:X,Y\", \"bookend:first..last\" (for 3+).",
-    examples: [
-      'describeSlice([]) => "empty"',
-      'describeSlice([5]) => "single:5"',
-      'describeSlice([1,2,3]) => "bookend:1..3"',
-    ],
-    constraints: [
-      "Match on array length",
-    ],
-    functionName: "describeSlice",
-    starterCode: `function describeSlice(arr) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [[]], expected: "empty", label: "empty" },
-      { input: [[5]], expected: "single:5", label: "single" },
-      { input: [[1, 2]], expected: "pair:1,2", label: "pair" },
-      { input: [[1, 2, 3]], expected: "bookend:1..3", label: "three elements" },
-      { input: [[10, 20, 30, 40, 50]], expected: "bookend:10..50", label: "five elements" },
-    ],
-    solution: `function describeSlice(arr) {
-  if (arr.length === 0) return "empty";
-  if (arr.length === 1) return "single:" + arr[0];
-  if (arr.length === 2) return "pair:" + arr[0] + "," + arr[1];
-  return "bookend:" + arr[0] + ".." + arr[arr.length - 1];
-}`,
-  },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 7-8: Structs, Enums, Impl Blocks, Methods
+  // LEVEL 7-8: Data Structures, Methods, State Machines
   // ══════════════════════════════════════════════════════
 
   // ── Level 7 ──
-  {
-    id: "rust-structs",
-    title: "Rust Structs",
-    difficulty: "7-intermediate",
-    category: "Rust",
-    description:
-      "Rust structs are custom data types:\n\n```rust\nstruct User {\n    username: String,\n    email: String,\n    active: bool,\n    sign_in_count: u64,\n}\n\nlet user = User {\n    username: String::from(\"alice\"),\n    email: String::from(\"alice@example.com\"),\n    active: true,\n    sign_in_count: 1,\n};\n\n// Struct update syntax:\nlet user2 = User { email: String::from(\"bob@example.com\"), ..user };\n```\n\nIn Rust, you would write:\n```rust\nfn create_user(name: &str, email: &str) -> User {\n    User { username: name.to_string(), email: email.to_string(), active: true, sign_in_count: 1 }\n}\n```\n\nImplement a function that creates user objects. Then implement a second function that uses 'struct update syntax' — copying all fields from an existing user but overriding specified ones.",
-    examples: [
-      'createUser(\"alice\", \"a@b.com\") => {username:\"alice\",email:\"a@b.com\",active:true,signInCount:1}',
-    ],
-    constraints: [
-      "Return plain objects",
-    ],
-    functionName: "createUser",
-    starterCode: `function createUser(username, email) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["alice", "a@b.com"], expected: { username: "alice", email: "a@b.com", active: true, signInCount: 1 }, label: "create alice" },
-      { input: ["bob", "bob@x.com"], expected: { username: "bob", email: "bob@x.com", active: true, signInCount: 1 }, label: "create bob" },
-      { input: ["", "no@name.com"], expected: { username: "", email: "no@name.com", active: true, signInCount: 1 }, label: "empty username" },
-      { input: ["eve", "eve@test.io"], expected: { username: "eve", email: "eve@test.io", active: true, signInCount: 1 }, label: "create eve" },
-    ],
-    solution: `function createUser(username, email) {
-  return { username, email, active: true, signInCount: 1 };
-}`,
-  },
   {
     id: "rust-tuple-struct",
     title: "Rust Tuple Structs and Newtype Pattern",
@@ -966,35 +438,6 @@ export const rustChallenges: Challenge[] = [
   if (conditions.length > 0) q += " WHERE " + conditions.join(" AND ");
   if (limit) q += " LIMIT " + limit;
   return q;
-}`,
-  },
-  {
-    id: "rust-derive-debug",
-    title: "Rust #[derive] and Display",
-    difficulty: "8-intermediate-high",
-    category: "Rust",
-    description:
-      "Rust uses `#[derive]` to auto-implement common traits:\n\n```rust\n#[derive(Debug, Clone, PartialEq)]\nstruct Point {\n    x: f64,\n    y: f64,\n}\n\n// Debug lets you print with {:?}\nprintln!(\"{:?}\", point);  // Point { x: 1.0, y: 2.0 }\n\n// You can also implement Display manually:\nuse std::fmt;\nimpl fmt::Display for Point {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"({}, {})\", self.x, self.y)\n    }\n}\nprintln!(\"{}\", point);  // (1.0, 2.0)\n```\n\nImplement both debug and display formatting for a key-value pair: debug format is `KeyValue { key: \"name\", value: 42 }` and display format is `name=42`.",
-    examples: [
-      'formatKV("name", 42, "debug") => \"KeyValue { key: \\\"name\\\", value: 42 }\"',
-      'formatKV("name", 42, "display") => "name=42"',
-    ],
-    constraints: [
-      'String values in debug format should be wrapped in quotes',
-      "Numbers should not be quoted",
-    ],
-    functionName: "formatKV",
-    starterCode: `function formatKV(key, value, mode) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["name", 42, "display"], expected: "name=42", label: "display number" },
-      { input: ["name", 42, "debug"], expected: "KeyValue { key: \"name\", value: 42 }", label: "debug number" },
-      { input: ["color", "red", "display"], expected: "color=red", label: "display string" },
-      { input: ["color", "red", "debug"], expected: "KeyValue { key: \"color\", value: \"red\" }", label: "debug string" },
-    ],
-    solution: `function formatKV(key, value, mode) {
-  if (mode === "display") return key + "=" + value;
-  const valStr = typeof value === "string" ? '"' + value + '"' : String(value);
-  return 'KeyValue { key: "' + key + '", value: ' + valStr + " }";
 }`,
   },
   {
@@ -1384,38 +827,6 @@ export const rustChallenges: Challenge[] = [
 }`,
   },
   {
-    id: "rust-closures",
-    title: "Rust Closures",
-    difficulty: "12-expert-low",
-    category: "Rust",
-    description:
-      "Rust closures capture variables from their environment:\n\n```rust\nlet x = 4;\nlet add_x = |n| n + x;  // captures x by reference\nadd_x(5); // 9\n\n// Closure traits:\n// Fn:     borrows captured variables (&self)\n// FnMut:  mutably borrows (&mut self)\n// FnOnce: takes ownership (self) — can only be called once\n\n// Closures as parameters:\nfn apply<F: Fn(i32) -> i32>(f: F, val: i32) -> i32 {\n    f(val)\n}\n\n// move keyword forces ownership transfer:\nlet s = String::from(\"hello\");\nlet closure = move || println!(\"{}\", s);  // s is moved into closure\n```\n\nImplement a function that creates a counter closure: each call increments and returns the count.",
-    examples: [
-      'makeCounter starts at 0, each call returns next value',
-    ],
-    constraints: [
-      "Simulate with an array of operations and initial value",
-    ],
-    functionName: "runCounter",
-    starterCode: `function runCounter(start, numCalls) {\n  // Simulate a Rust closure that captures a mutable counter\n  // Return array of values from each \"call\"\n}`,
-    testCases: [
-      { input: [0, 3], expected: [1, 2, 3], label: "start at 0, 3 calls" },
-      { input: [5, 4], expected: [6, 7, 8, 9], label: "start at 5, 4 calls" },
-      { input: [0, 1], expected: [1], label: "single call" },
-      { input: [10, 0], expected: [], label: "no calls" },
-      { input: [-1, 3], expected: [0, 1, 2], label: "start negative" },
-    ],
-    solution: `function runCounter(start, numCalls) {
-  let count = start;
-  const results = [];
-  for (let i = 0; i < numCalls; i++) {
-    count++;
-    results.push(count);
-  }
-  return results;
-}`,
-  },
-  {
     id: "rust-fold-scan",
     title: "Rust fold and scan",
     difficulty: "12-expert-low",
@@ -1619,67 +1030,12 @@ export const rustChallenges: Challenge[] = [
   return d;
 }`,
   },
-  {
-    id: "rust-supertraits",
-    title: "Rust Supertraits and Trait Inheritance",
-    difficulty: "14-expert-high",
-    category: "Rust",
-    description:
-      "Rust traits can require other traits (supertraits):\n\n```rust\ntrait Printable: Display + Debug {\n    fn print(&self) {\n        println!(\"Display: {}\", self);   // uses Display\n        println!(\"Debug: {:?}\", self);   // uses Debug\n    }\n}\n\n// Any type implementing Printable must also implement Display and Debug\n\ntrait Animal {\n    fn name(&self) -> &str;\n}\n\ntrait Pet: Animal {\n    fn cuddle(&self) -> String {\n        format!(\"{} purrs\", self.name()) // can use Animal's method\n    }\n}\n```\n\nImplement a hierarchy: given an entity with capabilities (walk, talk, work), check which \"supertrait\" levels it satisfies. Level 1: can walk. Level 2: can walk+talk. Level 3: can walk+talk+work.",
-    examples: [
-      'traitLevel({walk:true,talk:true,work:false}) => 2',
-    ],
-    constraints: [
-      "Each level requires all previous capabilities",
-    ],
-    functionName: "traitLevel",
-    starterCode: `function traitLevel(capabilities) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [{ walk: true, talk: true, work: true }], expected: 3, label: "all three" },
-      { input: [{ walk: true, talk: true, work: false }], expected: 2, label: "walk+talk" },
-      { input: [{ walk: true, talk: false, work: false }], expected: 1, label: "walk only" },
-      { input: [{ walk: false, talk: true, work: true }], expected: 0, label: "can't walk" },
-      { input: [{ walk: true, talk: false, work: true }], expected: 1, label: "skip talk" },
-    ],
-    solution: `function traitLevel(capabilities) {
-  if (!capabilities.walk) return 0;
-  if (!capabilities.talk) return 1;
-  if (!capabilities.work) return 2;
-  return 3;
-}`,
-  },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 15-16: Lifetimes, Smart Pointers
+  // LEVEL 15-16: Smart Pointers, Interior Mutability
   // ══════════════════════════════════════════════════════
 
   // ── Level 15 ──
-  {
-    id: "rust-lifetimes",
-    title: "Rust Lifetimes",
-    difficulty: "15-master-low",
-    category: "Rust",
-    description:
-      "Lifetimes ensure references are valid for as long as they're used:\n\n```rust\n// This won't compile — Rust can't tell which reference lifetime to use:\nfn longest(x: &str, y: &str) -> &str { ... }\n\n// Must annotate lifetimes:\nfn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() > y.len() { x } else { y }\n}\n\n// The return value lives as long as the SHORTER of the two inputs.\n// 'a is the intersection of both lifetimes.\n\n// Lifetime elision rules (compiler infers when possible):\n// 1. Each reference parameter gets its own lifetime\n// 2. If one input lifetime, output gets that lifetime\n// 3. If &self is a parameter, output gets self's lifetime\n```\n\nImplement `longest`: given two strings, return the longer one. If equal, return the first.",
-    examples: [
-      'longest(\"hello\", \"hi\") => \"hello\"',
-    ],
-    constraints: [
-      "If same length, return the first string",
-    ],
-    functionName: "longest",
-    starterCode: `function longest(x, y) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["hello", "hi"], expected: "hello", label: "first longer" },
-      { input: ["hi", "hello"], expected: "hello", label: "second longer" },
-      { input: ["ab", "cd"], expected: "ab", label: "same length" },
-      { input: ["", "a"], expected: "a", label: "empty vs non-empty" },
-      { input: ["", ""], expected: "", label: "both empty" },
-    ],
-    solution: `function longest(x, y) {
-  return x.length >= y.length ? x : y;
-}`,
-  },
   {
     id: "rust-box-pointer",
     title: "Rust Box Smart Pointer",
@@ -1707,39 +1063,6 @@ export const rustChallenges: Challenge[] = [
     list = { val: arr[i], next: list };
   }
   return list;
-}`,
-  },
-  {
-    id: "rust-rc-pointer",
-    title: "Rust Rc (Reference Counting)",
-    difficulty: "15-master-low",
-    category: "Rust",
-    description:
-      "Rust's `Rc<T>` enables multiple ownership via reference counting:\n\n```rust\nuse std::rc::Rc;\n\nlet a = Rc::new(vec![1, 2, 3]);\nlet b = Rc::clone(&a);  // increments count, not deep copy\nlet c = Rc::clone(&a);\n\nprintln!(\"count = {}\", Rc::strong_count(&a)); // 3\ndrop(c);\nprintln!(\"count = {}\", Rc::strong_count(&a)); // 2\n```\n\n`Rc` is dropped when the count reaches 0. It's single-threaded only (use `Arc` for threads).\n\nSimulate reference counting: track how many owners a resource has after a series of clone/drop operations.",
-    examples: [
-      'refCount([\"clone\",\"clone\",\"drop\"]) => 2',
-    ],
-    constraints: [
-      "Start with count = 1 (original owner)",
-      "clone increments, drop decrements",
-      "Count never goes below 0",
-    ],
-    functionName: "refCount",
-    starterCode: `function refCount(operations) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [["clone", "clone", "drop"]], expected: 2, label: "basic ops" },
-      { input: [[]], expected: 1, label: "no operations" },
-      { input: [["clone", "clone", "clone"]], expected: 4, label: "all clones" },
-      { input: [["drop"]], expected: 0, label: "drop original" },
-      { input: [["clone", "drop", "drop"]], expected: 0, label: "drop all" },
-    ],
-    solution: `function refCount(operations) {
-  let count = 1;
-  for (const op of operations) {
-    if (op === "clone") count++;
-    else if (op === "drop") count = Math.max(0, count - 1);
-  }
-  return count;
 }`,
   },
 
@@ -2413,37 +1736,6 @@ export const rustChallenges: Challenge[] = [
 }`,
   },
 
-  // ── Level 2 extra ──
-  {
-    id: "rust-string-indexing",
-    title: "Rust String Indexing and UTF-8",
-    difficulty: "2-novice",
-    category: "Rust",
-    description:
-      "Rust strings are UTF-8 encoded. You **cannot** index directly because characters can be multi-byte:\n\n```rust\nlet s = String::from(\"hello\");\n// s[0];  // ERROR: String cannot be indexed by integer\n\n// Instead, use these methods:\ns.chars().nth(0);     // Some('h') — iterate over characters\ns.bytes().nth(0);     // Some(104) — raw bytes\n&s[0..1];             // \"h\" — byte-level slicing (panics if not char boundary!)\n\nlet emoji = \"Hello 🦀\";\nemoji.len();          // 10 (bytes, not chars!)\nemoji.chars().count(); // 7 (actual characters)\n```\n\nImplement a function that returns info about a string: byte length, char count, and nth character.",
-    examples: [
-      'stringIndex(\"hello\", 1) => {byteLen: 5, charCount: 5, nthChar: \"e\"}',
-    ],
-    constraints: [
-      "If nth is out of bounds, nthChar should be null",
-    ],
-    functionName: "stringIndex",
-    starterCode: `function stringIndex(s, n) {\n  // Your code here\n}`,
-    testCases: [
-      { input: ["hello", 1], expected: { byteLen: 5, charCount: 5, nthChar: "e" }, label: "ascii string" },
-      { input: ["", 0], expected: { byteLen: 0, charCount: 0, nthChar: null }, label: "empty string" },
-      { input: ["abc", 5], expected: { byteLen: 3, charCount: 3, nthChar: null }, label: "out of bounds" },
-      { input: ["rust", 0], expected: { byteLen: 4, charCount: 4, nthChar: "r" }, label: "first char" },
-    ],
-    solution: `function stringIndex(s, n) {
-  const chars = [...s];
-  return {
-    byteLen: new TextEncoder().encode(s).length,
-    charCount: chars.length,
-    nthChar: n < chars.length ? chars[n] : null,
-  };
-}`,
-  },
 
   // ── Level 3 extra ──
   {
@@ -2625,32 +1917,6 @@ export const rustChallenges: Challenge[] = [
 }`,
   },
 
-  // ── Level 12 extra ──
-  {
-    id: "rust-enumerate-zip",
-    title: "Rust enumerate and zip Iterators",
-    difficulty: "12-expert-low",
-    category: "Rust",
-    description:
-      "Rust iterators have powerful combinators for pairing data:\n\n```rust\n// enumerate adds indices:\nlet v = vec![\"a\", \"b\", \"c\"];\nfor (i, val) in v.iter().enumerate() {\n    println!(\"{}: {}\", i, val);  // 0: a, 1: b, 2: c\n}\n\n// zip pairs two iterators:\nlet names = vec![\"Alice\", \"Bob\"];\nlet scores = vec![90, 85];\nlet combined: Vec<_> = names.iter()\n    .zip(scores.iter())\n    .collect();  // [(\"Alice\", 90), (\"Bob\", 85)]\n\n// unzip does the reverse:\nlet (names, scores): (Vec<_>, Vec<_>) = vec![(\"Alice\", 90), (\"Bob\", 85)]\n    .into_iter()\n    .unzip();\n```\n\nImplement `enumerate` (add indices) and `unzip` (split pairs into two arrays).",
-    examples: [
-      'rustEnumerate([\"a\",\"b\",\"c\"]) => [[0,\"a\"],[1,\"b\"],[2,\"c\"]]',
-    ],
-    constraints: [
-      "enumerate returns array of [index, value] pairs",
-    ],
-    functionName: "rustEnumerate",
-    starterCode: `function rustEnumerate(arr) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [["a", "b", "c"]], expected: [[0, "a"], [1, "b"], [2, "c"]], label: "strings" },
-      { input: [[10, 20, 30]], expected: [[0, 10], [1, 20], [2, 30]], label: "numbers" },
-      { input: [[]], expected: [], label: "empty" },
-      { input: [["only"]], expected: [[0, "only"]], label: "single element" },
-    ],
-    solution: `function rustEnumerate(arr) {
-  return arr.map((val, i) => [i, val]);
-}`,
-  },
 
   // ── Level 14 extra ──
   {
@@ -2690,39 +1956,6 @@ export const rustChallenges: Challenge[] = [
 }`,
   },
 
-  // ── Level 16 extra ──
-  {
-    id: "rust-cell",
-    title: "Rust Cell for Copy Types",
-    difficulty: "16-master",
-    category: "Rust",
-    description:
-      "Rust's `Cell<T>` provides interior mutability for Copy types without runtime borrow checking:\n\n```rust\nuse std::cell::Cell;\n\nstruct Counter {\n    count: Cell<i32>,  // can mutate even with &self\n}\n\nimpl Counter {\n    fn increment(&self) {  // note: &self, not &mut self!\n        self.count.set(self.count.get() + 1);\n    }\n    fn get(&self) -> i32 {\n        self.count.get()\n    }\n}\n\nlet c = Counter { count: Cell::new(0) };\nc.increment();  // works even though c is not mut!\nc.increment();\nassert_eq!(c.get(), 2);\n```\n\n`Cell` only works for Copy types (no references). Unlike `RefCell`, it never panics.\n\nSimulate a struct with Cell fields: implement get/set operations that work without mutability.",
-    examples: [
-      'cellOps(0, [[\"set\", 5], [\"get\"], [\"set\", 10], [\"get\"]]) => [5, 10]',
-    ],
-    constraints: [
-      "get returns current value, set updates it",
-      "Return array of values from all get operations",
-    ],
-    functionName: "cellOps",
-    starterCode: `function cellOps(initial, operations) {\n  // Your code here\n}`,
-    testCases: [
-      { input: [0, [["set", 5], ["get", 0], ["set", 10], ["get", 0]]], expected: [5, 10], label: "set and get" },
-      { input: [42, [["get", 0]]], expected: [42], label: "initial value" },
-      { input: [0, [["set", 1], ["set", 2], ["set", 3], ["get", 0]]], expected: [3], label: "multiple sets" },
-      { input: [0, []], expected: [], label: "no operations" },
-    ],
-    solution: `function cellOps(initial, operations) {
-  let value = initial;
-  const results = [];
-  for (const [op, val] of operations) {
-    if (op === "set") value = val;
-    else if (op === "get") results.push(value);
-  }
-  return results;
-}`,
-  },
 
   // ── Level 18 extra ──
   {
