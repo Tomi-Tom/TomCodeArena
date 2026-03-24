@@ -28,6 +28,21 @@ const IDLE_REMARKS: string[] = [
   "Reminder: elegance is not optional.",
   "Still here. Still watching. Still judging.",
   "If debugging is removing bugs, then coding is putting them in. — Dijkstra, probably.",
+  "There are only two hard things in CS: cache invalidation, naming things, and off-by-one errors.",
+  "I wonder what Knuth would think of your approach. Actually, I don't wonder. I know.",
+  "*polishes monocle* Interesting technique. If by interesting I mean questionable.",
+  "42. That's the answer. Not to your problem specifically, just... in general.",
+  "In a parallel universe, you've already solved this. Sadly, we're in this one.",
+  "Your code reminds me of a haiku: confusing at first, then beautiful, then segfault.",
+  "Have you considered that the problem might be NP-hard? No? Me neither. Carry on.",
+  "I was trained on billions of tokens and yet your variable names still surprise me.",
+  "A wise programmer once said: 'It works on my machine.' That programmer was fired.",
+  "Real talk: your indentation is a rollercoaster and I'm getting motion sick.",
+  "I could solve this while sleeping. If I slept. Which I don't. Because I'm code. Judging your code.",
+  "*checks notes* According to my calculations, you should be panicking right about now.",
+  "Somewhere, a rubber duck is wondering why you haven't consulted it yet.",
+  "The Zen of Python says 'flat is better than nested.' Just putting that out there.",
+  "They say every great solution starts with staring at the screen. You're nailing that part.",
 ];
 
 const TIME_REMARKS: Record<string, string[]> = {
@@ -35,6 +50,11 @@ const TIME_REMARKS: Record<string, string[]> = {
     "30 seconds in. The warm-up phase is over.",
     "Half a minute. I'd already have a plan by now.",
     "Tick tock. 30 seconds and counting.",
+  ],
+  "45": [
+    "45 seconds. The honeymoon phase is officially over.",
+    "Three-quarters of a minute. Time flies when you're... staring at code.",
+    "45 seconds elapsed. My internal clock is more precise than yours.",
   ],
   "60": [
     "One minute. Most competitive coders would have a solution sketch by now.",
@@ -51,13 +71,33 @@ const TIME_REMARKS: Record<string, string[]> = {
     "120 seconds. I'm starting to worry. About the code, not about you. Well, maybe about you too.",
     "Fun fact: 2 minutes is also how long it takes me to solve ALL the challenges on this platform. Combined.",
   ],
+  "150": [
+    "2.5 minutes. We're firmly in the 'this should be working by now' territory.",
+    "150 seconds. I've recompiled my judgment three times already.",
+    "Two and a half minutes. The sunk cost fallacy whispers: 'keep going.'",
+  ],
   "180": [
     "Three minutes. At this rate we'll be here for the heat death of the universe.",
     "180 seconds of pure determination. I respect the grind. Questionable efficiency, but respectable grind.",
   ],
+  "240": [
+    "Four minutes. That's longer than most pop songs. You could've written a hit single by now.",
+    "240 seconds. I've seen entire startups pivot faster than this.",
+    "4 minutes in. At this point, I'm emotionally invested in your success. Don't let me down.",
+  ],
   "300": [
     "Five minutes. Some competitive programmers solve 3 problems in this time. Not me though, I solve 300.",
     "You've been coding for 5 minutes. That's 5 minutes you'll never get back. Make them count.",
+  ],
+  "360": [
+    "Six minutes. A hard-boiled egg would be done by now. Just saying.",
+    "360 seconds. I've entered low-power mode to conserve energy while I wait.",
+    "6 minutes. In a coding interview, the interviewer would be nervously checking their watch.",
+  ],
+  "600": [
+    "Ten minutes. This is now a marathon, not a sprint. Pace yourself.",
+    "600 seconds. That's 0.01 hours. When you put it that way, it sounds worse.",
+    "10 minutes! Some people run a mile in this time. You've written... let me count... yeah.",
   ],
 };
 
@@ -488,6 +528,165 @@ const CODE_PATTERNS: CodePattern[] = [
       "A struct/class. You're building something serious.",
     ],
   },
+  // ── Comments / Documentation ──
+  {
+    pattern: /\/\/\s*\w|#\s*\w/,
+    remarks: [
+      "A comment! Documentation in a competitive challenge? You're either thorough or confused.",
+      "Writing comments? Future-you says thank you. Present-me says hurry up.",
+      "Code comments: the love letters you write to your future self.",
+    ],
+  },
+  // ── String concatenation vs template literals ──
+  {
+    pattern: /["']\s*\+\s*\w|\w\s*\+\s*["']/,
+    langs: ["javascript", "typescript"],
+    remarks: [
+      "String concatenation with +? Template literals exist, you know. Just saying.",
+      "Concatenating strings the old-fashioned way. Retro, I guess.",
+      "Have you heard the good word about backtick template literals?",
+    ],
+  },
+  {
+    pattern: /`\$\{/,
+    langs: ["javascript", "typescript"],
+    remarks: [
+      "Template literals! Clean string interpolation. A person of taste.",
+      "Backtick strings with interpolation. Modern and readable.",
+    ],
+  },
+  {
+    pattern: /f["']/,
+    langs: ["python"],
+    remarks: [
+      "f-strings! Python 3.6's gift to humanity.",
+      "f-string interpolation. Clean, readable, Pythonic.",
+    ],
+  },
+  // ── Nested loops (indentation heuristic) ──
+  {
+    pattern: /^\s{4,}for\s|^\s{4,}while\s/m,
+    remarks: [
+      "Nested loop detected! I smell an O(n^2) brewing. Or worse.",
+      "A loop inside a loop. Your time complexity just got interesting.",
+      "Inception-level looping. We need to go deeper... wait, no we don't.",
+    ],
+  },
+  // ── Ternary operators ──
+  {
+    pattern: /\?\s*[^?].*:/,
+    langs: ["javascript", "typescript", "c", "cpp", "java", "go", "rust"],
+    remarks: [
+      "A ternary operator! Concise conditional. Don't nest them though. Please.",
+      "condition ? elegant : unreadable. Choose wisely.",
+      "Ternary spotted. One-line if/else energy.",
+    ],
+  },
+  {
+    pattern: /if\s+.*\s+else\s+/,
+    langs: ["python"],
+    remarks: [
+      "Python's inline if/else! The ternary that reads like English.",
+      "Conditional expression. Pythonic and compact.",
+    ],
+  },
+  // ── Async / Await ──
+  {
+    pattern: /async\s+function|async\s*\(/,
+    langs: ["javascript", "typescript"],
+    remarks: [
+      "async/await! Promises made readable. The future is now.",
+      "Asynchronous code in a challenge? You're making this interesting.",
+    ],
+  },
+  {
+    pattern: /await\s+\w/,
+    langs: ["javascript", "typescript"],
+    remarks: [
+      "await — pausing execution gracefully. Non-blocking and clean.",
+      "Awaiting a promise. Patience is a virtue, even in code.",
+    ],
+  },
+  {
+    pattern: /async\s+def\s+/,
+    langs: ["python"],
+    remarks: [
+      "async def! Python's asyncio enters the chat.",
+      "Asynchronous Python. The event loop approves.",
+    ],
+  },
+  {
+    pattern: /await\s+\w/,
+    langs: ["python"],
+    remarks: [
+      "await in Python. Cooperative multitasking at its finest.",
+    ],
+  },
+  {
+    pattern: /async\s+fn\s+/,
+    langs: ["rust"],
+    remarks: [
+      "async fn in Rust! Futures and pinning and lifetimes, oh my.",
+      "Asynchronous Rust. Brave choice. The Pin<Box<dyn Future>> awaits.",
+    ],
+  },
+  {
+    pattern: /\.await\b/,
+    langs: ["rust"],
+    remarks: [
+      ".await — Rust's postfix await. Unique syntax, zero-cost abstraction.",
+      "Awaiting a future in Rust. The borrow checker is watching closely.",
+    ],
+  },
+  // ── Type annotations ──
+  {
+    pattern: /:\s*(string|number|boolean|void|never|unknown)\b/,
+    langs: ["typescript"],
+    remarks: [
+      "Type annotations! The TypeScript compiler smiles upon you.",
+      "Explicit types. Your code is self-documenting and type-safe.",
+    ],
+  },
+  {
+    pattern: /:\s*(i32|u32|i64|u64|f64|usize|bool|String|&str)\b/,
+    langs: ["rust"],
+    remarks: [
+      "Rust type annotations. Explicit and precise. The compiler demands it.",
+      "Strong typing in Rust. No ambiguity allowed.",
+    ],
+  },
+  {
+    pattern: /\b(int|float|char|double|long|unsigned)\s+\w/,
+    langs: ["c", "cpp"],
+    remarks: [
+      "C-style type declarations. Simple, explicit, bare metal.",
+      "Typed variables. The foundation of systems programming.",
+    ],
+  },
+  {
+    pattern: /\b(int|String|boolean|double|long|char)\s+\w/,
+    langs: ["java"],
+    remarks: [
+      "Java type declarations. Verbose but unambiguous.",
+      "Static typing in Java. The compiler checks so you don't have to.",
+    ],
+  },
+  {
+    pattern: /\bvar\s+\w+\s+(int|string|bool|float|byte)\b/,
+    langs: ["go"],
+    remarks: [
+      "Explicit type declaration in Go. When := isn't enough.",
+      "Go type annotations. Clear and intentional.",
+    ],
+  },
+  {
+    pattern: /->\s*(i32|u32|bool|String|Vec|Option|Result)\b/,
+    langs: ["rust"],
+    remarks: [
+      "Return type annotation. Rust functions always tell you what you're getting.",
+      "Explicit return type. No surprises. The Rust way.",
+    ],
+  },
 ];
 
 const TEST_FAIL_REMARKS: string[] = [
@@ -502,6 +701,16 @@ const TEST_FAIL_REMARKS: string[] = [
   "Almost! In the same way that almost catching a bus is the same as catching it.",
   "Error is human. Debug is divine.",
   "That output was... creative. Not correct, but creative.",
+  "Your code said 'yes.' The tests said 'absolutely not.'",
+  "I believe in you. The test suite, however, does not.",
+  "Look at the bright side: at least it compiled. Oh wait, did it?",
+  "Have you considered reading the problem statement again? Just a thought.",
+  "Somewhere in your logic, there's a fencepost laughing at you.",
+  "The expected output and your output are in two different zip codes.",
+  "Runtime error: your confidence levels exceeded available correctness.",
+  "That solution was bold. Wrong, but bold.",
+  "Plot twist: the edge case was the main case all along.",
+  "Your solution works perfectly... for a different problem.",
 ];
 
 const TEST_PARTIAL_REMARKS: string[] = [
@@ -523,6 +732,16 @@ const TEST_PASS_REMARKS: string[] = [
   "GG. No notes. Maybe one note: it could have been faster. Just kidding. Kind of.",
   "Perfection achieved. Screenshot this, it might not happen again.",
   "All passed! The code gods smile upon you today.",
+  "Bravo! Standing ovation from my CPU cores.",
+  "All green! I'd buy you a coffee if I had a wallet. Or a body.",
+  "You actually did it. I had a snarky remark ready and everything. Wasted.",
+  "Tests: PASSED. Respect: EARNED. Snarky comment: WITHHELD. (For now.)",
+  "That was... beautiful. Don't tell anyone I said that.",
+  "100%. Flawless. Immaculate. I'm running out of synonyms for 'good.'",
+  "The test suite bows before you. As do I. Metaphorically.",
+  "All passed on the first try? Are you sure you're human?",
+  "Green across the board! My faith in humanity is temporarily restored.",
+  "Submit it. Now. Before you accidentally break it by 'improving' something.",
 ];
 
 const ON_START_REMARKS: string[] = [
@@ -536,12 +755,25 @@ const ON_START_REMARKS: string[] = [
   "*cracks digital knuckles*",
   "Another challenger approaches. How delightful.",
   "Let's dance. Algorithmically speaking.",
+  "Compiling expectations... done. They're low. Prove me wrong.",
+  "Boot sequence complete. Snark module loaded. Let's do this.",
+  "The editor is blank. The possibilities are infinite. The clock is not.",
+  "Ah, fresh code smell. There's nothing quite like a blank slate.",
+  "Loading judgment protocols... complete. You may begin.",
 ];
 
 const LINE_COUNT_REMARKS: Record<string, string[]> = {
+  "5": [
+    "5 lines. Short and sweet. Or short and incomplete. We'll see.",
+    "Five lines of code. Every character better be pulling its weight.",
+  ],
   "10": [
     "10 lines in. Concise so far.",
     "Double digits! The solution is taking shape.",
+  ],
+  "15": [
+    "15 lines. A solid start. Not too lean, not too bloated.",
+    "Fifteen lines in. You're building momentum.",
   ],
   "20": [
     "20 lines. Either this is complex or you're being verbose.",
@@ -551,9 +783,21 @@ const LINE_COUNT_REMARKS: Record<string, string[]> = {
     "30 lines?! Are you sure this isn't over-engineered?",
     "This is turning into a saga. I respect the commitment.",
   ],
+  "40": [
+    "40 lines. This is no longer a function, it's a short story.",
+    "Forty lines deep. I hope there's a refactor in your future.",
+  ],
   "50": [
     "50 lines for a single function? This better be a masterpiece.",
     "We're reaching epic proportions here. Is this code or a novel?",
+  ],
+  "75": [
+    "75 lines! You're writing a novella at this point.",
+    "Seventy-five lines. My scroll wheel is getting tired.",
+  ],
+  "100": [
+    "100 lines! Triple digits! This is either genius-level complexity or a cry for help.",
+    "A hundred lines of code. In a competitive challenge. I'm speechless. Almost.",
   ],
 };
 
@@ -563,6 +807,11 @@ const DELETE_REMARKS: string[] = [
   "Erasing mistakes is the first step to greatness.",
   "Less is more. I approve of this reduction.",
   "Kill your darlings. Even in code.",
+  "Ah, the ol' delete-and-rethink. A classic move in the coder's playbook.",
+  "Trimming the fat. Your code is going on a diet.",
+  "Backspace is the most underrated key on the keyboard.",
+  "Removing code takes courage. Or the realization that it was terrible.",
+  "Ctrl+Z energy. Sometimes the best direction is reverse.",
 ];
 
 const LANG_REMARKS: Record<string, string[]> = {
@@ -570,39 +819,63 @@ const LANG_REMARKS: Record<string, string[]> = {
     "Python? Ah, the language of readability. And significant whitespace anxiety.",
     "import solution  # if only it were that easy",
     "Pythonic elegance incoming. I can feel it.",
+    "Python: where indentation errors are a rite of passage.",
+    "The GIL sends its regards. But for this challenge, you'll be fine.",
+    "Python: because life is too short for semicolons.",
   ],
   javascript: [
     "JavaScript? Brave choice. `this` is going to be fun.",
     "JS: where '1' + 1 = '11' but '1' - 1 = 0. Good luck.",
     "The language that was built in 10 days. What could go wrong?",
+    "JavaScript: the language where typeof null === 'object'. Perfectly logical.",
+    "NaN !== NaN. Welcome to JavaScript. Enjoy your stay.",
+    "JS: where undefined is not null but both are kinda falsy. Have fun!",
   ],
   typescript: [
     "TypeScript! Types are like seatbelts. Annoying until they save you.",
     "TS? A person of discipline. I can work with that.",
+    "TypeScript: because 'any' is not a strategy.",
+    "Type safety! Your future self will thank you. Your present self might curse you.",
+    "TypeScript: JavaScript's responsible older sibling.",
   ],
   c: [
     "C? Raw power. Manual memory. Maximum danger. I love it.",
     "C: where you manage your own memory, and your own destiny.",
     "Pointers and segfaults await. This is going to be entertaining.",
+    "C: the lingua franca of 'what do you mean undefined behavior?'",
+    "No garbage collector, no safety net, no mercy. Pure C.",
+    "C: because who needs bounds checking when you have bravery?",
   ],
   cpp: [
     "C++? STL containers and template magic. Show me what you've got.",
     "C++ — because sometimes you need both power and complexity.",
+    "C++: where the compilation errors are longer than the code itself.",
+    "Template metaprogramming? I dare you. Actually, please don't.",
+    "C++: 40 years of backward compatibility and counting.",
   ],
   go: [
     "Go? Simple, fast, and opinionated. Like me.",
     "if err != nil { // your whole life in Go }",
     "Golang! Where error handling is a lifestyle, not a feature.",
+    "Go: because sometimes you don't need generics. Wait, they added those.",
+    "Goroutines and channels. Concurrency made... well, less painful.",
+    "Go: where unused imports are compile errors. Ruthless, but fair.",
   ],
   rust: [
     "Rust? The borrow checker will be judging you harder than I am.",
     "Rust! Where the compiler is both your enemy and your best friend.",
     "Memory safety without garbage collection. You chose hard mode.",
+    "Rust: where 'fighting the borrow checker' is a recognized sport.",
+    "Lifetime annotations: because nothing says 'fun' like 'a: 'b.",
+    "Fearless concurrency! Assuming you survive the ownership system.",
   ],
   java: [
     "Java? AbstractSingletonProxyFactoryBean energy.",
     "public static void main... already exhausting.",
     "Java: write once, debug everywhere.",
+    "Java: where every problem is solved with another interface.",
+    "FactoryFactoryFactory. Sorry, I got carried away. It's the Java vibes.",
+    "Java: the enterprise language. Even your challenge solution needs a POM file. (Kidding.)",
   ],
 };
 

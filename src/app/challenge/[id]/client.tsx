@@ -230,6 +230,142 @@ function OpponentAvatar({ isTyping, progress }: { isTyping: boolean; progress: n
   );
 }
 
+// Inline diff: highlights character-level differences between expected and actual strings
+function InlineDiff({ expected, actual }: { expected: string; actual: string }) {
+  const chunks: { text: string; type: "same" | "added" | "removed" }[] = [];
+  const maxLen = Math.max(expected.length, actual.length);
+  let i = 0;
+
+  // Simple character-level diff
+  while (i < maxLen) {
+    if (i < expected.length && i < actual.length && expected[i] === actual[i]) {
+      let j = i;
+      while (j < expected.length && j < actual.length && expected[j] === actual[j]) j++;
+      chunks.push({ text: expected.slice(i, j), type: "same" });
+      i = j;
+    } else {
+      // Find where they converge again
+      let bestExpEnd = i + 1;
+      let bestActEnd = i + 1;
+      let found = false;
+      for (let window = 1; window < 60 && !found; window++) {
+        for (let ei = i; ei <= Math.min(i + window, expected.length); ei++) {
+          for (let ai = i; ai <= Math.min(i + window, actual.length); ai++) {
+            if (ei < expected.length && ai < actual.length && expected[ei] === actual[ai]) {
+              bestExpEnd = ei;
+              bestActEnd = ai;
+              found = true;
+              break;
+            }
+          }
+          if (found) break;
+        }
+      }
+      if (!found) {
+        bestExpEnd = expected.length;
+        bestActEnd = actual.length;
+      }
+      if (bestExpEnd > i) {
+        chunks.push({ text: expected.slice(i, bestExpEnd), type: "removed" });
+      }
+      if (bestActEnd > i) {
+        chunks.push({ text: actual.slice(i, bestActEnd), type: "added" });
+      }
+      i = found ? Math.max(bestExpEnd, bestActEnd) : maxLen;
+    }
+  }
+
+  return (
+    <div className="font-mono text-xs mt-1 p-2 bg-black/40 border border-arena-border/30 overflow-x-auto" style={{ borderRadius: "2px" }}>
+      <div className="flex items-center gap-2 mb-1.5">
+        <span className="inline-block w-2 h-2 bg-[#00ff88]/70" style={{ borderRadius: "1px" }} />
+        <span className="text-arena-muted text-[10px] font-display uppercase" style={{ letterSpacing: "0.08em" }}>expected</span>
+        <span className="inline-block w-2 h-2 bg-[#ff4466]/70 ml-2" style={{ borderRadius: "1px" }} />
+        <span className="text-arena-muted text-[10px] font-display uppercase" style={{ letterSpacing: "0.08em" }}>actual</span>
+      </div>
+      <code className="whitespace-pre-wrap break-all leading-5">
+        {chunks.map((chunk, idx) => {
+          if (chunk.type === "same") {
+            return <span key={idx} className="text-arena-muted/60">{chunk.text}</span>;
+          }
+          if (chunk.type === "removed") {
+            return (
+              <span key={idx} className="bg-[#00ff88]/15 text-[#00ff88] border-b border-[#00ff88]/40">{chunk.text}</span>
+            );
+          }
+          return (
+            <span key={idx} className="bg-[#ff4466]/15 text-[#ff4466] border-b border-[#ff4466]/40">{chunk.text}</span>
+          );
+        })}
+      </code>
+    </div>
+  );
+}
+
+// Execution time colored bar
+function ExecutionTimeBar({ time }: { time: number }) {
+  const color = time < 10 ? "#00ff88" : time < 100 ? "#d4af37" : "#ff4466";
+  const maxWidth = Math.min(100, Math.max(8, (time / 200) * 100));
+  return (
+    <div className="flex items-center gap-2">
+      <div className="w-16 h-1.5 bg-arena-border/30 overflow-hidden" style={{ borderRadius: "1px" }}>
+        <div
+          className="h-full transition-all duration-500"
+          style={{
+            width: `${maxWidth}%`,
+            backgroundColor: color,
+            boxShadow: `0 0 6px ${color}40`,
+          }}
+        />
+      </div>
+      <span className="tabular-nums text-[10px] font-display" style={{ color, letterSpacing: "0.04em" }}>
+        {time < 1 ? "<1" : time.toFixed(0)}ms
+      </span>
+    </div>
+  );
+}
+
+// Small confetti particles for the results panel when all tests pass
+function ResultsConfetti() {
+  const particles = useMemo(() => {
+    const colors = ["#d4af37", "#b8962e", "#f0d78c", "#00ff88", "#8a6d3b"];
+    return Array.from({ length: 24 }, (_, i) => ({
+      id: i,
+      left: `${5 + Math.random() * 90}%`,
+      top: `${5 + Math.random() * 90}%`,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      delay: `${Math.random() * 2}s`,
+      duration: `${1.5 + Math.random() * 2}s`,
+      x: `${(Math.random() - 0.5) * 80}px`,
+      y: `${-40 - Math.random() * 80}px`,
+      size: 2 + Math.random() * 3,
+    }));
+  }, []);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-10">
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="particle-burst"
+          style={{
+            left: p.left,
+            top: p.top,
+            backgroundColor: p.color,
+            width: p.size,
+            height: p.size,
+            animationDelay: p.delay,
+            animationDuration: p.duration,
+            "--particle-x": p.x,
+            "--particle-y": p.y,
+            boxShadow: `0 0 ${p.size * 2}px ${p.color}`,
+          } as React.CSSProperties}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function ChallengePage() {
   const params = useParams();
   const router = useRouter();
@@ -255,12 +391,16 @@ export default function ChallengePage() {
   const [mobileTab, setMobileTab] = useState<"problem" | "code" | "results">("code");
   const [streak, setStreak] = useState({ current: 0, best: 0, lastDate: "" });
   const [expandedTest, setExpandedTest] = useState<number | null>(null);
+  const [allTestsExpanded, setAllTestsExpanded] = useState(false);
+  const [copiedErrorIdx, setCopiedErrorIdx] = useState<number | null>(null);
   const [showVictoryOverlay, setShowVictoryOverlay] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [cursorInfo, setCursorInfo] = useState({ line: 1, col: 1 });
+  const [swipeStart, setSwipeStart] = useState<{ x: number; y: number } | null>(null);
   const [resultsPanelHeight, setResultsPanelHeight] = useState(280);
   const [isDragging, setIsDragging] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragRef = useRef<{ startY: number; startH: number } | null>(null);
   const rightPanelRef = useRef<HTMLDivElement>(null);
@@ -274,6 +414,21 @@ export default function ChallengePage() {
   const highlightRef = useRef<HTMLPreElement>(null);
 
   const currentLang: Language = getLanguage(languageId) || LANGUAGES[0];
+
+  const copyErrorToClipboard = useCallback((error: string, idx: number) => {
+    navigator.clipboard.writeText(error).then(() => {
+      setCopiedErrorIdx(idx);
+      setTimeout(() => setCopiedErrorIdx(null), 1500);
+    }).catch(() => { /* noop */ });
+  }, []);
+
+  const toggleAllTests = useCallback(() => {
+    setAllTestsExpanded((prev) => {
+      const next = !prev;
+      setExpandedTest(next ? -1 : null); // -1 signals "all expanded"
+      return next;
+    });
+  }, []);
 
   const addBotRemark = useCallback((remark: BotRemark) => {
     remarkIdRef.current++;
@@ -416,6 +571,21 @@ export default function ChallengePage() {
     const remark = getCodeRemark(code, prev, languageId);
     if (remark) addBotRemark(remark);
   }, [code, started, finished, addBotRemark]);
+
+  // Global keyboard shortcut for shortcuts modal (Cmd+? or Cmd+K)
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === "?" || e.key === "k")) {
+        e.preventDefault();
+        setShowShortcuts((v) => !v);
+      }
+      if (e.key === "Escape" && showShortcuts) {
+        setShowShortcuts(false);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [showShortcuts]);
 
   const handleRun = useCallback(async () => {
     if (!challenge) return;
@@ -714,6 +884,31 @@ export default function ChallengePage() {
     return "text-lg";
   })();
 
+  const latestBotRemark = botRemarks.length > 0 ? botRemarks[botRemarks.length - 1] : null;
+
+  const mobileTabOrder: ("problem" | "code" | "results")[] = ["problem", "code", "results"];
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    setSwipeStart({ x: touch.clientX, y: touch.clientY });
+  }, []);
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (!swipeStart) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - swipeStart.x;
+    const dy = touch.clientY - swipeStart.y;
+    setSwipeStart(null);
+    // Only trigger if horizontal swipe is dominant and long enough
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
+    const currentIdx = mobileTabOrder.indexOf(mobileTab);
+    if (dx < 0 && currentIdx < mobileTabOrder.length - 1) {
+      setMobileTab(mobileTabOrder[currentIdx + 1]);
+    } else if (dx > 0 && currentIdx > 0) {
+      setMobileTab(mobileTabOrder[currentIdx - 1]);
+    }
+  }, [swipeStart, mobileTab]);
+
   return (
     <div className="flex flex-col min-h-screen relative">
       {/* Victory/Defeat full-screen overlay */}
@@ -845,27 +1040,45 @@ export default function ChallengePage() {
       </header>
 
       {/* Mobile Tab Bar */}
-      <div className="lg:hidden flex border-b border-arena-border bg-arena-dark">
+      <div className="lg:hidden flex border-b border-arena-border bg-arena-dark relative">
         {(["problem", "code", "results"] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setMobileTab(tab)}
-            className={`mobile-tab flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${
+            className={`mobile-tab flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors flex flex-col items-center gap-1 ${
               mobileTab === tab ? "active text-arena-green" : "text-arena-muted hover:text-foreground"
             }`}
           >
-            {tab}
-            {tab === "results" && results && (
-              <span className={`ml-1 ${allPassed ? "text-arena-green" : "text-arena-red"}`}>
-                ({passedCount}/{results.length})
-              </span>
-            )}
+            <span>
+              {tab}
+              {tab === "results" && results && (
+                <span className={`ml-1 ${allPassed ? "text-arena-green" : "text-arena-red"}`}>
+                  ({passedCount}/{results.length})
+                </span>
+              )}
+            </span>
+            {/* Active dot indicator */}
+            <span
+              className={`w-1.5 h-1.5 rounded-full transition-all duration-200 ${
+                mobileTab === tab ? "bg-arena-green shadow-[0_0_6px_rgba(0,255,136,0.5)]" : "bg-transparent"
+              }`}
+            />
           </button>
         ))}
+        {/* Swipe hint bar */}
+        <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-arena-border/20">
+          <div
+            className="h-full bg-arena-green/40 transition-all duration-300"
+            style={{
+              width: `${100 / 3}%`,
+              marginLeft: `${(mobileTabOrder.indexOf(mobileTab)) * (100 / 3)}%`,
+            }}
+          />
+        </div>
       </div>
 
       {/* Main Content */}
-      <div className="flex flex-1 overflow-hidden flex-col lg:flex-row">
+      <div className="flex flex-1 overflow-hidden flex-col lg:flex-row" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         {/* Left Panel: Problem Description */}
         <div
           className={`lg:w-[420px] lg:min-w-[320px] border-r border-arena-border overflow-y-auto bg-arena-dark/40 transition-all duration-300 ${
@@ -940,6 +1153,24 @@ export default function ChallengePage() {
 
         {/* Right Panel: Editor + Results */}
         <div ref={rightPanelRef} className={`flex-1 flex flex-col overflow-hidden ${mobileTab !== "code" && mobileTab !== "results" ? "hidden lg:flex" : "flex"}`}>
+          {/* Compact bot remark on mobile code tab */}
+          {mobileTab === "code" && latestBotRemark && (
+            <div className={`lg:hidden px-3 py-2 border-b border-arena-border/50 flex items-center gap-2 text-xs animate-slide-in ${
+              latestBotRemark.mood === "impressed" ? "bg-arena-green/5 text-arena-green" :
+              latestBotRemark.mood === "worried" ? "bg-arena-red/5 text-arena-red" :
+              latestBotRemark.mood === "excited" ? "bg-gold-ghost text-foreground" :
+              latestBotRemark.mood === "snarky" ? "bg-arena-purple/5 text-arena-purple" :
+              latestBotRemark.mood === "roast" ? "bg-arena-red/5 text-arena-muted" :
+              "bg-arena-dark text-arena-muted"
+            }`}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="shrink-0 opacity-60">
+                <rect x="4" y="6" width="16" height="14" rx="3" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="9" cy="12" r="1.5" fill="currentColor" />
+                <circle cx="15" cy="12" r="1.5" fill="currentColor" />
+              </svg>
+              <span className="truncate">{latestBotRemark.text}</span>
+            </div>
+          )}
           {/* Code Editor - visible in code tab or desktop */}
           <div className={`flex-1 flex flex-col overflow-hidden min-h-0 ${mobileTab === "results" ? "hidden lg:flex" : "flex"}`}>
             <div className="flex items-center justify-between px-4 py-2 bg-arena-dark border-b border-arena-border">
@@ -997,6 +1228,14 @@ export default function ChallengePage() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setShowShortcuts((v) => !v)}
+                  className="font-display w-7 h-7 flex items-center justify-center text-xs border border-arena-border text-arena-muted hover:text-foreground hover:border-gold-dim/30 transition-colors"
+                  style={{ borderRadius: "2px" }}
+                  title="Keyboard shortcuts (Cmd+K)"
+                >
+                  ?
+                </button>
                 <button
                   onClick={handleResetCode}
                   className="font-display px-3 py-1.5 text-xs border border-arena-border text-arena-muted hover:text-foreground hover:border-gold-dim/30 transition-colors uppercase"
@@ -1102,7 +1341,7 @@ export default function ChallengePage() {
             style={mobileTab !== "results" ? { height: `${resultsPanelHeight}px`, minHeight: "80px" } : undefined}
           >
             <div className="px-4 py-2 border-b border-arena-border flex items-center justify-between bg-arena-dark">
-              <span className="text-xs font-bold text-arena-muted">
+              <span className="text-xs font-bold text-arena-muted font-display" style={{ letterSpacing: "0.08em" }}>
                 TEST RESULTS
               </span>
               {results && (
@@ -1115,6 +1354,14 @@ export default function ChallengePage() {
                       {results.reduce((s, r) => s + (r.executionTime ?? 0), 0).toFixed(1)}ms total
                     </span>
                   )}
+                  <button
+                    onClick={(e) => { e.stopPropagation(); toggleAllTests(); }}
+                    className="font-display text-[10px] px-2 py-0.5 border border-arena-border text-arena-muted hover:text-foreground hover:border-gold-dim/30 transition-colors uppercase"
+                    style={{ borderRadius: "2px", letterSpacing: "0.08em" }}
+                    title={allTestsExpanded ? "Collapse all tests" : "Expand all tests"}
+                  >
+                    {allTestsExpanded ? "Collapse all" : "Expand all"}
+                  </button>
                 </div>
               )}
             </div>
@@ -1131,16 +1378,19 @@ export default function ChallengePage() {
                 </div>
               )}
               {results && (
-                <div className="space-y-2">
+                <div className="space-y-2 relative">
+                  {/* Confetti particles when all tests pass */}
+                  {allPassed && <ResultsConfetti />}
+
                   {/* Summary bar - animated segments */}
                   <div className="flex gap-1 mb-3">
                     {results.map((r, i) => (
                       <button
                         key={i}
-                        onClick={() => setExpandedTest(expandedTest === i ? null : i)}
+                        onClick={() => { setExpandedTest(expandedTest === i ? null : i); setAllTestsExpanded(false); }}
                         className={`flex-1 h-2.5 rounded-full transition-all cursor-pointer hover:h-3.5 ${
                           r.passed ? "bg-arena-green" : "bg-arena-red"
-                        } ${expandedTest === i ? "ring-2 ring-white/30 h-3.5" : ""}`}
+                        } ${(expandedTest === i || expandedTest === -1) ? "ring-2 ring-white/30 h-3.5" : ""}`}
                         style={{
                           opacity: 0,
                           animation: `fade-in 0.3s ease-out ${i * 100}ms forwards`,
@@ -1153,16 +1403,22 @@ export default function ChallengePage() {
                     ))}
                   </div>
 
-                  {results.map((r, i) => (
+                  {results.map((r, i) => {
+                    const isExpanded = expandedTest === i || expandedTest === -1;
+                    const expectedStr = JSON.stringify(r.expected);
+                    const actualStr = JSON.stringify(r.actual);
+                    const isCompilationError = r.error != null && r.error.length > 120;
+
+                    return (
                     <div
                       key={i}
-                      className={`animate-result-pop border rounded-lg overflow-hidden text-xs transition-all cursor-pointer ${
+                      className={`animate-result-pop border overflow-hidden text-xs transition-all cursor-pointer ${
                         r.passed
                           ? "border-arena-green/30 bg-arena-green/5"
                           : "border-arena-red/30 bg-arena-red/5"
-                      } ${expandedTest === i ? "ring-1 ring-white/10" : ""}`}
-                      style={{ animationDelay: `${i * 120}ms` }}
-                      onClick={() => setExpandedTest(expandedTest === i ? null : i)}
+                      } ${isExpanded ? "ring-1 ring-white/10" : ""}`}
+                      style={{ animationDelay: `${i * 120}ms`, borderRadius: "2px" }}
+                      onClick={() => { setExpandedTest(isExpanded && expandedTest !== -1 ? null : i); setAllTestsExpanded(false); }}
                     >
                       <div className="flex items-center gap-2 p-3">
                         {r.passed ? (
@@ -1170,14 +1426,12 @@ export default function ChallengePage() {
                         ) : (
                           <AnimatedCross delay={i * 120 + 200} />
                         )}
-                        <span className={`font-bold ${r.passed ? "text-arena-green" : "text-arena-red"}`}>
+                        <span className={`font-bold font-display ${r.passed ? "text-arena-green" : "text-arena-red"}`} style={{ letterSpacing: "0.04em" }}>
                           {r.passed ? "PASS" : "FAIL"}
                         </span>
                         <span className="text-arena-muted flex-1">{r.label}</span>
                         {r.executionTime !== undefined && (
-                          <span className="text-arena-muted/60 tabular-nums">
-                            {r.executionTime < 1 ? "<1" : r.executionTime.toFixed(0)}ms
-                          </span>
+                          <ExecutionTimeBar time={r.executionTime} />
                         )}
                         <svg
                           width="12"
@@ -1186,34 +1440,64 @@ export default function ChallengePage() {
                           fill="none"
                           stroke="currentColor"
                           strokeWidth="2"
-                          className={`text-arena-muted transition-transform ${expandedTest === i ? "rotate-180" : ""}`}
+                          className={`text-arena-muted transition-transform ${isExpanded ? "rotate-180" : ""}`}
                         >
                           <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </div>
-                      {expandedTest === i && (
-                        <div className="px-3 pb-3 border-t border-arena-border/30 pt-2 space-y-1 animate-fade-in">
+                      {isExpanded && (
+                        <div className="px-3 pb-3 border-t border-arena-border/30 pt-2 space-y-2 animate-fade-in" onClick={(e) => e.stopPropagation()}>
                           {r.error && (
-                            <p className="text-arena-red break-all font-medium">{r.error}</p>
+                            <div className="relative group">
+                              <div
+                                className={`text-arena-red font-medium font-mono ${isCompilationError ? "overflow-y-auto whitespace-pre-wrap break-words" : "break-all"}`}
+                                style={isCompilationError ? { maxHeight: "160px", borderRadius: "2px", padding: "8px", background: "rgba(192,57,43,0.06)", border: "1px solid rgba(192,57,43,0.15)", lineHeight: "1.5" } : undefined}
+                              >
+                                {r.error}
+                              </div>
+                              <button
+                                onClick={(e) => { e.stopPropagation(); copyErrorToClipboard(r.error!, i); }}
+                                className="absolute top-1 right-1 p-1 border border-arena-border/40 bg-arena-dark/80 text-arena-muted hover:text-foreground hover:border-gold-dim/40 transition-all opacity-0 group-hover:opacity-100"
+                                style={{ borderRadius: "2px" }}
+                                title="Copy error"
+                              >
+                                {copiedErrorIdx === i ? (
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00ff88" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="20 6 9 17 4 12" />
+                                  </svg>
+                                ) : (
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                  </svg>
+                                )}
+                              </button>
+                            </div>
                           )}
                           <p>
-                            <span className="text-arena-muted">Expected: </span>
-                            <span className="text-arena-green font-medium">
-                              {JSON.stringify(r.expected)}
+                            <span className="text-arena-muted font-display" style={{ letterSpacing: "0.04em" }}>Expected: </span>
+                            <span className="text-arena-green font-medium font-mono">
+                              {expectedStr}
                             </span>
                           </p>
                           {!r.passed && (
-                            <p>
-                              <span className="text-arena-muted">Actual: &nbsp;&nbsp;</span>
-                              <span className="text-arena-red font-medium">
-                                {JSON.stringify(r.actual)}
-                              </span>
-                            </p>
+                            <>
+                              <p>
+                                <span className="text-arena-muted font-display" style={{ letterSpacing: "0.04em" }}>Actual: &nbsp;&nbsp;</span>
+                                <span className="text-arena-red font-medium font-mono">
+                                  {actualStr}
+                                </span>
+                              </p>
+                              {r.actual !== undefined && expectedStr !== actualStr && (
+                                <InlineDiff expected={expectedStr} actual={actualStr} />
+                              )}
+                            </>
                           )}
                         </div>
                       )}
                     </div>
-                  ))}
+                    );
+                  })}
 
                   {/* Victory - inline version */}
                   {isVictory && (
@@ -1268,8 +1552,75 @@ export default function ChallengePage() {
         </div>
       </div>
 
-      {/* Mobile Run Button (fixed) */}
-      <div className="lg:hidden fixed bottom-4 right-4 z-50">
+      {/* Keyboard Shortcuts Modal */}
+      {showShortcuts && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center"
+          style={{ background: "rgba(0,0,0,0.9)" }}
+          onClick={() => setShowShortcuts(false)}
+        >
+          <div
+            className="bg-arena-card border border-arena-border relative w-full max-w-md mx-4 p-6"
+            style={{ borderRadius: "2px" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setShowShortcuts(false)}
+              className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center text-arena-muted hover:text-foreground transition-colors"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            <h2
+              className="font-display text-sm font-bold mb-6 text-center"
+              style={{ letterSpacing: "0.2em", textTransform: "uppercase" }}
+            >
+              Keyboard Shortcuts
+            </h2>
+            <div className="space-y-3">
+              {[
+                { keys: [typeof navigator !== "undefined" && navigator.platform?.includes("Mac") ? "Cmd" : "Ctrl", "Enter"], desc: "Run tests" },
+                { keys: [typeof navigator !== "undefined" && navigator.platform?.includes("Mac") ? "Cmd" : "Ctrl", "/"], desc: "Toggle comment" },
+                { keys: [typeof navigator !== "undefined" && navigator.platform?.includes("Mac") ? "Cmd" : "Ctrl", "D"], desc: "Duplicate line" },
+                { keys: ["Tab"], desc: "Indent" },
+                { keys: ["Shift", "Tab"], desc: "Dedent" },
+                { keys: [typeof navigator !== "undefined" && navigator.platform?.includes("Mac") ? "Cmd" : "Ctrl", "K"], desc: "Show shortcuts" },
+                { keys: ["Enter"], desc: "Auto-indent" },
+              ].map((shortcut, i) => (
+                <div key={i} className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    {shortcut.keys.map((key, j) => (
+                      <span key={j}>
+                        {j > 0 && <span className="text-arena-muted text-xs mx-0.5">+</span>}
+                        <kbd
+                          className="inline-block px-2 py-0.5 text-xs font-mono bg-arena-dark border border-arena-border text-arena-muted"
+                          style={{ borderRadius: "2px" }}
+                        >
+                          {key}
+                        </kbd>
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-sm text-arena-muted">{shortcut.desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Run Button (fixed) with timer */}
+      <div className="lg:hidden fixed bottom-4 right-4 z-50 flex flex-col items-center gap-1.5">
+        {started && !finished && (
+          <div
+            className={`font-display text-[10px] font-bold tabular-nums px-2 py-0.5 border border-arena-border/50 shadow-lg ${timerClass}`}
+            style={{ borderRadius: "2px", background: "rgba(13,13,20,0.9)", backdropFilter: "blur(8px)" }}
+          >
+            {formatTime(timer)}
+          </div>
+        )}
         <button
           onClick={handleRun}
           disabled={running}

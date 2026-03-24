@@ -15,8 +15,8 @@ function Medal({ rank }: { rank: 1 | 2 | 3 }) {
   const { cls, text, label } = colors[rank];
   return (
     <div
-      className={`w-10 h-10 rounded-full ${cls} flex items-center justify-center font-black text-sm animate-medal-bounce`}
-      style={{ animationDelay: `${(rank - 1) * 200 + 400}ms`, color: text }}
+      className={`w-10 h-10 ${cls} flex items-center justify-center font-black text-sm animate-medal-bounce`}
+      style={{ animationDelay: `${(rank - 1) * 200 + 400}ms`, color: text, borderRadius: "2px" }}
     >
       {label}
     </div>
@@ -42,7 +42,7 @@ function StreakFlame({ count }: { count: number }) {
           stroke="none"
         />
       </svg>
-      <span className="text-arena-yellow font-bold tabular-nums text-xs">{count}</span>
+      <span className="text-arena-yellow font-display font-semibold tabular-nums text-xs">{count}</span>
     </span>
   );
 }
@@ -125,7 +125,7 @@ export default function LeaderboardPage() {
       <header className="border-b border-arena-border glass sticky top-0 z-50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link href="/" className="font-display text-arena-green hover:text-arena-green/80 transition-colors font-bold" style={{ letterSpacing: "-0.02em" }}>
+            <Link href="/" className="font-display text-arena-green hover:text-arena-green/80 transition-colors font-semibold" style={{ letterSpacing: "-0.02em" }}>
               CodeArena
             </Link>
             <span className="text-arena-border hidden sm:inline">|</span>
@@ -135,7 +135,7 @@ export default function LeaderboardPage() {
             {mounted && (
               <div className="flex items-center gap-3">
                 <div className="text-sm text-arena-muted">
-                  Score: <span className="text-arena-green font-bold text-lg tabular-nums">{score}</span>
+                  Score: <span className="text-arena-green font-display font-semibold text-lg tabular-nums">{score}</span>
                 </div>
                 {streak.current > 0 && (
                   <StreakFlame count={streak.current} />
@@ -145,8 +145,8 @@ export default function LeaderboardPage() {
             {entries.length > 0 && (
               <button
                 onClick={handleClearHistory}
-                className="font-display text-xs px-3 py-1.5 border border-arena-red/30 text-arena-red hover:bg-arena-red/10 transition-colors uppercase"
-                style={{ borderRadius: "2px", letterSpacing: "0.1em" }}
+                className="font-display text-xs px-3 py-1.5 border border-arena-red/30 text-arena-red hover:bg-arena-red/10 hover:border-arena-red/50 transition-colors uppercase"
+                style={{ borderRadius: "2px", letterSpacing: "0.2em" }}
               >
                 Clear
               </button>
@@ -160,7 +160,7 @@ export default function LeaderboardPage() {
         {mounted && (
           <div className="border border-arena-green/20 p-8 bg-gold-ghost mb-8 text-center animate-slide-in" style={{ borderRadius: "2px" }}>
             <p className="font-display text-arena-muted text-[0.65rem] mb-2 uppercase" style={{ letterSpacing: "0.2em" }}>Your Arena Score</p>
-            <p className="font-display text-5xl font-bold text-arena-green mb-2 animate-hero-glow" style={{ letterSpacing: "-0.03em" }}>{score}</p>
+            <p className="font-display text-5xl font-semibold text-arena-green mb-2 animate-hero-glow" style={{ letterSpacing: "-0.03em" }}>{score}</p>
             <p className="text-xs text-arena-muted mb-2">
               Score = 100 pts per solved challenge + time bonus (max 300 - solve_time)
             </p>
@@ -176,7 +176,7 @@ export default function LeaderboardPage() {
         {/* Podium -- Top 3 */}
         {mounted && podiumEntries.length > 0 && (
           <div className="mb-10 animate-slide-in" style={{ animationDelay: "100ms" }}>
-            <h2 className="text-center text-sm font-bold text-arena-muted uppercase tracking-widest mb-6">
+            <h2 className="text-center text-sm font-display font-semibold text-arena-muted uppercase tracking-widest mb-6" style={{ letterSpacing: "0.2em" }}>
               Top Performances
             </h2>
             <div className="flex items-end justify-center gap-3 sm:gap-6 max-w-lg mx-auto px-4">
@@ -185,15 +185,15 @@ export default function LeaderboardPage() {
                 {podiumEntries[1] ? (
                   <>
                     <Medal rank={2} />
-                    <p className="text-xs font-bold mt-2 truncate w-full text-center">{podiumEntries[1].playerName}</p>
+                    <p className="text-xs font-display font-semibold mt-2 truncate w-full text-center">{podiumEntries[1].playerName}</p>
                     <p className="text-xs text-arena-muted truncate w-full text-center">{challengeTitle(podiumEntries[1].challengeId)}</p>
-                    <p className="text-sm font-bold text-arena-blue tabular-nums">{podiumEntries[1].time}s</p>
-                    <div className="w-full podium-bar-2 rounded-t-lg bg-gradient-to-t from-arena-card to-arena-border/30 border border-arena-border/50 border-b-0 mt-2 flex items-end justify-center">
+                    <p className="text-sm font-display font-semibold text-arena-blue tabular-nums">{podiumEntries[1].time}s</p>
+                    <div className="w-full podium-bar-2 bg-gradient-to-t from-arena-card to-arena-border/30 border border-arena-border/50 border-b-0 mt-2 podium-2 flex items-end justify-center" style={{ borderRadius: "2px 2px 0 0" }}>
                       <span className="text-2xl font-black text-arena-muted/20 pb-3">2</span>
                     </div>
                   </>
                 ) : (
-                  <div className="w-full h-32 rounded-t-lg bg-arena-card/30 border border-arena-border/20 border-b-0 mt-auto flex items-center justify-center">
+                  <div className="w-full h-32 bg-arena-card/30 border border-arena-border/20 border-b-0 mt-auto flex items-center justify-center" style={{ borderRadius: "2px 2px 0 0" }}>
                     <span className="text-arena-muted/30 text-sm">--</span>
                   </div>
                 )}
@@ -204,10 +204,10 @@ export default function LeaderboardPage() {
                 {podiumEntries[0] ? (
                   <>
                     <Medal rank={1} />
-                    <p className="text-sm font-bold mt-2 truncate w-full text-center text-arena-yellow">{podiumEntries[0].playerName}</p>
+                    <p className="text-sm font-display font-semibold mt-2 truncate w-full text-center text-arena-yellow">{podiumEntries[0].playerName}</p>
                     <p className="text-xs text-arena-muted truncate w-full text-center">{challengeTitle(podiumEntries[0].challengeId)}</p>
-                    <p className="text-lg font-bold text-arena-green tabular-nums">{podiumEntries[0].time}s</p>
-                    <div className="w-full podium-bar-1 rounded-t-lg bg-gradient-to-t from-arena-card to-arena-green/5 border border-arena-green/20 border-b-0 mt-2 podium-1 flex items-end justify-center">
+                    <p className="text-lg font-display font-semibold text-arena-green tabular-nums">{podiumEntries[0].time}s</p>
+                    <div className="w-full podium-bar-1 bg-gradient-to-t from-arena-card to-arena-green/5 border border-arena-green/20 border-b-0 mt-2 podium-1 flex items-end justify-center" style={{ borderRadius: "2px 2px 0 0" }}>
                       <span className="text-3xl font-black text-arena-green/20 pb-4">1</span>
                     </div>
                   </>
@@ -219,15 +219,15 @@ export default function LeaderboardPage() {
                 {podiumEntries[2] ? (
                   <>
                     <Medal rank={3} />
-                    <p className="text-xs font-bold mt-2 truncate w-full text-center">{podiumEntries[2].playerName}</p>
+                    <p className="text-xs font-display font-semibold mt-2 truncate w-full text-center">{podiumEntries[2].playerName}</p>
                     <p className="text-xs text-arena-muted truncate w-full text-center">{challengeTitle(podiumEntries[2].challengeId)}</p>
-                    <p className="text-sm font-bold text-arena-yellow tabular-nums">{podiumEntries[2].time}s</p>
-                    <div className="w-full podium-bar-3 rounded-t-lg bg-gradient-to-t from-arena-card to-arena-border/20 border border-arena-border/40 border-b-0 mt-2 flex items-end justify-center">
+                    <p className="text-sm font-display font-semibold text-arena-yellow tabular-nums">{podiumEntries[2].time}s</p>
+                    <div className="w-full podium-bar-3 bg-gradient-to-t from-arena-card to-arena-border/20 border border-arena-border/40 border-b-0 mt-2 podium-3 flex items-end justify-center" style={{ borderRadius: "2px 2px 0 0" }}>
                       <span className="text-xl font-black text-arena-muted/20 pb-2">3</span>
                     </div>
                   </>
                 ) : (
-                  <div className="w-full h-24 rounded-t-lg bg-arena-card/30 border border-arena-border/20 border-b-0 mt-auto flex items-center justify-center">
+                  <div className="w-full h-24 bg-arena-card/30 border border-arena-border/20 border-b-0 mt-auto flex items-center justify-center" style={{ borderRadius: "2px 2px 0 0" }}>
                     <span className="text-arena-muted/30 text-sm">--</span>
                   </div>
                 )}
@@ -235,7 +235,7 @@ export default function LeaderboardPage() {
             </div>
             {/* Podium base */}
             <div className="max-w-lg mx-auto px-4">
-              <div className="h-1 bg-gradient-to-r from-transparent via-arena-border to-transparent rounded" />
+              <div className="h-[1px] bg-gradient-to-r from-transparent via-arena-border to-transparent" />
             </div>
           </div>
         )}
@@ -244,11 +244,12 @@ export default function LeaderboardPage() {
         <div className="flex flex-wrap gap-2 mb-6">
           <button
             onClick={() => setFilter("all")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+            className={`font-display px-3 py-1.5 text-xs font-semibold border transition-all uppercase ${
               filter === "all"
-                ? "bg-arena-card border-arena-green/50 text-arena-green shadow-[0_0_10px_rgba(0,255,136,0.1)]"
-                : "border-arena-border text-arena-muted hover:text-foreground hover:bg-arena-card"
+                ? "bg-arena-card border-arena-green/50 text-arena-green"
+                : "border-arena-border text-arena-muted hover:text-foreground hover:border-arena-green/30 hover:bg-arena-card"
             }`}
+            style={{ borderRadius: "2px", letterSpacing: "0.2em" }}
           >
             All ({entries.length})
           </button>
@@ -258,11 +259,12 @@ export default function LeaderboardPage() {
               <button
                 key={c.id}
                 onClick={() => setFilter(c.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                className={`font-display px-3 py-1.5 text-xs font-semibold border transition-all uppercase ${
                   filter === c.id
-                    ? "bg-arena-card border-arena-green/50 text-arena-green shadow-[0_0_10px_rgba(0,255,136,0.1)]"
-                    : "border-arena-border text-arena-muted hover:text-foreground hover:bg-arena-card"
+                    ? "bg-arena-card border-arena-green/50 text-arena-green"
+                    : "border-arena-border text-arena-muted hover:text-foreground hover:border-arena-green/30 hover:bg-arena-card"
                 } ${count === 0 ? "opacity-50" : ""}`}
+                style={{ borderRadius: "2px", letterSpacing: "0.1em" }}
               >
                 {c.title}
                 {count > 0 && <span className="ml-1 opacity-60">({count})</span>}
@@ -274,28 +276,29 @@ export default function LeaderboardPage() {
         {/* Table */}
         {filtered.length === 0 ? (
           <div className="text-center py-16 animate-slide-in">
-            <p className="text-arena-muted text-lg mb-2">No entries yet</p>
+            <p className="text-arena-muted font-display font-semibold text-lg mb-2" style={{ letterSpacing: "-0.02em" }}>No entries yet</p>
             <p className="text-arena-muted text-sm mb-6">Complete challenges to see your results here.</p>
             <Link
               href="/"
-              className="px-6 py-3 bg-arena-green text-background font-bold rounded-lg hover:bg-arena-green/90 transition-colors neon-border-green"
+              className="inline-block px-6 py-3 bg-arena-green text-background font-display font-semibold uppercase tracking-widest hover:bg-arena-green/90 transition-colors"
+              style={{ borderRadius: "2px", letterSpacing: "0.2em" }}
             >
               Start Solving
             </Link>
           </div>
         ) : (
-          <div className="border border-arena-border rounded-xl overflow-hidden">
+          <div className="border border-arena-border overflow-hidden" style={{ borderRadius: "2px" }}>
             {/* Desktop table */}
             <table className="w-full text-sm hidden sm:table">
               <thead>
                 <tr className="bg-arena-dark border-b border-arena-border">
-                  <th className="px-4 py-3 text-left text-xs text-arena-muted font-bold">#</th>
-                  <th className="px-4 py-3 text-left text-xs text-arena-muted font-bold">Player</th>
-                  <th className="px-4 py-3 text-left text-xs text-arena-muted font-bold">Challenge</th>
-                  <th className="px-4 py-3 text-left text-xs text-arena-muted font-bold">Diff</th>
-                  <th className="px-4 py-3 text-left text-xs text-arena-muted font-bold">Result</th>
-                  <th className="px-4 py-3 text-left text-xs text-arena-muted font-bold">Time</th>
-                  <th className="px-4 py-3 text-left text-xs text-arena-muted font-bold">Date</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] text-arena-muted font-display font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>#</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] text-arena-muted font-display font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Player</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] text-arena-muted font-display font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Challenge</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] text-arena-muted font-display font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Diff</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] text-arena-muted font-display font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Result</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] text-arena-muted font-display font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Time</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] text-arena-muted font-display font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Date</th>
                 </tr>
               </thead>
               <tbody>
@@ -308,8 +311,8 @@ export default function LeaderboardPage() {
                       className="border-b border-arena-border/50 hover:bg-arena-card/50 transition-colors animate-slide-in"
                       style={{ animationDelay: `${i * 30}ms` }}
                     >
-                      <td className="px-4 py-3 text-arena-muted">{displayIndex}</td>
-                      <td className="px-4 py-3 font-bold">{e.playerName}</td>
+                      <td className="px-4 py-3 text-arena-muted tabular-nums">{displayIndex}</td>
+                      <td className="px-4 py-3 font-display font-semibold">{e.playerName}</td>
                       <td className="px-4 py-3">
                         <Link
                           href={`/challenge/${e.challengeId}`}
@@ -318,12 +321,12 @@ export default function LeaderboardPage() {
                           {challengeTitle(e.challengeId)}
                         </Link>
                       </td>
-                      <td className={`px-4 py-3 text-xs font-bold ${diffColor(diff)}`}>
+                      <td className={`px-4 py-3 text-xs font-display font-semibold ${diffColor(diff)}`}>
                         Lv.{getDifficultyInfo(diff).level}
                       </td>
                       <td className="px-4 py-3">
                         <span
-                          className={`text-xs font-bold ${
+                          className={`text-xs font-display font-semibold ${
                             e.passed === e.total ? "text-arena-green" : "text-arena-red"
                           }`}
                         >
@@ -347,8 +350,8 @@ export default function LeaderboardPage() {
                 return (
                   <div key={i} className="p-4 animate-slide-in" style={{ animationDelay: `${i * 30}ms` }}>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-bold">{e.playerName}</span>
-                      <span className={`text-xs font-bold ${diffColor(diff)}`}>
+                      <span className="font-display font-semibold">{e.playerName}</span>
+                      <span className={`text-xs font-display font-semibold ${diffColor(diff)}`}>
                         Lv.{getDifficultyInfo(diff).level}
                       </span>
                     </div>
@@ -359,7 +362,7 @@ export default function LeaderboardPage() {
                       {challengeTitle(e.challengeId)}
                     </Link>
                     <div className="flex items-center gap-4 text-xs text-arena-muted">
-                      <span className={`font-bold ${e.passed === e.total ? "text-arena-green" : "text-arena-red"}`}>
+                      <span className={`font-display font-semibold ${e.passed === e.total ? "text-arena-green" : "text-arena-red"}`}>
                         {e.passed}/{e.total}
                       </span>
                       <span className="tabular-nums">{e.time}s</span>

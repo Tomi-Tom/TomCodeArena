@@ -6,6 +6,7 @@ import { getChallenges, getNextRecommended, getDifficultyInfo, TIER_COLORS, type
 import { getBestForChallenge, getPlayerScore, getStreak, getSolvedChallengeIds } from "@/lib/leaderboard";
 
 const TIERS: TierName[] = ["Beginner", "Intermediate", "Advanced", "Expert", "Master"];
+const PAGE_SIZE = 30;
 
 const LANGUAGE_CATEGORIES = new Set([
   "C Language", "C++ & OOP", "JavaScript", "Python", "React", "Rust",
@@ -39,12 +40,14 @@ export default function Home() {
   const [challenges] = useState<Challenge[]>(getChallenges());
   const [score, setScore] = useState(0);
   const [tierFilter, setTierFilter] = useState<"all" | TierName>("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedThemes, setSelectedThemes] = useState<Set<string>>(new Set());
   const [selectedLangs, setSelectedLangs] = useState<Set<string>>(new Set());
   const [bests, setBests] = useState<Record<string, number | null>>({});
   const [mounted, setMounted] = useState(false);
   const [streak, setStreak] = useState({ current: 0, best: 0, lastDate: "" });
   const [recommendedId, setRecommendedId] = useState<string>("fizzbuzz");
+  const [page, setPage] = useState(1);
   const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
   useEffect(() => {
@@ -61,6 +64,11 @@ export default function Home() {
     const next = getNextRecommended(solved);
     if (next) setRecommendedId(next.id);
   }, [challenges]);
+
+  // Reset page to 1 when any filter changes
+  useEffect(() => {
+    setPage(1);
+  }, [tierFilter, selectedThemes, selectedLangs, searchQuery]);
 
   const toggleTheme = useCallback((cat: string) => {
     setSelectedThemes((prev) => {
@@ -125,12 +133,46 @@ export default function Home() {
 
   // Filtered view based on checkbox selection
   // Flat filtered challenge list
-  const hasFilters = selectedThemes.size > 0 || selectedLangs.size > 0;
+  const hasFilters = selectedThemes.size > 0 || selectedLangs.size > 0 || searchQuery.trim().length > 0;
   const visibleChallenges = useMemo(() => {
-    if (!hasFilters) return tierFiltered;
-    const allowedCats = new Set([...selectedThemes, ...selectedLangs]);
-    return tierFiltered.filter((c) => allowedCats.has(c.category));
-  }, [tierFiltered, hasFilters, selectedThemes, selectedLangs]);
+    let result = tierFiltered;
+    if (hasFilters) {
+      const allowedCats = new Set([...selectedThemes, ...selectedLangs]);
+      result = result.filter((c) => allowedCats.has(c.category));
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      result = result.filter((c) =>
+        c.title.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q)
+      );
+    }
+    return result;
+  }, [tierFiltered, hasFilters, selectedThemes, selectedLangs, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(visibleChallenges.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedChallenges = visibleChallenges.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  // Compute page number buttons with smart windowing (max 7 visible)
+  const pageNumbers = useMemo(() => {
+    const maxButtons = 7;
+    if (totalPages <= maxButtons) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const half = Math.floor(maxButtons / 2);
+    let start = safePage - half;
+    let end = safePage + half;
+    if (start < 1) {
+      start = 1;
+      end = maxButtons;
+    } else if (end > totalPages) {
+      end = totalPages;
+      start = totalPages - maxButtons + 1;
+    }
+    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+  }, [totalPages, safePage]);
 
   const solved = Object.values(bests).filter((v) => v !== null).length;
 
@@ -283,10 +325,25 @@ export default function Home() {
             })}
           </div>
         </div>
+        <div>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search challenges..."
+            className="font-display w-full bg-transparent text-sm text-foreground placeholder:text-arena-muted/50 border-b border-arena-border focus:border-gold-dim focus:outline-none py-2 uppercase tracking-wider transition-colors"
+            style={{ borderRadius: "2px", letterSpacing: "0.08em" }}
+          />
+        </div>
         <div className="text-xs text-arena-muted">
           {visibleChallenges.length} challenges
+          {totalPages > 1 && (
+            <span className="ml-2 text-arena-muted/70">
+              — Page {safePage} of {totalPages}
+            </span>
+          )}
           {hasFilters && (
-            <button onClick={() => { setSelectedThemes(new Set()); setSelectedLangs(new Set()); }} className="ml-2 text-arena-green hover:underline">
+            <button onClick={() => { setSelectedThemes(new Set()); setSelectedLangs(new Set()); setSearchQuery(""); }} className="ml-2 text-arena-green hover:underline">
               Clear filters
             </button>
           )}
@@ -415,7 +472,7 @@ export default function Home() {
         {/* Challenge Grid — flat */}
         <div className="flex-1 min-w-0 lg:pb-0 pb-14">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {visibleChallenges.map((c, i) => {
+            {paginatedChallenges.map((c, i) => {
               const isSolved = mounted && bests[c.id] !== null && bests[c.id] !== undefined;
               const info = getDifficultyInfo(c.difficulty);
               const colors = TIER_COLORS[info.tier];
@@ -461,11 +518,82 @@ export default function Home() {
               );
             })}
           </div>
+          {/* Pagination controls */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 mt-8">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={safePage <= 1}
+                className={`font-display text-xs font-medium px-4 py-2 border uppercase transition-all ${
+                  safePage <= 1
+                    ? "border-arena-border text-arena-muted/30 cursor-not-allowed"
+                    : "border-arena-border text-arena-muted hover:border-gold-dim hover:text-foreground"
+                }`}
+                style={{ borderRadius: "2px", letterSpacing: "0.12em" }}
+              >
+                Prev
+              </button>
+              {pageNumbers[0] > 1 && (
+                <>
+                  <button
+                    onClick={() => setPage(1)}
+                    className="font-display text-xs font-medium px-3 py-2 border border-arena-border text-arena-muted hover:border-gold-dim hover:text-foreground uppercase transition-all"
+                    style={{ borderRadius: "2px", letterSpacing: "0.12em" }}
+                  >
+                    1
+                  </button>
+                  {pageNumbers[0] > 2 && (
+                    <span className="text-arena-muted/50 text-xs px-1">...</span>
+                  )}
+                </>
+              )}
+              {pageNumbers.map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setPage(n)}
+                  className={`font-display text-xs font-medium px-3 py-2 border uppercase transition-all ${
+                    n === safePage
+                      ? "border-gold-dim text-arena-green bg-arena-card"
+                      : "border-arena-border text-arena-muted hover:border-gold-dim hover:text-foreground"
+                  }`}
+                  style={{ borderRadius: "2px", letterSpacing: "0.12em" }}
+                >
+                  {n}
+                </button>
+              ))}
+              {pageNumbers[pageNumbers.length - 1] < totalPages && (
+                <>
+                  {pageNumbers[pageNumbers.length - 1] < totalPages - 1 && (
+                    <span className="text-arena-muted/50 text-xs px-1">...</span>
+                  )}
+                  <button
+                    onClick={() => setPage(totalPages)}
+                    className="font-display text-xs font-medium px-3 py-2 border border-arena-border text-arena-muted hover:border-gold-dim hover:text-foreground uppercase transition-all"
+                    style={{ borderRadius: "2px", letterSpacing: "0.12em" }}
+                  >
+                    {totalPages}
+                  </button>
+                </>
+              )}
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage >= totalPages}
+                className={`font-display text-xs font-medium px-4 py-2 border uppercase transition-all ${
+                  safePage >= totalPages
+                    ? "border-arena-border text-arena-muted/30 cursor-not-allowed"
+                    : "border-arena-border text-arena-muted hover:border-gold-dim hover:text-foreground"
+                }`}
+                style={{ borderRadius: "2px", letterSpacing: "0.12em" }}
+              >
+                Next
+              </button>
+            </div>
+          )}
           {visibleChallenges.length === 0 && (
             <div className="text-center py-16 text-arena-muted">
               <p className="text-lg mb-2">No challenges match these filters</p>
               <button
-                onClick={() => { setTierFilter("all"); setSelectedThemes(new Set()); setSelectedLangs(new Set()); }}
+                onClick={() => { setTierFilter("all"); setSelectedThemes(new Set()); setSelectedLangs(new Set()); setSearchQuery(""); }}
                 className="text-arena-green hover:underline text-sm"
               >
                 Clear all filters
