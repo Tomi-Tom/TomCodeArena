@@ -258,6 +258,12 @@ export default function ChallengePage() {
   const [showVictoryOverlay, setShowVictoryOverlay] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [cursorInfo, setCursorInfo] = useState({ line: 1, col: 1 });
+  const [resultsPanelHeight, setResultsPanelHeight] = useState(280);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dragRef = useRef<{ startY: number; startH: number } | null>(null);
+  const rightPanelRef = useRef<HTMLDivElement>(null);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const botIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -294,6 +300,28 @@ export default function ChallengePage() {
   }, []);
 
   const highlighted = useMemo(() => highlightCode(code, currentLang.keywords, currentLang.commentPrefix), [code, currentLang]);
+
+  // Resizable panel drag
+  const handleDragStart = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+    dragRef.current = { startY: e.clientY, startH: resultsPanelHeight };
+    const onMove = (ev: MouseEvent) => {
+      if (!dragRef.current) return;
+      const delta = dragRef.current.startY - ev.clientY;
+      const panel = rightPanelRef.current;
+      const maxH = panel ? panel.clientHeight - 120 : 600;
+      setResultsPanelHeight(Math.max(80, Math.min(maxH, dragRef.current.startH + delta)));
+    };
+    const onUp = () => {
+      setIsDragging(false);
+      dragRef.current = null;
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }, [resultsPanelHeight]);
 
   const getStarterCode = useCallback((lang: Language) => {
     if (!challenge) return "";
@@ -684,27 +712,59 @@ export default function ChallengePage() {
     <div className="flex flex-col min-h-screen relative">
       {/* Victory/Defeat full-screen overlay */}
       {showVictoryOverlay && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center victory-overlay">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center" style={{ background: "radial-gradient(ellipse at center, rgba(212,175,55,0.12) 0%, rgba(0,0,0,0.95) 70%)" }}>
           <VictoryParticles />
+          {/* Radial gold rings */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="w-[300px] h-[300px] sm:w-[500px] sm:h-[500px] rounded-full border border-arena-green/10 animate-scale-in" style={{ animationDelay: "0.2s", animationDuration: "1.5s" }} />
+            <div className="absolute w-[450px] h-[450px] sm:w-[700px] sm:h-[700px] rounded-full border border-arena-green/5 animate-scale-in" style={{ animationDelay: "0.5s", animationDuration: "2s" }} />
+          </div>
           <div className="text-center relative z-30 animate-victory">
-            <h2 className="font-display text-5xl sm:text-7xl font-bold mb-4 text-arena-green animate-hero-glow" style={{ letterSpacing: "-0.03em" }}>
-              SOLVED!
+            {/* Trophy icon */}
+            <div className="mx-auto mb-6 animate-medal-bounce">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" className="mx-auto drop-shadow-[0_0_20px_rgba(212,175,55,0.6)]">
+                <path d="M12 15c3.31 0 6-2.69 6-6V3H6v6c0 3.31 2.69 6 6 6z" fill="rgba(212,175,55,0.2)" stroke="#d4af37" strokeWidth="1.5" />
+                <path d="M6 3H3v3c0 1.66 1.34 3 3 3V3z" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M18 3h3v3c0 1.66-1.34 3-3 3V3z" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M9 21h6M12 15v6" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </div>
+            <h2 className="font-display text-5xl sm:text-8xl font-bold mb-2 shimmer-text" style={{ letterSpacing: "-0.04em", lineHeight: "0.9" }}>
+              SOLVED
             </h2>
-            <p className="text-xl text-arena-muted mb-2">
-              Completed in <span className="text-arena-green font-bold">{timer}s</span>
+            <p className="font-display text-lg sm:text-xl text-arena-muted mt-4 mb-1" style={{ letterSpacing: "0.1em" }}>
+              Completed in
             </p>
+            <p className="font-display text-4xl sm:text-5xl font-bold text-arena-green animate-hero-glow tabular-nums" style={{ letterSpacing: "-0.02em" }}>
+              {timer}s
+            </p>
+            {bestTime !== null && timer <= bestTime && (
+              <p className="font-display text-sm text-arena-green mt-2 uppercase animate-fade-in" style={{ letterSpacing: "0.15em", animationDelay: "0.8s" }}>
+                {timer < bestTime ? "New personal best!" : "Matched your best!"}
+              </p>
+            )}
             {streak.current > 0 && (
-              <div className="flex items-center justify-center gap-2 mt-3">
+              <div className="flex items-center justify-center gap-2 mt-4 animate-fade-in" style={{ animationDelay: "1s" }}>
                 <StreakFlame count={streak.current} />
                 <span className="text-arena-yellow text-sm">day streak!</span>
               </div>
             )}
-            <button
-              onClick={() => setShowVictoryOverlay(false)}
-              className="mt-6 px-6 py-2 border border-arena-border/50 rounded-lg text-sm text-arena-muted hover:text-foreground hover:bg-arena-card/50 transition-all"
-            >
-              Continue
-            </button>
+            <div className="flex justify-center gap-3 mt-8 animate-fade-in" style={{ animationDelay: "1.2s" }}>
+              <button
+                onClick={() => setShowVictoryOverlay(false)}
+                className="font-display px-6 py-2 border border-arena-border/50 text-sm text-arena-muted hover:text-foreground hover:border-gold-dim transition-all uppercase"
+                style={{ borderRadius: "2px", letterSpacing: "0.12em" }}
+              >
+                Continue
+              </button>
+              <Link
+                href={`/challenge/${nextChallenge.id}`}
+                className="font-display px-6 py-2 bg-arena-green text-background text-sm font-semibold hover:scale-[1.02] transition-all uppercase"
+                style={{ borderRadius: "0", letterSpacing: "0.12em" }}
+              >
+                Next Challenge
+              </Link>
+            </div>
           </div>
         </div>
       )}
@@ -873,7 +933,7 @@ export default function ChallengePage() {
         </div>
 
         {/* Right Panel: Editor + Results */}
-        <div className={`flex-1 flex flex-col overflow-hidden ${mobileTab !== "code" && mobileTab !== "results" ? "hidden lg:flex" : "flex"}`}>
+        <div ref={rightPanelRef} className={`flex-1 flex flex-col overflow-hidden ${mobileTab !== "code" && mobileTab !== "results" ? "hidden lg:flex" : "flex"}`}>
           {/* Code Editor - visible in code tab or desktop */}
           <div className={`flex-1 flex flex-col overflow-hidden min-h-0 ${mobileTab === "results" ? "hidden lg:flex" : "flex"}`}>
             <div className="flex items-center justify-between px-4 py-2 bg-arena-dark border-b border-arena-border">
@@ -966,11 +1026,11 @@ export default function ChallengePage() {
                 </button>
               </div>
             </div>
-            <div className="flex-1 relative overflow-hidden flex">
+            <div className={`flex-1 relative overflow-hidden flex transition-shadow duration-300 ${isTyping ? "shadow-[inset_0_0_30px_rgba(212,175,55,0.03)]" : ""}`}>
               {/* Line numbers gutter */}
-              <div className="bg-[#0d0d14] border-r border-arena-border/30 py-4 px-2 text-right select-none pointer-events-none overflow-hidden shrink-0 min-w-[3rem]">
+              <div className={`bg-[#0d0d14] border-r py-4 px-2 text-right select-none pointer-events-none overflow-hidden shrink-0 min-w-[3rem] transition-colors duration-300 ${isTyping ? "border-arena-green/20" : "border-arena-border/30"}`}>
                 {code.split("\n").map((_, i) => (
-                  <div key={i} className="text-xs leading-6 text-arena-muted/40 tabular-nums hover:text-arena-muted/70">
+                  <div key={i} className={`text-xs leading-6 tabular-nums transition-colors duration-150 ${cursorInfo.line === i + 1 ? "text-arena-green/70" : "text-arena-muted/40"}`}>
                     {i + 1}
                   </div>
                 ))}
@@ -988,7 +1048,13 @@ export default function ChallengePage() {
                 <textarea
                   ref={textareaRef}
                   value={code}
-                  onChange={(e) => { setCode(e.target.value); setTimeout(updateCursorInfo, 0); }}
+                  onChange={(e) => {
+                    setCode(e.target.value);
+                    setTimeout(updateCursorInfo, 0);
+                    setIsTyping(true);
+                    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+                    typingTimeoutRef.current = setTimeout(() => setIsTyping(false), 600);
+                  }}
                   onKeyDown={handleKeyDown}
                   onKeyUp={updateCursorInfo}
                   onClick={updateCursorInfo}
@@ -1014,10 +1080,21 @@ export default function ChallengePage() {
             </div>
           </div>
 
+          {/* Resize Handle */}
+          <div
+            className={`hidden lg:flex items-center justify-center h-2 cursor-row-resize group transition-colors ${isDragging ? "bg-arena-green/20" : "hover:bg-gold-ghost"}`}
+            onMouseDown={handleDragStart}
+          >
+            <div className={`w-12 h-0.5 rounded-full transition-colors ${isDragging ? "bg-arena-green" : "bg-arena-border group-hover:bg-gold-dim"}`} />
+          </div>
+
           {/* Results Panel */}
-          <div className={`border-t border-arena-border bg-arena-dark/60 overflow-y-auto ${
-            mobileTab === "results" ? "flex-1" : mobileTab === "code" ? "h-[280px] min-h-[200px]" : "hidden lg:block h-[280px] min-h-[200px]"
-          }`}>
+          <div
+            className={`border-t border-arena-border bg-arena-dark/60 overflow-y-auto ${
+              mobileTab === "results" ? "flex-1" : mobileTab === "code" ? "" : "hidden lg:block"
+            }`}
+            style={mobileTab !== "results" ? { height: `${resultsPanelHeight}px`, minHeight: "80px" } : undefined}
+          >
             <div className="px-4 py-2 border-b border-arena-border flex items-center justify-between bg-arena-dark">
               <span className="text-xs font-bold text-arena-muted">
                 TEST RESULTS
