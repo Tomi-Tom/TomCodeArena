@@ -7,6 +7,7 @@ import { getChallenge, getChallenges, getDifficultyInfo, TIER_COLORS } from "@/l
 import { runTests, runTestsRemote, type TestResult } from "@/lib/runner";
 import { saveEntry, getBestForChallenge, getStreak } from "@/lib/leaderboard";
 import { LANGUAGES, getLanguage, getDefaultLanguageId, type Language } from "@/lib/languages";
+import { getStartRemark, getIdleRemark, getTimeRemark, getCodeRemark, getTestRemark, resetRemarks, type BotRemark } from "@/lib/codebot";
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -248,10 +249,8 @@ export default function ChallengePage() {
   const [running, setRunning] = useState(false);
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
-  const [opponentProgress, setOpponentProgress] = useState(0);
-  const [opponentFinished, setOpponentFinished] = useState(false);
-  const [opponentTime, setOpponentTime] = useState(0);
   const [bestTime, setBestTime] = useState<number | null>(null);
+  const [botRemarks, setBotRemarks] = useState<(BotRemark & { id: number })[]>([]);
   const [playerName, setPlayerName] = useState("Player");
   const [mobileTab, setMobileTab] = useState<"problem" | "code" | "results">("code");
   const [streak, setStreak] = useState({ current: 0, best: 0, lastDate: "" });
@@ -261,12 +260,20 @@ export default function ChallengePage() {
   const [cursorInfo, setCursorInfo] = useState({ line: 1, col: 1 });
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const opponentRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const botIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const timerValueRef = useRef(0);
+  const remarkIdRef = useRef(0);
+  const prevCodeRef = useRef("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLPreElement>(null);
 
   const currentLang: Language = getLanguage(languageId) || LANGUAGES[0];
+
+  const addBotRemark = useCallback((remark: BotRemark) => {
+    remarkIdRef.current++;
+    const id = remarkIdRef.current;
+    setBotRemarks((prev) => [...prev.slice(-8), { ...remark, id }]);
+  }, []);
 
   const updateCursorInfo = useCallback(() => {
     const ta = textareaRef.current;
@@ -325,7 +332,7 @@ export default function ChallengePage() {
 
   const stopTimers = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
-    if (opponentRef.current) clearInterval(opponentRef.current);
+    if (botIntervalRef.current) clearInterval(botIntervalRef.current);
   }, []);
 
   const startChallenge = useCallback(() => {
@@ -333,10 +340,12 @@ export default function ChallengePage() {
     setFinished(false);
     setResults(null);
     setTimer(0);
-    setOpponentProgress(0);
-    setOpponentFinished(false);
-    setOpponentTime(0);
     setShowVictoryOverlay(false);
+    resetRemarks();
+    setBotRemarks([]);
+
+    // Start remark
+    addBotRemark(getStartRemark(languageId));
 
     timerRef.current = setInterval(() => {
       setTimer((t) => {
@@ -345,28 +354,32 @@ export default function ChallengePage() {
       });
     }, 1000);
 
-    const diffLevel = challenge ? getDifficultyInfo(challenge.difficulty).level : 7;
-    const difficultyMultiplier = 0.4 + (diffLevel / 20) * 1.6;
-    const solveTime = (20 + Math.random() * 100) * difficultyMultiplier;
-    const stepInterval = 200;
-    const steps = solveTime * (1000 / stepInterval);
-    let step = 0;
-    opponentRef.current = setInterval(() => {
-      step++;
-      const jitter = Math.random() * 0.3;
-      const progress = Math.min(100, (step / steps) * 100 + jitter);
-      setOpponentProgress(progress);
-      if (progress >= 100) {
-        clearInterval(opponentRef.current!);
-        setOpponentFinished(true);
-        setOpponentTime(Math.round(solveTime));
+    // Bot remarks interval — check for time-based and idle remarks
+    botIntervalRef.current = setInterval(() => {
+      const t = timerValueRef.current;
+      const timeRemark = getTimeRemark(t);
+      if (timeRemark) {
+        addBotRemark(timeRemark);
+        return;
       }
-    }, stepInterval);
-  }, [challenge]);
+      const idle = getIdleRemark();
+      if (idle) addBotRemark(idle);
+    }, 8000);
+  }, [languageId, addBotRemark]);
 
   useEffect(() => {
     return () => stopTimers();
   }, [stopTimers]);
+
+  // Watch code changes for bot remarks
+  useEffect(() => {
+    if (!started || finished) return;
+    const prev = prevCodeRef.current;
+    prevCodeRef.current = code;
+    if (prev === code || prev === "") return;
+    const remark = getCodeRemark(code, prev);
+    if (remark) addBotRemark(remark);
+  }, [code, started, finished, addBotRemark]);
 
   const handleRun = useCallback(async () => {
     if (!challenge) return;
@@ -401,6 +414,10 @@ export default function ChallengePage() {
     const firstFail = testResults.findIndex((r) => !r.passed);
     if (firstFail !== -1) setExpandedTest(firstFail);
 
+    // Bot reacts to test results
+    const passedCount = testResults.filter((r) => r.passed).length;
+    addBotRemark(getTestRemark(passedCount, testResults.length));
+
     const allTestsPassed = testResults.every((r) => r.passed);
     if (allTestsPassed && !finished) {
       const currentTime = timerValueRef.current;
@@ -429,9 +446,9 @@ export default function ChallengePage() {
     setResults(null);
     setTimer(0);
     timerValueRef.current = 0;
-    setOpponentProgress(0);
-    setOpponentFinished(false);
-    setOpponentTime(0);
+    setBotRemarks([]);
+    resetRemarks();
+    prevCodeRef.current = "";
     setExpandedTest(null);
     setShowVictoryOverlay(false);
     setCode(getStarterCode(currentLang));
@@ -645,30 +662,19 @@ export default function ChallengePage() {
   const challengeTierColors = TIER_COLORS[challengeDiffInfo.tier];
   const diffColor = challengeTierColors.text;
 
-  const playerWon = finished && (timer < opponentTime || !opponentFinished);
-  const playerLost = finished && opponentFinished && timer > opponentTime;
-  const tied = finished && opponentFinished && timer === opponentTime;
+  const isVictory = finished && results?.every((r) => r.passed);
 
-  // Timer styling based on urgency - reacts to both time elapsed and opponent progress
   const timerClass = (() => {
     if (finished) return "text-arena-green";
     if (!started) return "text-arena-muted";
-    // Critical: opponent almost done or very long time elapsed
-    if (opponentProgress > 90 && !opponentFinished) return "text-arena-red animate-timer-shake";
     if (timer >= 120) return "text-arena-red animate-timer-critical";
-    if (timer >= 90) return "text-arena-red animate-timer-critical";
-    // Warning: opponent progressing or moderate time
-    if (opponentProgress > 70 && !opponentFinished) return "text-arena-yellow animate-timer-pulse";
+    if (timer >= 90) return "text-arena-red";
     if (timer >= 60) return "text-arena-yellow animate-timer-pulse";
-    // Mild urgency
     if (timer >= 30) return "text-arena-yellow";
     return "text-foreground";
   })();
 
-  // Timer size scales up with urgency
   const timerSizeClass = (() => {
-    if (opponentProgress > 90 && !opponentFinished && !finished) return "text-3xl";
-    if (opponentProgress > 80 && !opponentFinished && !finished) return "text-2xl";
     if (timer >= 90 && !finished) return "text-2xl";
     if (timer >= 60 && !finished) return "text-xl";
     return "text-lg";
@@ -678,20 +684,14 @@ export default function ChallengePage() {
     <div className="flex flex-col min-h-screen relative">
       {/* Victory/Defeat full-screen overlay */}
       {showVictoryOverlay && (
-        <div className={`fixed inset-0 z-[100] flex items-center justify-center ${playerWon ? "victory-overlay" : playerLost ? "defeat-overlay" : "victory-overlay"}`}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center victory-overlay">
           <VictoryParticles />
-          <div className={`text-center relative z-30 ${playerWon ? "animate-victory" : playerLost ? "animate-defeat" : "animate-victory"}`}>
-            <h2 className={`text-5xl sm:text-7xl font-bold mb-4 ${
-              playerWon ? "text-arena-green animate-hero-glow" : playerLost ? "text-arena-red" : "text-arena-yellow"
-            }`}>
-              {playerWon ? "VICTORY!" : tied ? "TIE!" : "DEFEAT!"}
+          <div className="text-center relative z-30 animate-victory">
+            <h2 className="font-display text-5xl sm:text-7xl font-bold mb-4 text-arena-green animate-hero-glow" style={{ letterSpacing: "-0.03em" }}>
+              SOLVED!
             </h2>
             <p className="text-xl text-arena-muted mb-2">
-              {playerWon
-                ? `Solved in ${timer}s -- faster than the opponent!`
-                : tied
-                ? `Both solved in ${timer}s!`
-                : `Solved in ${timer}s -- opponent was faster at ${opponentTime}s`}
+              Completed in <span className="text-arena-green font-bold">{timer}s</span>
             </p>
             {streak.current > 0 && (
               <div className="flex items-center justify-center gap-2 mt-3">
@@ -836,43 +836,39 @@ export default function ChallengePage() {
             </ul>
           </div>
 
-          {/* Opponent section - enhanced */}
-          <div className="border-t border-arena-border pt-6">
+          {/* CodeBot_9000 — chat */}
+          <div className="border-t border-arena-border pt-4">
             <div className="flex items-center gap-3 mb-3">
-              <OpponentAvatar isTyping={started && !opponentFinished} progress={opponentProgress} />
+              <OpponentAvatar isTyping={started && !finished} progress={0} />
               <div>
-                <h3 className="text-sm font-bold text-arena-purple">CodeBot_9000</h3>
+                <h3 className="font-display text-sm font-bold text-arena-purple" style={{ letterSpacing: "-0.02em" }}>CodeBot_9000</h3>
                 <p className="text-xs text-arena-muted">
-                  {!started ? "Waiting..." : opponentFinished ? "Solved!" : "Typing..."}
+                  {!started ? "Waiting for you..." : finished ? "GG!" : "Watching your code..."}
                 </p>
               </div>
             </div>
-            <div className="mb-2">
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-arena-muted">Progress</span>
-                <span className={opponentFinished ? "text-arena-green" : "text-arena-purple"}>
-                  {opponentFinished ? "SOLVED!" : `${Math.round(opponentProgress)}%`}
-                </span>
-              </div>
-              <div className="w-full h-2.5 bg-arena-dark rounded-full overflow-visible border border-arena-border relative">
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {botRemarks.length === 0 && !started && (
+                <p className="text-xs text-arena-muted italic">
+                  CodeBot will comment on your code as you write...
+                </p>
+              )}
+              {botRemarks.map((r) => (
                 <div
-                  className={`h-full rounded-full transition-all duration-200 relative ${
-                    opponentFinished ? "bg-arena-green" : "bg-gradient-to-r from-arena-purple to-arena-blue"
-                  } ${opponentProgress > 10 && !opponentFinished ? "fire-trail" : ""}`}
-                  style={{ width: `${opponentProgress}%` }}
-                />
-              </div>
+                  key={r.id}
+                  className={`text-xs px-3 py-2 border-l-2 animate-slide-in ${
+                    r.mood === "impressed" ? "border-arena-green bg-arena-green/5 text-arena-green" :
+                    r.mood === "worried" ? "border-arena-red bg-arena-red/5 text-arena-red" :
+                    r.mood === "excited" ? "border-arena-green bg-gold-ghost text-foreground" :
+                    r.mood === "snarky" ? "border-arena-purple bg-arena-purple/5 text-arena-purple" :
+                    r.mood === "roast" ? "border-arena-red bg-arena-red/5 text-arena-muted" :
+                    "border-arena-border text-arena-muted"
+                  }`}
+                >
+                  {r.text}
+                </div>
+              ))}
             </div>
-            {opponentFinished && (
-              <p className="text-xs text-arena-muted animate-slide-in">
-                Solved in <span className="text-arena-purple font-bold tabular-nums">{opponentTime}s</span>
-              </p>
-            )}
-            {!started && (
-              <p className="text-xs text-arena-muted mt-2 italic">
-                Opponent starts when you run your first test...
-              </p>
-            )}
           </div>
         </div>
 
@@ -1136,36 +1132,19 @@ export default function ChallengePage() {
                     </div>
                   ))}
 
-                  {/* Victory / Defeat / Tie - inline version */}
-                  {finished && (
+                  {/* Victory - inline version */}
+                  {isVictory && (
                     <div
-                      className={`mt-4 border rounded-xl p-6 text-center animate-scale-in relative overflow-hidden ${
-                        playerWon
-                          ? "border-arena-green/40 bg-arena-green/5"
-                          : playerLost
-                          ? "border-arena-red/40 bg-arena-red/5"
-                          : "border-arena-yellow/40 bg-arena-yellow/5"
-                      }`}
+                      className="mt-4 border border-arena-green/40 bg-arena-green/5 p-6 text-center animate-scale-in relative overflow-hidden"
+                      style={{ borderRadius: "2px" }}
                     >
-                      {/* Glow effect */}
-                      <div className={`absolute inset-0 ${
-                        playerWon ? "victory-overlay" : playerLost ? "defeat-overlay" : "victory-overlay"
-                      }`} />
+                      <div className="absolute inset-0 victory-overlay" />
                       <div className="relative z-10">
-                        <h3
-                          className={`text-2xl font-bold mb-2 ${
-                            playerWon ? "text-arena-green animate-hero-glow" : playerLost ? "text-arena-red" : "text-arena-yellow"
-                          }`}
-                        >
-                          {playerWon ? "YOU WIN!" : tied ? "TIE!" : "OPPONENT WINS!"}
+                        <h3 className="font-display text-2xl font-bold mb-2 text-arena-green animate-hero-glow" style={{ letterSpacing: "-0.02em" }}>
+                          SOLVED!
                         </h3>
                         <p className="text-sm text-arena-muted mb-1">
-                          Your time: <span className="text-arena-green font-bold tabular-nums">{timer}s</span>
-                          {opponentFinished && (
-                            <>
-                              {" "}| Opponent: <span className="text-arena-purple font-bold tabular-nums">{opponentTime}s</span>
-                            </>
-                          )}
+                          Time: <span className="text-arena-green font-bold tabular-nums">{timer}s</span>
                         </p>
                         <p className="text-sm text-arena-muted mb-1">
                           All {results.length} tests passed!
