@@ -1201,7 +1201,7 @@ export const backtrackingChallenges: Challenge[] = [
     examples: [
       "judgePoint24([4,1,8,7]) => true (8*(7-4)/1=24 or (8-4)*(7-1)=24 etc.)",
     ],
-    constraints: ["nums.length === 4", "1 <= nums[i] <= 9"],
+    constraints: ["The input array has exactly 4 elements", "1 <= nums[i] <= 9"],
     functionName: "judgePoint24",
     starterCode: `function judgePoint24(nums) {\n  // Your code here\n}`,
     testCases: [
@@ -1221,7 +1221,7 @@ export const backtrackingChallenges: Challenge[] = [
     difficulty: "14-hard" as Challenge["difficulty"],
     category: "Backtracking",
     description:
-      "Given a chemical formula as a string, return the count of each atom sorted alphabetically. For example, 'Mg(OH)2' means MgO2H2. Return as an object mapping atom names to counts.",
+      "Given a chemical formula as a string, return the count of each atom sorted alphabetically. For example, 'Mg(OH)2' means MgO2H2. Return a mapping of atom names to their counts.",
     examples: [
       'countOfAtoms("H2O") => {H:2, O:1}',
       'countOfAtoms("Mg(OH)2") => {H:2, Mg:1, O:2}',
@@ -1588,7 +1588,7 @@ export const backtrackingChallenges: Challenge[] = [
     difficulty: "18-expert" as Challenge["difficulty"],
     category: "Backtracking",
     description:
-      "Solve the classic SEND+MORE=MONEY puzzle: assign unique digits 0-9 to each letter so that SEND + MORE = MONEY. Return an object mapping each letter to its digit.",
+      "Solve the classic SEND+MORE=MONEY puzzle: assign unique digits 0-9 to each letter so that SEND + MORE = MONEY. Return a mapping of each letter to its digit.",
     examples: [
       'solveSendMoreMoney() => {S:9, E:5, N:6, D:7, M:1, O:0, R:8, Y:2}',
     ],
@@ -1605,7 +1605,7 @@ export const backtrackingChallenges: Challenge[] = [
     difficulty: "18-expert" as Challenge["difficulty"],
     category: "Backtracking",
     description:
-      "Given two addend words and a result word, find a mapping of letters to unique digits such that word1 + word2 = result. No leading zeros. Return the mapping as an object, or null if no solution exists.",
+      "Given two addend words and a result word, find a mapping of letters to unique digits such that word1 + word2 = result. No leading zeros. Return the mapping, or null if no solution exists.",
     examples: [
       'cryptarithmetic("SEND", "MORE", "MONEY") => {S:9,E:5,N:6,D:7,M:1,O:0,R:8,Y:2}',
     ],

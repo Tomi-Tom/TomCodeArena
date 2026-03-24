@@ -2,23 +2,23 @@ import type { Challenge } from "./challenges";
 
 export const functionalChallenges: Challenge[] = [
   // ══════════════════════════════════════════════════════
-  // LEVEL 1-4: Array Method Reimplementations
+  // LEVEL 1-4: Array Function Reimplementations
   // ══════════════════════════════════════════════════════
 
   // ── Level 1 ──
   {
     id: "fn-map",
-    title: "Implement Array.map",
+    title: "Implement Map",
     difficulty: "1-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.map. Given an array and a callback function, return a new array where each element is the result of calling the callback on the corresponding element of the input array. The callback receives (element, index, array).",
+      "Implement a map function. Given an array and a transformation function, return a new array where each element is the result of applying the transformation to the corresponding element of the input array. The transformation function receives (element, index, array).",
     examples: [
       "myMap([1,2,3], x => x * 2) => [2,4,6]",
       "myMap(['a','b'], (el, i) => el + i) => ['a0','b1']",
     ],
     constraints: [
-      "Do not use Array.prototype.map",
+      "Do not use any built-in map function",
       "Return a new array, do not mutate the original",
     ],
     functionName: "myMap",
@@ -39,17 +39,17 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-filter",
-    title: "Implement Array.filter",
+    title: "Implement Filter",
     difficulty: "1-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.filter. Given an array and a predicate function, return a new array containing only elements for which the predicate returns true.",
+      "Implement a filter function. Given an array and a predicate function, return a new array containing only elements for which the predicate returns true.",
     examples: [
       "myFilter([1,2,3,4], x => x % 2 === 0) => [2,4]",
       "myFilter([10,15,20], x => x > 12) => [15,20]",
     ],
     constraints: [
-      "Do not use Array.prototype.filter",
+      "Do not use any built-in filter function",
       "Return a new array",
     ],
     functionName: "myFilter",
@@ -73,16 +73,16 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-foreach",
-    title: "Implement Array.forEach",
+    title: "Implement ForEach",
     difficulty: "1-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.forEach. Given an array and a callback, call the callback for each element. The callback receives (element, index, array). Return undefined.",
+      "Implement a forEach function. Given an array and a callback, call the callback for each element. The callback receives (element, index, array). Return nothing (undefined).",
     examples: [
       "let sum = 0; myForEach([1,2,3], x => sum += x); sum => 6",
     ],
     constraints: [
-      "Do not use Array.prototype.forEach",
+      "Do not use any built-in forEach function",
       "Must return undefined",
     ],
     functionName: "myForEach",
@@ -104,17 +104,17 @@ export const functionalChallenges: Challenge[] = [
   // ── Level 2 ──
   {
     id: "fn-reduce",
-    title: "Implement Array.reduce",
+    title: "Implement Reduce",
     difficulty: "2-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.reduce. Given an array, a reducer function, and an optional initial value, reduce the array to a single value. The reducer receives (accumulator, currentValue, index, array). If no initial value is provided, use the first element.",
+      "Implement a reduce (fold) function. Given an array, a reducer function, and an optional initial value, reduce the array to a single value. The reducer receives (accumulator, currentValue, index, array). If no initial value is provided, use the first element.",
     examples: [
       "myReduce([1,2,3], (acc, x) => acc + x, 0) => 6",
       "myReduce([1,2,3], (acc, x) => acc + x) => 6",
     ],
     constraints: [
-      "Do not use Array.prototype.reduce",
+      "Do not use any built-in reduce function",
       "Handle the case with and without initial value",
     ],
     functionName: "myReduce",
@@ -136,16 +136,16 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-find",
-    title: "Implement Array.find",
+    title: "Implement Find",
     difficulty: "2-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.find. Given an array and a predicate, return the first element for which the predicate returns true. Return undefined if no element matches.",
+      "Implement a find function. Given an array and a predicate, return the first element for which the predicate returns true. Return undefined if no element matches.",
     examples: [
       "myFind([1,2,3,4], x => x > 2) => 3",
       "myFind([1,2,3], x => x > 10) => undefined",
     ],
-    constraints: ["Do not use Array.prototype.find"],
+    constraints: ["Do not use any built-in find function"],
     functionName: "myFind",
     starterCode: `function myFind(arr, predicate) {\n  // Your code here\n}`,
     testCases: [
@@ -163,16 +163,16 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-some",
-    title: "Implement Array.some",
+    title: "Implement Some (Any)",
     difficulty: "2-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.some. Return true if at least one element in the array passes the predicate test. Return false for an empty array.",
+      "Implement a some (also known as any) function. Return true if at least one element in the array passes the predicate test. Return false for an empty array.",
     examples: [
       "mySome([1,2,3], x => x > 2) => true",
       "mySome([1,2,3], x => x > 5) => false",
     ],
-    constraints: ["Do not use Array.prototype.some"],
+    constraints: ["Do not use any built-in some/any function"],
     functionName: "mySome",
     starterCode: `function mySome(arr, predicate) {\n  // Your code here\n}`,
     testCases: [
@@ -192,16 +192,16 @@ export const functionalChallenges: Challenge[] = [
   // ── Level 3 ──
   {
     id: "fn-every",
-    title: "Implement Array.every",
+    title: "Implement Every (All)",
     difficulty: "3-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.every. Return true if all elements pass the predicate test. Return true for an empty array.",
+      "Implement an every (also known as all) function. Return true if all elements in the array pass the predicate test. Return true for an empty array.",
     examples: [
       "myEvery([2,4,6], x => x % 2 === 0) => true",
       "myEvery([2,3,6], x => x % 2 === 0) => false",
     ],
-    constraints: ["Do not use Array.prototype.every"],
+    constraints: ["Do not use any built-in every/all function"],
     functionName: "myEvery",
     starterCode: `function myEvery(arr, predicate) {\n  // Your code here\n}`,
     testCases: [
@@ -219,17 +219,17 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-flat",
-    title: "Implement Array.flat",
+    title: "Implement Flatten",
     difficulty: "3-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.flat. Given an array and an optional depth (default 1), flatten the array up to that depth.",
+      "Implement a flatten function. Given a nested array and an optional depth (default 1), flatten the array up to that depth.",
     examples: [
       "myFlat([1,[2,[3]]], 1) => [1,2,[3]]",
       "myFlat([1,[2,[3]]], Infinity) => [1,2,3]",
     ],
     constraints: [
-      "Do not use Array.prototype.flat",
+      "Do not use any built-in flatten function",
       "Default depth is 1",
     ],
     functionName: "myFlat",
@@ -255,16 +255,16 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-findindex",
-    title: "Implement Array.findIndex",
+    title: "Implement Find Index",
     difficulty: "3-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.findIndex. Return the index of the first element that satisfies the predicate, or -1 if none is found.",
+      "Implement a findIndex function. Return the index of the first element in the array that satisfies the predicate, or -1 if none is found.",
     examples: [
       "myFindIndex([1,2,3], x => x === 2) => 1",
       "myFindIndex([1,2,3], x => x === 5) => -1",
     ],
-    constraints: ["Do not use Array.prototype.findIndex"],
+    constraints: ["Do not use any built-in findIndex function"],
     functionName: "myFindIndex",
     starterCode: `function myFindIndex(arr, predicate) {\n  // Your code here\n}`,
     testCases: [
@@ -284,16 +284,16 @@ export const functionalChallenges: Challenge[] = [
   // ── Level 4 ──
   {
     id: "fn-flatmap",
-    title: "Implement Array.flatMap",
+    title: "Implement FlatMap",
     difficulty: "4-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.flatMap. It maps each element using the callback, then flattens the result by one level.",
+      "Implement a flatMap function. It maps each element using the callback, then flattens the result by one level.",
     examples: [
       "myFlatMap([1,2,3], x => [x, x*2]) => [1,2,2,4,3,6]",
       "myFlatMap(['hello world'], s => s.split(' ')) => ['hello','world']",
     ],
-    constraints: ["Do not use Array.prototype.flatMap or Array.prototype.flat"],
+    constraints: ["Do not use any built-in flatMap or flatten function"],
     functionName: "myFlatMap",
     starterCode: `function myFlatMap(arr, callback) {\n  // Your code here\n}`,
     testCases: [
@@ -317,16 +317,16 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-includes",
-    title: "Implement Array.includes",
+    title: "Implement Includes (Contains)",
     difficulty: "4-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.includes. Return true if the array contains the given value. Support an optional fromIndex parameter. Handle NaN correctly (NaN should equal NaN).",
+      "Implement an includes (contains) function. Return true if the array contains the given value. Support an optional fromIndex parameter. Handle NaN correctly (NaN should equal NaN).",
     examples: [
       "myIncludes([1,2,3], 2) => true",
       "myIncludes([1,NaN,3], NaN) => true",
     ],
-    constraints: ["Do not use Array.prototype.includes", "Use SameValueZero comparison (NaN === NaN)"],
+    constraints: ["Do not use any built-in includes/contains function", "NaN should be considered equal to NaN"],
     functionName: "myIncludes",
     starterCode: `function myIncludes(arr, value, fromIndex) {\n  // Your code here\n}`,
     testCases: [
@@ -345,15 +345,15 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-reduceright",
-    title: "Implement Array.reduceRight",
+    title: "Implement Reduce Right (Fold Right)",
     difficulty: "4-beginner",
     category: "Functional JS",
     description:
-      "Implement your own version of Array.reduceRight. It works like reduce but processes elements from right to left.",
+      "Implement a reduceRight (fold-right) function. It works like reduce but processes elements from right to left.",
     examples: [
       "myReduceRight([[1,2],[3,4],[5,6]], (acc, x) => acc.concat(x), []) => [5,6,3,4,1,2]",
     ],
-    constraints: ["Do not use Array.prototype.reduceRight"],
+    constraints: ["Do not use any built-in reduceRight/foldRight function"],
     functionName: "myReduceRight",
     starterCode: `function myReduceRight(arr, reducer, initialValue) {\n  // Your code here\n}`,
     testCases: [
@@ -494,11 +494,11 @@ export const functionalChallenges: Challenge[] = [
     difficulty: "7-intermediate",
     category: "Functional JS",
     description:
-      "Implement a memoize function that caches the results of function calls. When called again with the same arguments, return the cached result instead of recomputing. Use JSON.stringify for cache keys.",
+      "Implement a memoize function that caches the results of function calls. When called again with the same arguments, return the cached result instead of recomputing. Use a string serialization of the arguments as cache keys.",
     examples: [
       "const memoAdd = memoize((a,b) => a+b); memoAdd(1,2) => 3 (computed); memoAdd(1,2) => 3 (cached)",
     ],
-    constraints: ["Use a cache (Map or object)", "Key by JSON.stringify of arguments"],
+    constraints: ["Use a cache (dictionary or hash map)", "Key by serialized arguments"],
     functionName: "memoize",
     starterCode: `function memoize(fn) {\n  // Your code here\n}`,
     testCases: [
@@ -561,7 +561,7 @@ export const functionalChallenges: Challenge[] = [
     examples: [
       "const debounced = debounce(fn, 300); debounced(); // waits 300ms then calls fn",
     ],
-    constraints: ["Use setTimeout/clearTimeout", "Support cancel method"],
+    constraints: ["Use a timer mechanism to delay execution", "Support cancel method"],
     functionName: "debounce",
     starterCode: `function debounce(fn, delay) {\n  // Return { call: debouncedFn, cancel: cancelFn }\n}`,
     testCases: [
@@ -621,16 +621,16 @@ export const functionalChallenges: Challenge[] = [
   // ── Level 9 ──
   {
     id: "fn-promise-all",
-    title: "Implement Promise.all",
+    title: "Implement Promise All",
     difficulty: "9-advanced",
     category: "Functional JS",
     description:
-      "Implement your own version of Promise.all. Given an array of promises (or values), return a promise that resolves with an array of all resolved values (in order), or rejects with the first rejection reason.",
+      "Implement a 'promise all' function. Given an array of asynchronous tasks (or plain values), return a single asynchronous result that resolves with an array of all resolved values (in order), or rejects with the first rejection reason.",
     examples: [
-      "promiseAll([Promise.resolve(1), Promise.resolve(2)]).then(v => v) => [1,2]",
-      "promiseAll([Promise.resolve(1), Promise.reject('err')]).catch(e => e) => 'err'",
+      "promiseAll([resolve(1), resolve(2)]) => [1,2]",
+      "promiseAll([resolve(1), reject('err')]) => rejects with 'err'",
     ],
-    constraints: ["Handle non-promise values", "Preserve order of results"],
+    constraints: ["Handle non-async plain values", "Preserve order of results"],
     functionName: "promiseAll",
     starterCode: `function promiseAll(promises) {\n  // Your code here\n}`,
     testCases: [
@@ -657,15 +657,15 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-promise-race",
-    title: "Implement Promise.race",
+    title: "Implement Promise Race",
     difficulty: "9-advanced",
     category: "Functional JS",
     description:
-      "Implement your own version of Promise.race. Return a promise that resolves or rejects as soon as any of the input promises resolves or rejects.",
+      "Implement a 'promise race' function. Return an asynchronous result that resolves or rejects as soon as any of the input async tasks resolves or rejects.",
     examples: [
-      "promiseRace([slowPromise, fastPromise]).then(v => v) => fastValue",
+      "promiseRace([slowTask, fastTask]) => resolves with fastTask's value",
     ],
-    constraints: ["First settled promise wins", "Handle both resolve and reject"],
+    constraints: ["First settled task wins", "Handle both resolve and reject"],
     functionName: "promiseRace",
     starterCode: `function promiseRace(promises) {\n  // Your code here\n}`,
     testCases: [
@@ -686,13 +686,13 @@ export const functionalChallenges: Challenge[] = [
   // ── Level 10 ──
   {
     id: "fn-promise-any",
-    title: "Implement Promise.any",
+    title: "Implement Promise Any",
     difficulty: "10-advanced",
     category: "Functional JS",
     description:
-      "Implement your own version of Promise.any. Return a promise that resolves as soon as any promise resolves. If all reject, reject with an AggregateError containing all rejection reasons.",
+      "Implement a 'promise any' function. Return an asynchronous result that resolves as soon as any input task resolves. If all tasks reject, reject with an aggregate error containing all rejection reasons.",
     examples: [
-      "promiseAny([reject(1), resolve(2), reject(3)]).then(v => v) => 2",
+      "promiseAny([reject(1), resolve(2), reject(3)]) => 2",
     ],
     constraints: ["Resolve with first fulfilled value", "Reject with all errors if all fail"],
     functionName: "promiseAny",
@@ -722,11 +722,11 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-promise-allsettled",
-    title: "Implement Promise.allSettled",
+    title: "Implement Promise AllSettled",
     difficulty: "10-advanced",
     category: "Functional JS",
     description:
-      "Implement your own version of Promise.allSettled. Return a promise that resolves with an array of result objects, each with status 'fulfilled' or 'rejected' and either a value or reason property.",
+      "Implement a 'promise allSettled' function. Return an asynchronous result that resolves with an array of outcome objects, each with status 'fulfilled' or 'rejected' and either a value or reason property. This never rejects.",
     examples: [
       "promiseAllSettled([resolve(1), reject('err')]) => [{status:'fulfilled',value:1},{status:'rejected',reason:'err'}]",
     ],
@@ -771,7 +771,7 @@ export const functionalChallenges: Challenge[] = [
     examples: [
       "const obj = {a: {b: 1}}; const clone = deepClone(obj); clone.a.b = 2; obj.a.b => 1",
     ],
-    constraints: ["Handle nested objects and arrays", "Handle Date, RegExp, null, undefined", "Do not use structuredClone or JSON methods"],
+    constraints: ["Handle nested objects and arrays", "Handle Date, RegExp, null, undefined", "Do not use any built-in deep copy or serialization methods"],
     functionName: "deepClone",
     starterCode: `function deepClone(value) {\n  // Your code here\n}`,
     testCases: [
@@ -830,16 +830,16 @@ export const functionalChallenges: Challenge[] = [
   // ── Level 12 ──
   {
     id: "fn-json-stringify",
-    title: "Implement JSON.stringify",
+    title: "Implement JSON Serializer",
     difficulty: "12-advanced",
     category: "Functional JS",
     description:
-      "Implement your own version of JSON.stringify. Handle strings, numbers, booleans, null, arrays, and plain objects. Ignore undefined, functions, and symbols.",
+      "Implement a JSON serializer function. Given a value, produce its JSON string representation. Handle strings, numbers, booleans, null, arrays, and plain objects. Ignore undefined, functions, and symbols.",
     examples: [
       'myStringify({a: 1, b: "hello"}) => \'{"a":1,"b":"hello"}\'',
       "myStringify([1, 2, 3]) => '[1,2,3]'",
     ],
-    constraints: ["Do not use JSON.stringify", "Handle nested structures", "Ignore undefined and function values in objects"],
+    constraints: ["Do not use any built-in JSON serialization", "Handle nested structures", "Ignore undefined and function values in objects"],
     functionName: "myStringify",
     starterCode: `function myStringify(value) {\n  // Your code here\n}`,
     testCases: [
@@ -880,7 +880,7 @@ export const functionalChallenges: Challenge[] = [
     description:
       "Implement an EventEmitter class/factory with on(event, listener), off(event, listener), emit(event, ...args), and once(event, listener) methods. 'on' registers a listener, 'off' removes it, 'emit' calls all listeners for an event, 'once' registers a listener that fires only once.",
     examples: [
-      "const emitter = createEmitter(); emitter.on('data', x => console.log(x)); emitter.emit('data', 42); // logs 42",
+      "const emitter = createEmitter(); emitter.on('data', x => print(x)); emitter.emit('data', 42); // outputs 42",
     ],
     constraints: ["Support multiple listeners per event", "once listener auto-removes after first call"],
     functionName: "createEmitter",
@@ -919,21 +919,21 @@ export const functionalChallenges: Challenge[] = [
   },
 
   // ══════════════════════════════════════════════════════
-  // LEVEL 13-16: JS Internals & OOP Patterns
+  // LEVEL 13-16: Language Internals & OOP Patterns
   // ══════════════════════════════════════════════════════
 
   // ── Level 13 ──
   {
     id: "fn-bind",
-    title: "Implement Function.bind",
+    title: "Implement Bind",
     difficulty: "13-expert",
     category: "Functional JS",
     description:
-      "Implement your own version of Function.prototype.bind. Given a function, a context (thisArg), and optional initial arguments, return a new function that, when called, has its 'this' set to the provided context, with initial arguments prepended.",
+      "Implement a bind function. Given a function, a context object, and optional initial arguments, return a new function that, when called, executes the original function with the given context and with the initial arguments prepended to any new arguments.",
     examples: [
       "const greet = function(greeting) { return greeting + ' ' + this.name; }; const bound = myBind(greet, {name:'Alice'}, 'Hello'); bound() => 'Hello Alice'",
     ],
-    constraints: ["Do not use Function.prototype.bind", "Support partial application"],
+    constraints: ["Do not use any built-in bind function", "Support partial application"],
     functionName: "myBind",
     starterCode: `function myBind(fn, context, ...args) {\n  // Your code here\n}`,
     testCases: [
@@ -950,15 +950,15 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-call",
-    title: "Implement Function.call",
+    title: "Implement Call",
     difficulty: "13-expert",
     category: "Functional JS",
     description:
-      "Implement your own version of Function.prototype.call. Given a function, a context, and arguments, invoke the function with the given context as 'this'. Do not use Function.prototype.call, apply, or bind.",
+      "Implement a call function. Given a function, a context object, and arguments, invoke the function with the given context and arguments. Do not use any built-in call, apply, or bind functions.",
     examples: [
       "myCall(function(b){return this.a+b}, {a:1}, 2) => 3",
     ],
-    constraints: ["Do not use call, apply, or bind", "Temporarily attach function to context object"],
+    constraints: ["Do not use any built-in call, apply, or bind functions", "Temporarily attach function to context object"],
     functionName: "myCall",
     starterCode: `function myCall(fn, context, ...args) {\n  // Your code here\n}`,
     testCases: [
@@ -980,15 +980,15 @@ export const functionalChallenges: Challenge[] = [
   // ── Level 14 ──
   {
     id: "fn-apply",
-    title: "Implement Function.apply",
+    title: "Implement Apply",
     difficulty: "14-expert",
     category: "Functional JS",
     description:
-      "Implement your own version of Function.prototype.apply. Given a function, a context, and an array of arguments, invoke the function with the context and spread arguments.",
+      "Implement an apply function. Given a function, a context object, and an array of arguments, invoke the function with the given context and the arguments unpacked from the array.",
     examples: [
       "myApply(Math.max, null, [1,2,3]) => 3",
     ],
-    constraints: ["Do not use apply, call, or bind", "Arguments come as an array"],
+    constraints: ["Do not use any built-in apply, call, or bind functions", "Arguments come as an array"],
     functionName: "myApply",
     starterCode: `function myApply(fn, context, argsArray) {\n  // Your code here\n}`,
     testCases: [
@@ -1008,11 +1008,11 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-new",
-    title: "Implement the new Keyword",
+    title: "Implement Object Construction",
     difficulty: "14-expert",
     category: "Functional JS",
     description:
-      "Implement your own version of the 'new' keyword. Given a constructor function and arguments, create a new object, set its prototype, call the constructor with the new object as 'this', and return the object (or the constructor's return value if it's an object).",
+      "Implement an object construction function. Given a constructor function and arguments, create a new object, set up its prototype chain, call the constructor with the new object as context, and return the object (or the constructor's return value if it is an object).",
     examples: [
       "function Person(name) { this.name = name; } const p = myNew(Person, 'Alice'); p.name => 'Alice'",
     ],
@@ -1035,16 +1035,16 @@ export const functionalChallenges: Challenge[] = [
   // ── Level 15 ──
   {
     id: "fn-instanceof",
-    title: "Implement instanceof",
+    title: "Implement Instance Check",
     difficulty: "15-expert",
     category: "Functional JS",
     description:
-      "Implement your own version of the 'instanceof' operator. Check whether an object's prototype chain contains the prototype property of a constructor.",
+      "Implement an instance-checking function. Determine whether an object is an instance of a given constructor by walking the object's prototype chain.",
     examples: [
       "myInstanceOf([], Array) => true",
       "myInstanceOf({}, Array) => false",
     ],
-    constraints: ["Do not use instanceof operator", "Walk the prototype chain"],
+    constraints: ["Do not use any built-in instance-check operator", "Walk the prototype chain"],
     functionName: "myInstanceOf",
     starterCode: `function myInstanceOf(obj, Constructor) {\n  // Your code here\n}`,
     testCases: [
@@ -1066,15 +1066,15 @@ export const functionalChallenges: Challenge[] = [
   },
   {
     id: "fn-object-create",
-    title: "Implement Object.create",
+    title: "Implement Prototypal Object Creation",
     difficulty: "15-expert",
     category: "Functional JS",
     description:
-      "Implement your own version of Object.create. Create a new object with the specified prototype. Optionally support a properties descriptor object (second argument with value properties only).",
+      "Implement an object creation function that creates a new object with a specified prototype. Optionally support a properties descriptor object (second argument with value properties only).",
     examples: [
       "const parent = {greet(){return 'hi'}}; const child = myObjectCreate(parent); child.greet() => 'hi'",
     ],
-    constraints: ["Do not use Object.create", "Set up prototype chain correctly"],
+    constraints: ["Do not use any built-in prototypal creation function", "Set up prototype chain correctly"],
     functionName: "myObjectCreate",
     starterCode: `function myObjectCreate(proto, propertiesObject) {\n  // Your code here\n}`,
     testCases: [
@@ -1103,11 +1103,11 @@ export const functionalChallenges: Challenge[] = [
     difficulty: "16-expert",
     category: "Functional JS",
     description:
-      "Create a function that wraps an object with validation logic using the Proxy API. The proxy should: (1) throw an error when setting a property to a value of a different type than the original, (2) throw when accessing a non-existent property, (3) log all property accesses. Return an object with the proxy and an accessLog array.",
+      "Create a function that wraps an object with validation logic using a proxy/interceptor pattern. The wrapper should: (1) throw an error when setting a property to a value of a different type than the original, (2) throw when accessing a non-existent property, (3) log all property accesses. Return an object with the proxy and an accessLog array.",
     examples: [
       "const {proxy} = createValidatedProxy({name:'Alice',age:30}); proxy.name = 'Bob'; // ok; proxy.age = 'old'; // throws TypeError",
     ],
-    constraints: ["Use Proxy and handler traps", "Validate types on set", "Track access log"],
+    constraints: ["Use a proxy/interceptor pattern", "Validate types on set", "Track access log"],
     functionName: "createValidatedProxy",
     starterCode: `function createValidatedProxy(target) {\n  // Return { proxy, accessLog }\n}`,
     testCases: [
@@ -1144,7 +1144,7 @@ export const functionalChallenges: Challenge[] = [
     description:
       "Implement a simple Observable. createObservable(subscribeFn) returns an object with a subscribe(observer) method. The observer has next, error, and complete callbacks. The subscribeFn receives the observer. subscribe returns an object with an unsubscribe method.",
     examples: [
-      "const obs = createObservable(observer => { observer.next(1); observer.next(2); observer.complete(); }); obs.subscribe({next: v => console.log(v)}); // logs 1, 2",
+      "const obs = createObservable(observer => { observer.next(1); observer.next(2); observer.complete(); }); obs.subscribe({next: v => print(v)}); // outputs 1, 2",
     ],
     constraints: ["Support next, error, complete", "unsubscribe prevents further notifications"],
     functionName: "createObservable",
@@ -1182,11 +1182,11 @@ export const functionalChallenges: Challenge[] = [
     difficulty: "17-master",
     category: "Functional JS",
     description:
-      "Implement a function that simulates async/await using generators. Given a generator function that yields promises, automatically resolve each yielded promise and pass the result back into the generator, returning a promise that resolves with the final return value.",
+      "Implement a coroutine runner that simulates async/await using generators. Given a generator function that yields asynchronous tasks, automatically resolve each yielded task and pass the result back into the generator, returning an asynchronous result with the final return value.",
     examples: [
       "asyncRun(function*() { const a = yield Promise.resolve(1); const b = yield Promise.resolve(2); return a + b; }).then(v => v) => 3",
     ],
-    constraints: ["Use generators to simulate async/await", "Handle rejected promises"],
+    constraints: ["Use generators to simulate async/await", "Handle rejected (failed) tasks"],
     functionName: "asyncRun",
     starterCode: `function asyncRun(generatorFn) {\n  // Your code here\n}`,
     testCases: [
@@ -1302,11 +1302,11 @@ function rangeTake(start, end, step, n) {
   },
   {
     id: "fn-vdom-diff",
-    title: "Implement Virtual DOM Diff",
+    title: "Implement Tree Diff",
     difficulty: "18-master",
     category: "Functional JS",
     description:
-      "Implement a function that diffs two virtual DOM trees and returns a list of patches. A virtual node is {tag, props, children}. Patches can be: REPLACE (different tag), UPDATE_PROPS (same tag, different props), ADD (new child), REMOVE (removed child). Return the array of patch operations.",
+      "Implement a function that diffs two tree structures and returns a list of patches. A node is {tag, props, children}. Patches can be: REPLACE (different tag), UPDATE_PROPS (same tag, different props), ADD (new child), REMOVE (removed child). Return the array of patch operations.",
     examples: [
       "diff({tag:'div',props:{},children:[]}, {tag:'span',props:{},children:[]}) => [{type:'REPLACE',node:{tag:'span',...}}]",
     ],
@@ -1356,7 +1356,7 @@ function rangeTake(start, end, step, n) {
     description:
       "Implement a simple dependency injection container. It should support: register(name, factory, dependencies) to register a service, resolve(name) to create/get a service instance (auto-resolving dependencies), and singleton(name, factory, dependencies) to register a singleton. Factory functions receive their resolved dependencies as arguments.",
     examples: [
-      "const di = createContainer(); di.register('logger', () => ({log: console.log})); di.register('app', (logger) => ({start(){logger.log('started')}}), ['logger']); di.resolve('app').start();",
+      "const di = createContainer(); di.register('logger', () => ({log: print})); di.register('app', (logger) => ({start(){logger.log('started')}}), ['logger']); di.resolve('app').start();",
     ],
     constraints: ["Auto-resolve dependency chains", "Singletons return same instance", "Throw on circular dependencies"],
     functionName: "createContainer",
@@ -1393,11 +1393,11 @@ function rangeTake(start, end, step, n) {
   },
   {
     id: "fn-middleware",
-    title: "Implement Middleware Pipeline (Express-like)",
+    title: "Implement Middleware Pipeline",
     difficulty: "19-impossible",
     category: "Functional JS",
     description:
-      "Implement an Express-like middleware pipeline. createApp() returns an object with use(middleware) and handle(req, res). Each middleware is a function(req, res, next). Calling next() passes control to the next middleware. If next is not called, the chain stops. Support error-handling middleware with 4 params: (err, req, res, next).",
+      "Implement a middleware pipeline. createApp() returns an object with use(middleware) and handle(req, res). Each middleware is a function(req, res, next). Calling next() passes control to the next middleware. If next is not called, the chain stops. Support error-handling middleware with 4 params: (err, req, res, next).",
     examples: [
       "const app = createApp(); app.use((req,res,next) => { req.count=1; next(); }); app.use((req,res,next) => { res.body = req.count; }); const res = {}; app.handle({}, res); res.body => 1",
     ],
@@ -1491,7 +1491,7 @@ function rangeTake(start, end, step, n) {
     difficulty: "20-impossible",
     category: "Functional JS",
     description:
-      "Implement a pattern matching function similar to Rust/Haskell match expressions. match(value).with(pattern, handler).with(pattern, handler).otherwise(defaultHandler).run() should test value against each pattern and call the first matching handler. Patterns can be: exact values, type strings ('number', 'string'), predicate functions, objects (structural matching), or arrays.",
+      "Implement a pattern matching function. match(value).with(pattern, handler).with(pattern, handler).otherwise(defaultHandler).run() should test value against each pattern and call the first matching handler. Patterns can be: exact values, type strings ('number', 'string'), predicate functions, objects (structural matching), or arrays.",
     examples: [
       "match(42).with(42, v => 'exact').otherwise(v => 'other').run() => 'exact'",
       "match({type:'add',a:1,b:2}).with({type:'add'}, v => v.a+v.b).run() => 3",
@@ -1970,7 +1970,7 @@ function rangeTake(start, end, step, n) {
   },
   {
     id: "fn-json-parse",
-    title: "Implement Simple JSON.parse",
+    title: "Implement JSON Parser",
     difficulty: "13-expert",
     category: "Functional JS",
     description:
@@ -1979,7 +1979,7 @@ function rangeTake(start, end, step, n) {
       'myParse(\'{"a":1,"b":"hello"}\') => {a: 1, b: "hello"}',
       "myParse('[1,2,3]') => [1,2,3]",
     ],
-    constraints: ["Do not use JSON.parse", "Handle nested structures", "Support strings, numbers, booleans, null, arrays, objects"],
+    constraints: ["Do not use any built-in JSON parsing function", "Handle nested structures", "Support strings, numbers, booleans, null, arrays, objects"],
     functionName: "myParse",
     starterCode: `function myParse(jsonStr) {\n  // Your code here\n}`,
     testCases: [
@@ -2273,9 +2273,9 @@ function rangeTake(start, end, step, n) {
     difficulty: "16-expert",
     category: "Functional JS",
     description:
-      "Implement a reactive signal system similar to SolidJS signals. createSignal(initialValue) returns [getter, setter]. createEffect(fn) runs fn whenever any signal it reads changes. createMemo(fn) creates a derived signal that caches its value.",
+      "Implement a reactive signal system. createSignal(initialValue) returns [getter, setter]. createEffect(fn) runs fn whenever any signal it reads changes. createMemo(fn) creates a derived signal that caches its value.",
     examples: [
-      "const [count, setCount] = createSignal(0); createEffect(() => console.log(count())); setCount(1); // logs 1",
+      "const [count, setCount] = createSignal(0); createEffect(() => print(count())); setCount(1); // outputs 1",
     ],
     constraints: ["Effects auto-track dependencies", "Memo caches derived values", "Updates propagate automatically"],
     functionName: "signalSystem",
@@ -2423,7 +2423,7 @@ function rangeTake(start, end, step, n) {
     description:
       "Implement a `tap` function that takes a value and a side-effect function, calls the function with the value, then returns the value unchanged. Useful for debugging pipelines.",
     examples: [
-      "tap(5, console.log) => 5 (and logs 5)",
+      "tap(5, print) => 5 (and outputs 5)",
       "tap('hello', x => {}) => 'hello'",
     ],
     constraints: [
@@ -2924,7 +2924,7 @@ function rangeTake(start, end, step, n) {
       "chain(x => x > 2 ? [x] : [], [1, 2, 3, 4]) => [3, 4]",
     ],
     constraints: [
-      "Do not use Array.prototype.flatMap",
+      "Do not use any built-in flatMap function",
       "fn must return an array",
       "Flatten by exactly one level",
     ],

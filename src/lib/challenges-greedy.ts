@@ -1490,7 +1490,7 @@ export const greedyChallenges: Challenge[] = [
     difficulty: "16-master",
     category: "Greedy",
     description:
-      "You want to form target using stamp. Initially you have a string of '?' characters of length target. In each turn, place the stamp over the sequence and replace every letter with the corresponding stamp letter. Return the sequence of stamp positions (in reverse order), or empty array if impossible. Maximum 10 * target.length turns.",
+      "You want to form target using stamp. Initially you have a string of '?' characters the same length as target. In each turn, place the stamp over the sequence and replace every letter with the corresponding stamp letter. Return the sequence of stamp positions (in reverse order), or empty array if impossible. Maximum 10 * len(target) turns.",
     examples: [
       'stampSequence("abc", "ababc") => [0,2]',
     ],

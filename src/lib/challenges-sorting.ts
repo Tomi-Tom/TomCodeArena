@@ -362,7 +362,7 @@ export const sortingChallenges: Challenge[] = [
       "findPeak([1, 2, 3, 1]) => 2",
       "findPeak([1, 2, 1, 3, 5, 6, 4]) => 1 or 5",
     ],
-    constraints: ["1 <= arr.length <= 10000", "No two adjacent elements are equal", "arr[-1] = arr[n] = -Infinity"],
+    constraints: ["1 <= arr.length <= 10000", "No two adjacent elements are equal", "Boundary elements are treated as negative infinity"],
     functionName: "findPeak",
     starterCode: `function findPeak(arr) {\n  // Return index of any peak element\n}`,
     testCases: [
@@ -1212,7 +1212,7 @@ export const sortingChallenges: Challenge[] = [
     difficulty: "hard",
     category: "Sorting & Searching",
     description:
-      "[Level 18-expert] Implement bitonic sort, a parallel-friendly sorting network algorithm. The array size must be padded to the next power of 2 if needed (use Infinity as padding, then remove). Return the sorted array.",
+      "[Level 18-expert] Implement bitonic sort, a parallel-friendly sorting network algorithm. The array size must be padded to the next power of 2 if needed (use positive infinity as padding, then remove). Return the sorted array.",
     examples: [
       "bitonicSort([3, 7, 4, 8, 6, 2, 1, 5]) => [1, 2, 3, 4, 5, 6, 7, 8]",
     ],
@@ -1281,7 +1281,7 @@ export const sortingChallenges: Challenge[] = [
     description:
       "[Level 19-impossible] Simulate a wavelet tree for range frequency queries. Given an array arr and queries [l, r, k], return how many elements in arr[l..r] (inclusive) are less than or equal to k. Implement buildWaveletTree(arr) that returns a function query(l, r, k).",
     examples: [
-      "const wt = buildWaveletTree([3, 1, 4, 1, 5, 9]); wt(0, 3, 3) => 3 (elements 3,1,1 are <= 3)",
+      "wt = buildWaveletTree([3, 1, 4, 1, 5, 9]); wt(0, 3, 3) => 3 (elements 3,1,1 are <= 3)",
     ],
     constraints: ["1 <= arr.length <= 10000", "0 <= l <= r < arr.length"],
     functionName: "buildWaveletTree",
@@ -1391,7 +1391,7 @@ export const sortingChallenges: Challenge[] = [
     difficulty: "hard",
     category: "Sorting & Searching",
     description:
-      "[Level 16-hard] Implement tournament sort using a tournament tree (binary tree of comparisons). Build a tournament bracket, extract the winner (minimum), replace with Infinity, replay the tournament. Return the sorted array.",
+      "[Level 16-hard] Implement tournament sort using a tournament tree (binary tree of comparisons). Build a tournament bracket, extract the winner (minimum), replace with positive infinity, replay the tournament. Return the sorted array.",
     examples: [
       "tournamentSort([5, 3, 8, 1, 9, 2]) => [1, 2, 3, 5, 8, 9]",
     ],

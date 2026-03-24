@@ -355,7 +355,7 @@ export const treeChallenges: Challenge[] = [
       "sortedArrayToBST([-10,-3,0,5,9]) => [0,-10,5,null,-3,null,9]",
       "sortedArrayToBST([1,3]) => [1,null,3]",
     ],
-    constraints: ["1 <= nums.length <= 10000", "Array is sorted in ascending order"],
+    constraints: ["1 <= length of input array <= 10000", "Array is sorted in ascending order"],
     functionName: "sortedArrayToBST",
     starterCode: `function sortedArrayToBST(nums) {\n  // Return a height-balanced BST as BFS level-order array\n}`,
     testCases: [
@@ -801,7 +801,7 @@ export const treeChallenges: Challenge[] = [
     examples: [
       `trieOps([['insert','apple'],['search','apple'],['search','app'],['startsWith','app'],['insert','app'],['search','app']]) => [true,false,true,true]`,
     ],
-    constraints: ["1 <= word.length <= 2000", "Words consist of lowercase letters"],
+    constraints: ["1 <= length of each word <= 2000", "Words consist of lowercase letters"],
     functionName: "trieOps",
     starterCode: `function trieOps(operations) {\n  // Implement trie and process operations\n  // Return results of 'search' and 'startsWith' operations\n}`,
     testCases: [
@@ -1903,7 +1903,7 @@ export const treeChallenges: Challenge[] = [
     examples: [
       "pathSumIV([113,215,221]) => 12",
     ],
-    constraints: ["1 <= encoded.length <= 15", "Each element is a 3-digit integer"],
+    constraints: ["1 <= number of encoded elements <= 15", "Each element is a 3-digit integer"],
     functionName: "pathSumIV",
     starterCode: `function pathSumIV(encoded) {\n  // Decode tree, compute sum of root-to-leaf paths\n}`,
     testCases: [

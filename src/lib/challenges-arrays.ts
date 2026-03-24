@@ -28,7 +28,7 @@ export const arrayChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Arrays",
     description:
-      "Write a function that returns the maximum value in an array of numbers. Return -Infinity for an empty array.",
+      "Write a function that returns the maximum value in an array of numbers. Return negative infinity for an empty array.",
     examples: ["arrayMax([1,5,3,9,2]) => 9", "arrayMax([-3,-1,-7]) => -1"],
     constraints: ["0 <= arr.length <= 10000"],
     functionName: "arrayMax",
@@ -47,7 +47,7 @@ export const arrayChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Arrays",
     description:
-      "Write a function that returns the minimum value in an array of numbers. Return Infinity for an empty array.",
+      "Write a function that returns the minimum value in an array of numbers. Return positive infinity for an empty array.",
     examples: ["arrayMin([1,5,3,9,2]) => 1", "arrayMin([-3,-1,-7]) => -7"],
     constraints: ["0 <= arr.length <= 10000"],
     functionName: "arrayMin",
@@ -66,7 +66,7 @@ export const arrayChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Arrays",
     description:
-      "Write a function that flattens a nested array into a single-level array. Do not use Array.flat().",
+      "Write a function that flattens a nested array into a single-level array. Do not use any built-in flatten method.",
     examples: [
       "flatten([1,[2,[3]],4]) => [1,2,3,4]",
       "flatten([[1,2],[3,4]]) => [1,2,3,4]",
@@ -196,7 +196,7 @@ export const arrayChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Arrays",
     description:
-      "Write a function that removes all falsy values (false, null, 0, '', undefined, NaN) from an array.",
+      "Write a function that removes all values that are considered false-like: false, null, 0, empty string, undefined, and NaN from an array.",
     examples: [
       "compact([0, 1, false, 2, '', 3]) => [1, 2, 3]",
     ],
@@ -216,7 +216,7 @@ export const arrayChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Arrays",
     description:
-      "Write a function that reverses an array without using the built-in reverse() method.",
+      "Write a function that reverses an array without using any built-in reverse method.",
     examples: [
       "reverseArray([1,2,3,4,5]) => [5,4,3,2,1]",
     ],
@@ -258,7 +258,7 @@ export const arrayChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Arrays",
     description:
-      "Write a function that checks if a value exists in an array without using Array.includes(). Return true or false.",
+      "Write a function that checks if a value exists in an array without using any built-in includes method. Return true or false.",
     examples: [
       "arrIncludes([1,2,3], 2) => true",
       "arrIncludes([1,2,3], 4) => false",
@@ -279,7 +279,7 @@ export const arrayChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Arrays",
     description:
-      "Write a function that returns the first index at which a given element is found. Return -1 if not found. Do not use Array.indexOf().",
+      "Write a function that returns the first index at which a given element is found. Return -1 if not found. Do not use any built-in index-of method.",
     examples: [
       "arrIndexOf([1,2,3,2], 2) => 1",
       "arrIndexOf([1,2,3], 5) => -1",
@@ -471,7 +471,7 @@ export const arrayChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Arrays",
     description:
-      "Write a function that flattens an array up to a specified depth. Do not use Array.flat().",
+      "Write a function that flattens an array up to a specified depth. Do not use any built-in flatten method.",
     examples: [
       "flattenDepth([1,[2,[3,[4]]]], 1) => [1,2,[3,[4]]]",
       "flattenDepth([1,[2,[3,[4]]]], 2) => [1,2,3,[4]]",
@@ -497,7 +497,7 @@ export const arrayChallenges: Challenge[] = [
     description:
       "Write a function that groups elements of an array based on a given function. The function receives each element and returns a string key. Return an object where keys map to arrays of elements.",
     examples: [
-      "groupBy([1,2,3,4,5,6], n => n % 2 === 0 ? 'even' : 'odd') => { odd: [1,3,5], even: [2,4,6] }",
+      "groupBy([1,2,3,4,5,6], isEven) => { odd: [1,3,5], even: [2,4,6] }",
     ],
     constraints: ["0 <= arr.length <= 10000", "The key function is passed as a string expression to evaluate"],
     functionName: "groupBy",
@@ -533,7 +533,7 @@ export const arrayChallenges: Challenge[] = [
     description:
       "Write a function that splits an array into two groups: one with elements where the predicate returns true, and one where it returns false. The predicate is passed as a string expression.",
     examples: [
-      "partition([1,2,3,4,5], n => n % 2 === 0) => [[2,4],[1,3,5]]",
+      "partition([1,2,3,4,5], isEven) => [[2,4],[1,3,5]]",
     ],
     constraints: ["0 <= arr.length <= 10000"],
     functionName: "partition",
@@ -593,7 +593,7 @@ export const arrayChallenges: Challenge[] = [
       "mergeIntervals([[1,3],[2,6],[8,10],[15,18]]) => [[1,6],[8,10],[15,18]]",
       "mergeIntervals([[1,4],[4,5]]) => [[1,5]]",
     ],
-    constraints: ["1 <= intervals.length <= 10000", "intervals[i].length === 2"],
+    constraints: ["1 <= intervals.length <= 10000", "Each interval has exactly 2 elements"],
     functionName: "mergeIntervals",
     starterCode: `function mergeIntervals(intervals) {\n  // Your code here\n}`,
     testCases: [
@@ -764,7 +764,7 @@ export const arrayChallenges: Challenge[] = [
       "canCompleteCircuit([1,2,3,4,5], [3,4,5,1,2]) => 3",
       "canCompleteCircuit([2,3,4], [3,4,3]) => -1",
     ],
-    constraints: ["gas.length === cost.length", "1 <= n <= 10000"],
+    constraints: ["gas and cost arrays have equal length", "1 <= n <= 10000"],
     functionName: "canCompleteCircuit",
     starterCode: `function canCompleteCircuit(gas, cost) {\n  // Your code here\n}`,
     testCases: [
@@ -1156,7 +1156,7 @@ export const arrayChallenges: Challenge[] = [
     difficulty: "medium",
     category: "Arrays",
     description:
-      "A peak element is an element that is strictly greater than its neighbors. Given an array, find a peak element and return its index. The array may contain multiple peaks, return the index of any one. Assume nums[-1] = nums[n] = -Infinity.",
+      "A peak element is an element that is strictly greater than its neighbors. Given an array, find a peak element and return its index. The array may contain multiple peaks, return the index of any one. Assume elements outside the array boundaries are negative infinity.",
     examples: [
       "findPeakElement([1,2,3,1]) => 2",
       "findPeakElement([1,2,1,3,5,6,4]) => 5 (or 1)",
@@ -1658,10 +1658,10 @@ export const arrayChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Arrays",
     description:
-      "Write a function that returns the last element of an array. Return undefined for an empty array.",
+      "Write a function that returns the last element of an array. Return null/undefined for an empty array.",
     examples: [
       "lastElement([1,2,3]) => 3",
-      "lastElement([]) => undefined",
+      "lastElement([]) => null",
     ],
     constraints: ["0 <= arr.length <= 10000"],
     functionName: "lastElement",

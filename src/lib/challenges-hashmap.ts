@@ -45,7 +45,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "1-beginner",
     category: "Hash Maps",
     description:
-      "Given an integer array nums, return true if any value appears at least twice in the array, and return false if every element is distinct. Use a Set for optimal performance.",
+      "Given an integer array nums, return true if any value appears at least twice in the array, and return false if every element is distinct. Use a hash set for optimal performance.",
     examples: [
       "containsDuplicate([1,2,3,1]) => true",
       "containsDuplicate([1,2,3,4]) => false",
@@ -73,7 +73,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "1-beginner",
     category: "Hash Maps",
     description:
-      "Given a non-empty array of integers nums, every element appears twice except for one. Find that single one using a Set.",
+      "Given a non-empty array of integers nums, every element appears twice except for one. Find that single one using a hash set.",
     examples: [
       "singleNumber([2,2,1]) => 1",
       "singleNumber([4,1,2,1,2]) => 4",
@@ -172,7 +172,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "2-novice",
     category: "Hash Maps",
     description:
-      "Given a string of words separated by spaces, return an object (hash map) where each key is a word and each value is its frequency count. Convert to lowercase first.",
+      "Given a string of words separated by spaces, return a hash map where each key is a word and each value is its frequency count. Convert to lowercase first.",
     examples: [
       'wordFrequency("the cat sat on the mat") => {"the":2,"cat":1,"sat":1,"on":1,"mat":1}',
     ],
@@ -241,7 +241,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "2-novice",
     category: "Hash Maps",
     description:
-      "Given an array nums containing n distinct numbers in the range [0, n], return the one number that is missing from the array. Use a Set for O(n) lookup.",
+      "Given an array nums containing n distinct numbers in the range [0, n], return the one number that is missing from the array. Use a hash set for O(n) lookup.",
     examples: [
       "missingNumber([3,0,1]) => 2",
       "missingNumber([0,1]) => 2",
@@ -346,7 +346,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "3-basic",
     category: "Hash Maps",
     description:
-      "Write a function to determine if a number n is happy. A happy number is defined by replacing the number by the sum of the squares of its digits until it either reaches 1 or loops endlessly. Use a Set to detect cycles.",
+      "Write a function to determine if a number n is happy. A happy number is defined by replacing the number by the sum of the squares of its digits until it either reaches 1 or loops endlessly. Use a hash set to detect cycles.",
     examples: [
       "isHappy(19) => true (1^2+9^2=82, 8^2+2^2=68, 6^2+8^2=100, 1^2+0^2+0^2=1)",
       "isHappy(2) => false",
@@ -587,7 +587,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "5-elementary",
     category: "Hash Maps",
     description:
-      "Given an unsorted array of integers nums, return the length of the longest consecutive elements sequence. You must write an algorithm that runs in O(n) time using a Set.",
+      "Given an unsorted array of integers nums, return the length of the longest consecutive elements sequence. You must write an algorithm that runs in O(n) time using a hash set.",
     examples: [
       "longestConsecutive([100,4,200,1,3,2]) => 4 (sequence: [1,2,3,4])",
       "longestConsecutive([0,3,7,2,5,8,4,6,0,1]) => 9",
@@ -998,7 +998,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "7-intermediate",
     category: "Hash Maps",
     description:
-      "Design a URL shortening service. Implement encode(longUrl) which returns a shortened URL, and decode(shortUrl) which returns the original URL. Use hash maps to store the mapping. Return an object with encode and decode methods.",
+      "Design a URL shortening service. Implement encode(longUrl) which returns a shortened URL, and decode(shortUrl) which returns the original URL. Use hash maps to store the mapping. Return a structure with encode and decode methods.",
     examples: [
       'const codec = createCodec(); codec.decode(codec.encode("https://example.com")) => "https://example.com"',
     ],
@@ -1220,7 +1220,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "9-advanced-low",
     category: "Hash Maps",
     description:
-      "Design a data structure that follows the constraints of a Least Recently Used (LRU) cache. Implement get(key) and put(key, value). get returns -1 if key doesn't exist. When capacity is reached, evict the least recently used key. Both operations must be O(1). Return an object with get and put methods.",
+      "Design a data structure that follows the constraints of a Least Recently Used (LRU) cache. Implement get(key) and put(key, value). get returns -1 if key doesn't exist. When capacity is reached, evict the least recently used key. Both operations must be O(1). Return a structure with get and put methods.",
     examples: [
       "const c = createLRU(2); c.put(1,1); c.put(2,2); c.get(1) => 1; c.put(3,3); c.get(2) => -1",
     ],
@@ -1277,7 +1277,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "9-advanced-low",
     category: "Hash Maps",
     description:
-      "Design a data structure for a Least Frequently Used (LFU) cache. Implement get(key) and put(key, value). When the cache reaches its capacity, invalidate and remove the least frequently used key (break ties by LRU). Return an object with get and put methods.",
+      "Design a data structure for a Least Frequently Used (LFU) cache. Implement get(key) and put(key, value). When the cache reaches its capacity, invalidate and remove the least frequently used key (break ties by LRU). Return a structure with get and put methods.",
     examples: [
       "const c = createLFU(2); c.put(1,1); c.put(2,2); c.get(1) => 1; c.put(3,3); c.get(2) => -1; c.get(3) => 3",
     ],
@@ -1472,7 +1472,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "10-advanced",
     category: "Hash Maps",
     description:
-      "Implement a data structure that supports insert(val), remove(val), and getRandom() in average O(1) time. insert returns true if the item was not present. remove returns true if the item was present. getRandom returns a random element. For testing, we verify insert/remove return values. Return an object with insert, remove, getRandom methods.",
+      "Implement a data structure that supports insert(val), remove(val), and getRandom() in average O(1) time. insert returns true if the item was not present. remove returns true if the item was present. getRandom returns a random element. For testing, we verify insert/remove return values. Return a structure with insert, remove, getRandom methods.",
     examples: [
       "const s = createRandomSet(); s.insert(1) => true; s.remove(2) => false; s.insert(2) => true; s.getRandom() => 1 or 2; s.remove(1) => true; s.getRandom() => 2",
     ],
@@ -1534,7 +1534,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "10-advanced",
     category: "Hash Maps",
     description:
-      "Design a time-based key-value store. Implement set(key, value, timestamp) and get(key, timestamp) which returns the value set at the largest timestamp <= given timestamp, or '' if none exists. Return an object with set and get methods.",
+      "Design a time-based key-value store. Implement set(key, value, timestamp) and get(key, timestamp) which returns the value set at the largest timestamp <= given timestamp, or '' if none exists. Return a structure with set and get methods.",
     examples: [
       'const kv = createTimeMap(); kv.set("foo","bar",1); kv.get("foo",1) => "bar"; kv.get("foo",3) => "bar"; kv.set("foo","bar2",4); kv.get("foo",4) => "bar2"; kv.get("foo",5) => "bar2"',
     ],
@@ -1594,7 +1594,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "10-advanced",
     category: "Hash Maps",
     description:
-      "You are given a 0-indexed array of positive integers w where w[i] describes the weight of the ith index. Implement pickIndex() which randomly picks an index in the range [0, w.length - 1] with probability proportional to w[i]. For testing, we verify the distribution is correct over many samples. Return an object with pickIndex method. The function takes the weights array.",
+      "You are given a 0-indexed array of positive integers w where w[i] describes the weight of the ith index. Implement pickIndex() which randomly picks an index in the range [0, n - 1] (where n is the length of w) with probability proportional to w[i]. For testing, we verify the distribution is correct over many samples. Return a structure with pickIndex method. The function takes the weights array.",
     examples: [
       "const p = createWeightedPicker([1, 3]); p.pickIndex() => 0 (25%) or 1 (75%)",
     ],
@@ -1728,7 +1728,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "11-advanced-high",
     category: "Hash Maps",
     description:
-      "Design a stack-like data structure to push elements and pop the most frequent element. If there is a tie, pop the element closest to the stack's top. Implement push(val) and pop(). Return an object with push and pop methods.",
+      "Design a stack-like data structure to push elements and pop the most frequent element. If there is a tie, pop the element closest to the stack's top. Implement push(val) and pop(). Return a structure with push and pop methods.",
     examples: [
       "const fs = createFreqStack(); fs.push(5); fs.push(7); fs.push(5); fs.push(7); fs.push(4); fs.push(5); fs.pop() => 5; fs.pop() => 7; fs.pop() => 5; fs.pop() => 4",
     ],
@@ -1823,7 +1823,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "11-advanced-high",
     category: "Hash Maps",
     description:
-      "Design a logger system that receives a stream of messages with timestamps. Each unique message should only be printed at most once every 10 seconds. Implement shouldPrintMessage(timestamp, message) that returns true if the message should be printed. Return an object with the method.",
+      "Design a logger system that receives a stream of messages with timestamps. Each unique message should only be printed at most once every 10 seconds. Implement shouldPrintMessage(timestamp, message) that returns true if the message should be printed. Return a structure with the method.",
     examples: [
       'const log = createLogger(); log.shouldPrintMessage(1, "foo") => true; log.shouldPrintMessage(2, "foo") => false; log.shouldPrintMessage(11, "foo") => true',
     ],
@@ -2218,7 +2218,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "13-expert",
     category: "Hash Maps",
     description:
-      "Given a string s and a dictionary of strings wordDict, return true if s can be segmented into a space-separated sequence of one or more dictionary words. Use a Hash Set for O(1) dictionary lookups combined with dynamic programming.",
+      "Given a string s and a dictionary of strings wordDict, return true if s can be segmented into a space-separated sequence of one or more dictionary words. Use a hash set for O(1) dictionary lookups combined with dynamic programming.",
     examples: [
       'wordBreak("leetcode", ["leet","code"]) => true',
       'wordBreak("applepenapple", ["apple","pen"]) => true',
@@ -2701,7 +2701,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "16-master",
     category: "Hash Maps",
     description:
-      "Given beginWord, endWord, and a wordList, find the length of the shortest transformation sequence from beginWord to endWord, such that only one letter can be changed at a time and each transformed word must exist in the word list. Return 0 if no such transformation. Use a Hash Set for O(1) word lookups with BFS.",
+      "Given beginWord, endWord, and a wordList, find the length of the shortest transformation sequence from beginWord to endWord, such that only one letter can be changed at a time and each transformed word must exist in the word list. Return 0 if no such transformation. Use a hash set for O(1) word lookups with BFS.",
     examples: [
       'ladderLength("hit", "cog", ["hot","dot","dog","lot","log","cog"]) => 5',
       'ladderLength("hit", "cog", ["hot","dot","dog","lot","log"]) => 0',
@@ -2743,7 +2743,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "16-master",
     category: "Hash Maps",
     description:
-      "Given a string s, return the number of distinct non-empty substrings. Use a rolling hash (Rabin-Karp) with a Set to efficiently identify distinct substrings.",
+      "Given a string s, return the number of distinct non-empty substrings. Use a rolling hash (Rabin-Karp) with a hash set to efficiently identify distinct substrings.",
     examples: [
       'countDistinctSubstrings("abc") => 6 ("a","b","c","ab","bc","abc")',
       'countDistinctSubstrings("aaa") => 3 ("a","aa","aaa")',
@@ -2873,7 +2873,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "17-master-high",
     category: "Hash Maps",
     description:
-      "Implement a consistent hashing ring. Support addNode(nodeId) and removeNode(nodeId) to add/remove nodes, and getNode(key) to determine which node a key maps to. Use virtual nodes (150 per physical node) for better distribution. Hash with a simple function. Return an object with addNode, removeNode, and getNode methods.",
+      "Implement a consistent hashing ring. Support addNode(nodeId) and removeNode(nodeId) to add/remove nodes, and getNode(key) to determine which node a key maps to. Use virtual nodes (150 per physical node) for better distribution. Hash with a simple function. Return a structure with addNode, removeNode, and getNode methods.",
     examples: [
       'const ch = createConsistentHash(); ch.addNode("A"); ch.addNode("B"); ch.getNode("key1") => "A" or "B"',
     ],
@@ -3470,7 +3470,7 @@ export const hashmapChallenges: Challenge[] = [
     difficulty: "19-legendary",
     category: "Hash Maps",
     description:
-      "Simulate a concurrent hash map with segment locking. The map is divided into segments (default 16). Each segment has its own lock. Support put(key, value), get(key), remove(key), and getSegmentForKey(key). Simulate lock contention by tracking which segments are accessed. Return an object with the methods plus getAccessLog() that returns the segment access history.",
+      "Simulate a concurrent hash map with segment locking. The map is divided into segments (default 16). Each segment has its own lock. Support put(key, value), get(key), remove(key), and getSegmentForKey(key). Simulate lock contention by tracking which segments are accessed. Return a structure with the methods plus getAccessLog() that returns the segment access history.",
     examples: [
       "const chm = createConcurrentHashMap(16); chm.put('a', 1); chm.get('a') => 1",
     ],

@@ -108,7 +108,7 @@ export const stringChallenges: StringChallenge[] = [
     difficulty: "2-novice",
     category: "Strings",
     description:
-      "Write a function that repeats a string n times without using the built-in repeat method.\n\nExamples:\n  repeatStr(\"abc\", 3) => \"abcabcabc\"\n  repeatStr(\"x\", 5) => \"xxxxx\"\n\nConstraints:\n- 0 <= n <= 1000\n- 0 <= s.length <= 100",
+      "Write a function that repeats a string n times by building the result manually (without using any built-in string repetition function).\n\nExamples:\n  repeatStr(\"abc\", 3) => \"abcabcabc\"\n  repeatStr(\"x\", 5) => \"xxxxx\"\n\nConstraints:\n- 0 <= n <= 1000\n- 0 <= s.length <= 100",
     examples: ['repeatStr("abc", 3) => "abcabcabc"', 'repeatStr("x", 5) => "xxxxx"'],
     constraints: ["0 <= n <= 1000", "0 <= s.length <= 100"],
     functionName: "repeatStr",
@@ -250,7 +250,7 @@ export const stringChallenges: StringChallenge[] = [
     difficulty: "3-basic",
     category: "Strings",
     description:
-      "Return an object with the frequency count of each character in the string. Case-sensitive.\n\nExamples:\n  charFreq(\"aab\") => {a:2, b:1}\n  charFreq(\"hello\") => {h:1, e:1, l:2, o:1}\n\nConstraints:\n- 0 <= s.length <= 10000",
+      "Return a map (key-value structure) with the frequency count of each character in the string. Case-sensitive.\n\nExamples:\n  charFreq(\"aab\") => {a:2, b:1}\n  charFreq(\"hello\") => {h:1, e:1, l:2, o:1}\n\nConstraints:\n- 0 <= s.length <= 10000",
     examples: ['charFreq("aab") => {a:2, b:1}', 'charFreq("hello") => {h:1, e:1, l:2, o:1}'],
     constraints: ["0 <= s.length <= 10000"],
     functionName: "charFreq",
@@ -585,7 +585,7 @@ export const stringChallenges: StringChallenge[] = [
     difficulty: "7-intermediate",
     category: "Strings",
     description:
-      "Given two non-negative integers represented as strings, return their sum as a string. Do not use BigInt or convert directly to numbers.\n\nExamples:\n  addStrings(\"11\", \"123\") => \"134\"\n  addStrings(\"456\", \"77\") => \"533\"\n\nConstraints:\n- Both strings consist of digits only\n- Neither has leading zeros (except \"0\" itself)",
+      "Given two non-negative integers represented as strings, return their sum as a string. Do not use any large-integer library or convert the entire string directly to a numeric type.\n\nExamples:\n  addStrings(\"11\", \"123\") => \"134\"\n  addStrings(\"456\", \"77\") => \"533\"\n\nConstraints:\n- Both strings consist of digits only\n- Neither has leading zeros (except \"0\" itself)",
     examples: ['addStrings("11", "123") => "134"', 'addStrings("456", "77") => "533"'],
     constraints: ["Both strings consist of digits only", "No leading zeros except '0'"],
     functionName: "addStrings",
@@ -667,7 +667,7 @@ export const stringChallenges: StringChallenge[] = [
     difficulty: "8-intermediate-high",
     category: "Strings",
     description:
-      "Given two non-negative integers represented as strings, return their product as a string. Do not use BigInt.\n\nExamples:\n  multiply(\"2\", \"3\") => \"6\"\n  multiply(\"123\", \"456\") => \"56088\"\n\nConstraints:\n- 1 <= num1.length, num2.length <= 200\n- Both consist of digits only\n- No leading zeros except \"0\" itself",
+      "Given two non-negative integers represented as strings, return their product as a string. Do not use any large-integer library.\n\nExamples:\n  multiply(\"2\", \"3\") => \"6\"\n  multiply(\"123\", \"456\") => \"56088\"\n\nConstraints:\n- 1 <= num1.length, num2.length <= 200\n- Both consist of digits only\n- No leading zeros except \"0\" itself",
     examples: ['multiply("2", "3") => "6"', 'multiply("123", "456") => "56088"'],
     constraints: ["1 <= num1.length, num2.length <= 200", "No leading zeros except '0'"],
     functionName: "multiply",
@@ -1459,7 +1459,7 @@ export const stringChallenges: StringChallenge[] = [
     difficulty: "18-grandmaster",
     category: "Strings",
     description:
-      "Implement a simplified Aho-Corasick algorithm. Given a text and a list of pattern strings, return an object where each key is a pattern and the value is an array of starting indices where that pattern occurs in the text.\n\nExamples:\n  ahoCorasick(\"ahishers\", [\"he\",\"she\",\"his\",\"hers\"]) => {\"he\":[1,4],\"she\":[3],\"his\":[1],\"hers\":[4]}\n\nConstraints:\n- 1 <= text.length <= 10^5\n- 1 <= patterns.length <= 100\n- 1 <= patterns[i].length <= 100",
+      "Implement a simplified Aho-Corasick algorithm. Given a text and a list of pattern strings, return a map where each key is a pattern and the value is a list of starting indices where that pattern occurs in the text.\n\nExamples:\n  ahoCorasick(\"ahishers\", [\"he\",\"she\",\"his\",\"hers\"]) => {\"he\":[1,4],\"she\":[3],\"his\":[1],\"hers\":[4]}\n\nConstraints:\n- 1 <= text.length <= 10^5\n- 1 <= patterns.length <= 100\n- 1 <= patterns[i].length <= 100",
     examples: ['ahoCorasick("ahishers", ["he","she","his","hers"])'],
     constraints: ["1 <= text.length <= 10^5", "1 <= patterns.length <= 100"],
     functionName: "ahoCorasick",
@@ -1669,7 +1669,7 @@ export const stringChallenges: StringChallenge[] = [
     difficulty: "20-impossible",
     category: "Strings",
     description:
-      "Implement Rabin-Karp rolling hash to find all occurrences of multiple patterns in a text. Use double hashing to minimize collisions. Return an object mapping each pattern to an array of starting indices.\n\nExamples:\n  rabinKarp(\"abcabcabcabc\", [\"abc\", \"cab\", \"bca\"]) => {\"abc\":[0,3,6,9], \"cab\":[2,5,8], \"bca\":[1,4,7]}\n\nConstraints:\n- 1 <= text.length <= 10^5\n- 1 <= patterns.length <= 100\n- All patterns have length >= 1",
+      "Implement Rabin-Karp rolling hash to find all occurrences of multiple patterns in a text. Use double hashing to minimize collisions. Return a map associating each pattern with a list of starting indices.\n\nExamples:\n  rabinKarp(\"abcabcabcabc\", [\"abc\", \"cab\", \"bca\"]) => {\"abc\":[0,3,6,9], \"cab\":[2,5,8], \"bca\":[1,4,7]}\n\nConstraints:\n- 1 <= text.length <= 10^5\n- 1 <= patterns.length <= 100\n- All patterns have length >= 1",
     examples: ['rabinKarp("abcabcabcabc", ["abc","cab","bca"])'],
     constraints: ["1 <= text.length <= 10^5", "1 <= patterns.length <= 100"],
     functionName: "rabinKarp",

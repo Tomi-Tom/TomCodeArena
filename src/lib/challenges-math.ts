@@ -198,7 +198,7 @@ export const mathChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Math",
     description:
-      "Level 1-beginner. Return the absolute value of an integer without using Math.abs.",
+      "Level 1-beginner. Return the absolute value of an integer without using any built-in absolute value function.",
     examples: ["absoluteValue(-5) => 5", "absoluteValue(3) => 3", "absoluteValue(0) => 0"],
     constraints: ["-10^9 <= n <= 10^9"],
     functionName: "absoluteValue",
@@ -497,7 +497,7 @@ export const mathChallenges: Challenge[] = [
     difficulty: "medium",
     category: "Math",
     description:
-      "Level 9-advanced. Find the modular multiplicative inverse of a under modulo m. That is, find x such that (a * x) % m === 1. Return -1 if no inverse exists (gcd(a,m) != 1).",
+      "Level 9-advanced. Find the modular multiplicative inverse of a under modulo m. That is, find x such that (a * x) mod m = 1. Return -1 if no inverse exists (gcd(a, m) != 1).",
     examples: ["modInverse(3, 7) => 5", "modInverse(2, 4) => -1"],
     constraints: ["1 <= a, m <= 10^9"],
     functionName: "modInverse",
@@ -517,9 +517,9 @@ export const mathChallenges: Challenge[] = [
     difficulty: "medium",
     category: "Math",
     description:
-      "Level 10-expert. Given arrays of remainders and pairwise coprime moduli, find the smallest non-negative x such that x % moduli[i] === remainders[i] for all i. The moduli are guaranteed pairwise coprime.",
+      "Level 10-expert. Given arrays of remainders and pairwise coprime moduli, find the smallest non-negative x such that x mod moduli[i] = remainders[i] for all i. The moduli are guaranteed pairwise coprime.",
     examples: ["crt([2, 3, 2], [3, 5, 7]) => 23"],
-    constraints: ["1 <= moduli.length <= 10", "All moduli are pairwise coprime", "Product of moduli fits in a safe integer"],
+    constraints: ["1 <= number of moduli <= 10", "All moduli are pairwise coprime", "Product of moduli fits in a 64-bit integer"],
     functionName: "crt",
     starterCode: `function crt(remainders, moduli) {\n  // Your code here\n}`,
     testCases: [
@@ -598,9 +598,9 @@ export const mathChallenges: Challenge[] = [
     difficulty: "medium",
     category: "Math",
     description:
-      "Level 9-advanced. Compute base^exp using binary exponentiation. Return the exact result (no modular arithmetic). Assume result fits in a JavaScript safe integer.",
+      "Level 9-advanced. Compute base^exp using binary exponentiation. Return the exact result (no modular arithmetic). Assume the result fits in a 64-bit integer.",
     examples: ["fastPow(2, 10) => 1024", "fastPow(3, 5) => 243"],
-    constraints: ["0 <= base, exp <= 30", "Result fits in Number.MAX_SAFE_INTEGER"],
+    constraints: ["0 <= base, exp <= 30", "Result fits in a 64-bit integer"],
     functionName: "fastPow",
     starterCode: `function fastPow(base, exp) {\n  // Your code here\n}`,
     testCases: [
@@ -660,7 +660,7 @@ export const mathChallenges: Challenge[] = [
     difficulty: "easy",
     category: "Math",
     description:
-      "Level 4-novice. Compute the integer square root of a non-negative integer n: the largest integer r such that r*r <= n. Do not use Math.sqrt.",
+      "Level 4-novice. Compute the integer square root of a non-negative integer n: the largest integer r such that r*r <= n. Do not use any built-in square root function.",
     examples: ["isqrt(4) => 2", "isqrt(8) => 2", "isqrt(0) => 0"],
     constraints: ["0 <= n <= 2^31 - 1"],
     functionName: "isqrt",
@@ -1580,7 +1580,7 @@ export const mathChallenges: Challenge[] = [
     description:
       "Level 16-ethereal. Given a system of congruences x = r_i (mod m_i) where the moduli are pairwise coprime, use Garner's algorithm to find x mod (product of all moduli). Return x.",
     examples: ["garner([2, 3], [3, 5]) => 8"],
-    constraints: ["1 <= len <= 10", "Moduli are pairwise coprime"],
+    constraints: ["1 <= number of moduli <= 10", "Moduli are pairwise coprime"],
     functionName: "garner",
     starterCode: `function garner(remainders, moduli) {\n  // Your code here\n}`,
     testCases: [
@@ -1740,7 +1740,7 @@ export const mathChallenges: Challenge[] = [
     description:
       "Level 17-mythical. Given a linear recurrence defined by coefficients c and initial values init, compute the nth term mod 10^9+7. The recurrence is f(n) = c[0]*f(n-1) + c[1]*f(n-2) + ... Uses matrix exponentiation.",
     examples: ["linRec([1, 1], [0, 1], 10) => 55"],
-    constraints: ["len(c) = len(init) <= 10", "0 <= n <= 10^9"],
+    constraints: ["size of coeffs = size of init <= 10", "0 <= n <= 10^9"],
     functionName: "linRec",
     starterCode: `function linRec(coeffs, init, n) {\n  // coeffs: [c0, c1, ...], init: [f(0), f(1), ...]\n  // Return f(n) mod 10^9+7\n}`,
     testCases: [

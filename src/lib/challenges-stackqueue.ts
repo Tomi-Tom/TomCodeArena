@@ -10,11 +10,11 @@ export const stackQueueChallenges: Challenge[] = [
     difficulty: "1-beginner",
     category: "Stacks & Queues",
     description:
-      "Implement a stack data structure with push, pop, peek, and isEmpty methods. push(val) adds to top, pop() removes and returns top (return undefined if empty), peek() returns top without removing (return undefined if empty), isEmpty() returns boolean.",
+      "Implement a stack data structure with push, pop, peek, and isEmpty methods. push(val) adds to top, pop() removes and returns top (return null if empty), peek() returns top without removing (return null if empty), isEmpty() returns boolean.",
     examples: [
-      "const s = createStack(); s.push(1); s.push(2); s.peek() => 2; s.pop() => 2; s.pop() => 1; s.isEmpty() => true",
+      "s = createStack(); s.push(1); s.push(2); s.peek() => 2; s.pop() => 2; s.pop() => 1; s.isEmpty() => true",
     ],
-    constraints: ["Values are integers", "pop/peek on empty stack returns undefined"],
+    constraints: ["Values are integers", "pop/peek on empty stack returns null"],
     functionName: "createStack",
     starterCode: `function createStack() {\n  // Return an object with push, pop, peek, isEmpty methods\n}`,
     testCases: [
@@ -59,11 +59,11 @@ export const stackQueueChallenges: Challenge[] = [
     difficulty: "1-beginner",
     category: "Stacks & Queues",
     description:
-      "Implement a queue with enqueue, dequeue, front, and isEmpty methods. enqueue(val) adds to back, dequeue() removes and returns front (undefined if empty), front() returns front without removing (undefined if empty), isEmpty() returns boolean.",
+      "Implement a queue with enqueue, dequeue, front, and isEmpty methods. enqueue(val) adds to back, dequeue() removes and returns front (null if empty), front() returns front without removing (null if empty), isEmpty() returns boolean.",
     examples: [
-      "const q = createQueue(); q.enqueue(1); q.enqueue(2); q.front() => 1; q.dequeue() => 1; q.dequeue() => 2",
+      "q = createQueue(); q.enqueue(1); q.enqueue(2); q.front() => 1; q.dequeue() => 1; q.dequeue() => 2",
     ],
-    constraints: ["Values are integers", "dequeue/front on empty queue returns undefined"],
+    constraints: ["Values are integers", "dequeue/front on empty queue returns null"],
     functionName: "createQueue",
     starterCode: `function createQueue() {\n  // Return an object with enqueue, dequeue, front, isEmpty methods\n}`,
     testCases: [
@@ -172,7 +172,7 @@ export const stackQueueChallenges: Challenge[] = [
     description:
       "Design a stack that supports push, pop, top, and retrieving the minimum element in constant time. push(val), pop(), top() returns top element, getMin() returns minimum element. All operations should be O(1).",
     examples: [
-      "const s = createMinStack(); s.push(-2); s.push(0); s.push(-3); s.getMin() => -3; s.pop(); s.top() => 0; s.getMin() => -2",
+      "s = createMinStack(); s.push(-2); s.push(0); s.push(-3); s.getMin() => -3; s.pop(); s.top() => 0; s.getMin() => -2",
     ],
     constraints: ["Values are integers", "-10000 <= val <= 10000"],
     functionName: "createMinStack",
@@ -468,7 +468,7 @@ export const stackQueueChallenges: Challenge[] = [
     description:
       "Implement a FIFO queue using only two stacks. Support enqueue(x), dequeue() which returns front and removes it, front() which returns front without removing, and isEmpty().",
     examples: [
-      "const q = createQueueWithStacks(); q.enqueue(1); q.enqueue(2); q.front() => 1; q.dequeue() => 1; q.isEmpty() => false",
+      "q = createQueueWithStacks(); q.enqueue(1); q.enqueue(2); q.front() => 1; q.dequeue() => 1; q.isEmpty() => false",
     ],
     constraints: ["All operations are valid", "1 <= x <= 100"],
     functionName: "createQueueWithStacks",
@@ -527,7 +527,7 @@ export const stackQueueChallenges: Challenge[] = [
     description:
       "Implement a LIFO stack using only two queues. Support push(x), pop() returns and removes top, top() returns top without removing, isEmpty().",
     examples: [
-      "const s = createStackWithQueues(); s.push(1); s.push(2); s.top() => 2; s.pop() => 2; s.isEmpty() => false",
+      "s = createStackWithQueues(); s.push(1); s.push(2); s.top() => 2; s.pop() => 2; s.isEmpty() => false",
     ],
     constraints: ["All operations are valid", "1 <= x <= 100"],
     functionName: "createStackWithQueues",
@@ -760,7 +760,7 @@ export const stackQueueChallenges: Challenge[] = [
     description:
       "Design a circular queue with a fixed size k. Implement: enqueue(value) returns true if success, dequeue() returns true if success, front() returns front item (-1 if empty), rear() returns rear item (-1 if empty), isEmpty(), isFull().",
     examples: [
-      "const q = createCircularQueue(3); q.enqueue(1) => true; q.enqueue(2) => true; q.enqueue(3) => true; q.enqueue(4) => false; q.rear() => 3; q.isFull() => true; q.dequeue() => true; q.enqueue(4) => true; q.rear() => 4",
+      "q = createCircularQueue(3); q.enqueue(1) => true; q.enqueue(2) => true; q.enqueue(3) => true; q.enqueue(4) => false; q.rear() => 3; q.isFull() => true; q.dequeue() => true; q.enqueue(4) => true; q.rear() => 4",
     ],
     constraints: ["1 <= k <= 1000", "0 <= value <= 1000"],
     functionName: "createCircularQueue",
@@ -1694,7 +1694,7 @@ export const stackQueueChallenges: Challenge[] = [
     description:
       "Design a stack-like data structure. push(val) pushes val onto the stack. pop() removes and returns the most frequent element. If there is a tie, the element closest to the top of the stack is removed.",
     examples: [
-      "const s = createFreqStack(); s.push(5); s.push(7); s.push(5); s.push(7); s.push(4); s.push(5); s.pop() => 5; s.pop() => 7; s.pop() => 5; s.pop() => 4",
+      "s = createFreqStack(); s.push(5); s.push(7); s.push(5); s.push(7); s.push(4); s.push(5); s.pop() => 5; s.pop() => 7; s.pop() => 5; s.pop() => 4",
     ],
     constraints: ["0 <= val <= 10000", "At most 20000 operations"],
     functionName: "createFreqStack",
@@ -1758,7 +1758,7 @@ export const stackQueueChallenges: Challenge[] = [
     description:
       "Design an algorithm that collects daily stock price quotes and returns the span of that stock's price for the current day. The span is the number of consecutive days (starting from today going backward) where the price was <= today's price. Implement next(price) that returns the span.",
     examples: [
-      "const s = createStockSpanner(); s.next(100) => 1; s.next(80) => 1; s.next(60) => 1; s.next(70) => 2; s.next(60) => 1; s.next(75) => 4; s.next(85) => 6",
+      "s = createStockSpanner(); s.next(100) => 1; s.next(80) => 1; s.next(60) => 1; s.next(70) => 2; s.next(60) => 1; s.next(75) => 4; s.next(85) => 6",
     ],
     constraints: ["1 <= price <= 100000", "At most 10000 calls to next"],
     functionName: "createStockSpanner",
@@ -2576,9 +2576,9 @@ export const stackQueueChallenges: Challenge[] = [
     difficulty: "4-beginner-plus",
     category: "Stacks & Queues",
     description:
-      "Implement a double-ended queue with: pushFront(val), pushBack(val), popFront() returns front or undefined, popBack() returns back or undefined, peekFront(), peekBack(), isEmpty(), size().",
+      "Implement a double-ended queue with: pushFront(val), pushBack(val), popFront() returns front or null, popBack() returns back or null, peekFront(), peekBack(), isEmpty(), size().",
     examples: [
-      "const d = createDeque(); d.pushBack(1); d.pushBack(2); d.pushFront(0); d.popFront() => 0; d.popBack() => 2",
+      "d = createDeque(); d.pushBack(1); d.pushBack(2); d.pushFront(0); d.popFront() => 0; d.popBack() => 2",
     ],
     constraints: ["Values are integers"],
     functionName: "createDeque",
@@ -2635,7 +2635,7 @@ export const stackQueueChallenges: Challenge[] = [
     description:
       "Design a max stack that supports push, pop, top, peekMax (return the maximum element), and popMax (remove and return the maximum element; if there are duplicates, remove the one closest to the top).",
     examples: [
-      "const s = createMaxStack(); s.push(5); s.push(1); s.push(5); s.top() => 5; s.popMax() => 5; s.top() => 1; s.peekMax() => 5; s.pop() => 1; s.top() => 5",
+      "s = createMaxStack(); s.push(5); s.push(1); s.push(5); s.top() => 5; s.popMax() => 5; s.top() => 1; s.peekMax() => 5; s.pop() => 1; s.top() => 5",
     ],
     constraints: ["-10000 <= val <= 10000", "At most 10000 operations"],
     functionName: "createMaxStack",
@@ -4013,7 +4013,7 @@ export const stackQueueChallenges: Challenge[] = [
     description:
       "Design a data structure that supports: push(val), pop(), increment(k, val) which increments the bottom k elements by val. All operations should be efficient. Return the result of each pop operation. Use a lazy increment approach with an auxiliary array.",
     examples: [
-      "const s = createFancyStack(); s.push(2); s.push(4); s.increment(2, 100); s.pop() => 104; s.pop() => 102",
+      "s = createFancyStack(); s.push(2); s.push(4); s.increment(2, 100); s.pop() => 104; s.pop() => 102",
     ],
     constraints: ["-100 <= val <= 100", "1 <= k"],
     functionName: "createFancyStack",
@@ -4185,7 +4185,7 @@ export const stackQueueChallenges: Challenge[] = [
     description:
       "You have an infinite number of stacks arranged in a row, each with the same maximum capacity. Implement: push(val) pushes val into the leftmost stack that is not full, popAtStack(index) pops from the stack at the given index (return -1 if empty), pop() pops from the rightmost non-empty stack (return -1 if all empty).",
     examples: [
-      "const d = createDinnerPlates(2); d.push(1); d.push(2); d.push(3); d.push(4); d.push(5); d.popAtStack(0) => 2; d.push(20); d.push(21); d.popAtStack(0) => 20; d.popAtStack(2) => 21; d.pop() => 5; d.pop() => 4; d.pop() => 3; d.pop() => 1; d.pop() => -1",
+      "d = createDinnerPlates(2); d.push(1); d.push(2); d.push(3); d.push(4); d.push(5); d.popAtStack(0) => 2; d.push(20); d.push(21); d.popAtStack(0) => 20; d.popAtStack(2) => 21; d.pop() => 5; d.pop() => 4; d.pop() => 3; d.pop() => 1; d.pop() => -1",
     ],
     constraints: ["1 <= capacity <= 20000", "At most 200000 operations"],
     functionName: "createDinnerPlates",

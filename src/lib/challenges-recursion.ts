@@ -105,7 +105,7 @@ export const recursionChallenges: Challenge[] = [
     difficulty: "2-beginner",
     category: "Recursion",
     description:
-      "Write a recursive function that reverses a string. Do not use loops or Array.reverse().",
+      "Write a recursive function that reverses a string. Do not use loops or built-in reverse methods.",
     examples: ['reverseString("hello") => "olleh"', 'reverseString("") => ""'],
     constraints: ["0 <= s.length <= 1000", "Must use recursion"],
     functionName: "reverseString",
@@ -164,7 +164,7 @@ export const recursionChallenges: Challenge[] = [
     difficulty: "3-beginner",
     category: "Recursion",
     description:
-      "Write a recursive function that completely flattens a deeply nested array. Do not use Array.flat().",
+      "Write a recursive function that completely flattens a deeply nested array. Do not use built-in flatten methods.",
     examples: ["flatten([1,[2,[3,[4]]]]) => [1,2,3,4]", "flatten([]) => []"],
     constraints: ["Nesting can be arbitrarily deep", "Must use recursion"],
     functionName: "flatten",
@@ -220,7 +220,7 @@ export const recursionChallenges: Challenge[] = [
     difficulty: "3-beginner",
     category: "Recursion",
     description:
-      "Write a recursive function that finds the maximum element in a non-empty array. Do not use Math.max on the whole array or loops.",
+      "Write a recursive function that finds the maximum element in a non-empty array. Do not use built-in max functions on the whole array or loops.",
     examples: ["findMax([3,1,4,1,5,9]) => 9", "findMax([42]) => 42"],
     constraints: ["1 <= arr.length <= 1000", "Must use recursion"],
     functionName: "findMax",
@@ -325,7 +325,7 @@ export const recursionChallenges: Challenge[] = [
     difficulty: "4-beginner",
     category: "Recursion",
     description:
-      "Write a recursive function that deep clones a value. Handle primitives, arrays, and plain objects. No need to handle Date, RegExp, Map, Set, etc.",
+      "Write a recursive function that deep clones a value. Handle primitives, arrays, and plain objects. No need to handle special types like dates or regular expressions.",
     examples: [
       'deepClone({a:1, b:{c:2}}) => {a:1, b:{c:2}} (new reference)',
       "deepClone([1,[2,3]]) => [1,[2,3]] (new reference)",
@@ -699,7 +699,7 @@ export const recursionChallenges: Challenge[] = [
     difficulty: "8-intermediate",
     category: "Recursion",
     description:
-      "Implement a simplified version of JSON.stringify recursively. Handle: null, booleans, numbers, strings (with escaping quotes), arrays, and plain objects. Do not handle undefined, functions, Date, etc.",
+      "Implement a simplified recursive JSON serializer. Handle: null, booleans, numbers, strings (with escaping quotes), arrays, and plain objects. Do not handle special types like dates or functions.",
     examples: [
       'jsonStringify({a:1}) => \'{"a":1}\'',
       'jsonStringify([1,"two",true,null]) => \'[1,"two",true,null]\'',
@@ -1269,7 +1269,7 @@ export const recursionChallenges: Challenge[] = [
     difficulty: "14-expert",
     category: "Recursion",
     description:
-      "Given two non-negative integers represented as strings, multiply them and return the result as a string. Use a recursive divide-and-conquer approach (split each number in half). Do not use BigInt.",
+      "Given two non-negative integers represented as strings, multiply them and return the result as a string. Use a recursive divide-and-conquer approach (split each number in half). Do not use built-in big integer types.",
     examples: [
       'multiply("123", "456") => "56088"',
       'multiply("0", "999") => "0"',
@@ -1586,7 +1586,7 @@ export const recursionChallenges: Challenge[] = [
     difficulty: "17-master",
     category: "Recursion",
     description:
-      "Implement Church numerals using functions. A Church numeral n is a function that takes a function f and returns f composed n times. Implement: toChurch(n) converts a JS number to a Church numeral, fromChurch(cn) converts back, churchAdd(a,b) adds two Church numerals, churchMul(a,b) multiplies them. Return fromChurch(churchMul(churchAdd(toChurch(a), toChurch(b)), toChurch(c))).",
+      "Implement Church numerals using functions. A Church numeral n is a function that takes a function f and returns f composed n times. Implement: toChurch(n) converts an integer to a Church numeral, fromChurch(cn) converts back, churchAdd(a,b) adds two Church numerals, churchMul(a,b) multiplies them. Return fromChurch(churchMul(churchAdd(toChurch(a), toChurch(b)), toChurch(c))).",
     examples: [
       "churchCalc(2, 3, 4) => 20",
       "churchCalc(0, 1, 5) => 5",
@@ -1654,7 +1654,7 @@ export const recursionChallenges: Challenge[] = [
     difficulty: "18-master",
     category: "Recursion",
     description:
-      "Implement a CPS (Continuation-Passing Style) version of Fibonacci. Instead of returning a value, each recursive call takes a continuation (callback). The function cpsFib(n, k) calls k with the nth Fibonacci number. Wrap it as fibCPS(n) that returns the result. This style avoids stack overflow for tail-call optimized engines.",
+      "Implement a CPS (Continuation-Passing Style) version of Fibonacci. Instead of returning a value, each recursive call takes a continuation (callback). The function cpsFib(n, k) calls k with the nth Fibonacci number. Wrap it as fibCPS(n) that returns the result. This style enables tail-call optimization to avoid stack overflow.",
     examples: [
       "fibCPS(0) => 0",
       "fibCPS(10) => 55",
@@ -1722,7 +1722,7 @@ export const recursionChallenges: Challenge[] = [
     difficulty: "19-extreme",
     category: "Recursion",
     description:
-      "Implement a simple lambda calculus evaluator. Expressions are represented as: ['var', name] for variables, ['abs', param, body] for lambda abstractions, ['app', func, arg] for application. Implement substitute(expr, varName, value) and evaluate(expr) using recursive beta reduction. Evaluate the given expression and return it in the same format. If the result is a number encoding (Church numeral applied to x=>x+1 and 0), return the number.",
+      "Implement a simple lambda calculus evaluator. Expressions are represented as: ['var', name] for variables, ['abs', param, body] for lambda abstractions, ['app', func, arg] for application. Implement substitute(expr, varName, value) and evaluate(expr) using recursive beta reduction. Evaluate the given expression and return it in the same format. If the result is a number encoding (Church numeral applied to an increment function and 0), return the number.",
     examples: [
       'evalLambda(["app", ["abs", "x", ["var", "x"]], ["var", "y"]]) => ["var", "y"]',
     ],
@@ -1868,7 +1868,7 @@ export const recursionChallenges: Challenge[] = [
     difficulty: "20-impossible",
     category: "Recursion",
     description:
-      "Implement a metacircular evaluator: a minimal Lisp interpreter in JavaScript. Support: numbers, symbols, (quote x), (if cond then else), (lambda (params) body), and function application. Expressions are nested arrays. Environment is a chain of {bindings, parent}. Evaluate the given expression with a base environment containing +, -, *, <, and =.",
+      "Implement a metacircular evaluator: a minimal Lisp interpreter. Support: numbers, symbols, (quote x), (if cond then else), (lambda (params) body), and function application. Expressions are nested arrays. Environment is a chain of {bindings, parent}. Evaluate the given expression with a base environment containing +, -, *, <, and =.",
     examples: [
       'lispEval(["*", 3, 4]) => 12',
       'lispEval([["lambda", ["x"], ["+", "x", 1]], 5]) => 6',

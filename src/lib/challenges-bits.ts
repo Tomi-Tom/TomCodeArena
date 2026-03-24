@@ -761,7 +761,7 @@ export const bitChallenges: Challenge[] = [
     difficulty: "10-upper-intermediate" as Challenge["difficulty"],
     category: "Bit Manipulation",
     description:
-      "Compute the absolute value of a 32-bit signed integer without using any conditionals or Math.abs. Use the sign-bit trick: mask = n >> 31, result = (n + mask) ^ mask.",
+      "Compute the absolute value of a 32-bit signed integer without using any conditionals or a built-in absolute value function. Use the sign-bit trick: mask = n >> 31, result = (n + mask) ^ mask.",
     examples: ["absNoBranch(-5) => 5", "absNoBranch(3) => 3"],
     constraints: ["-2^31 + 1 <= n <= 2^31 - 1"],
     functionName: "absNoBranch",

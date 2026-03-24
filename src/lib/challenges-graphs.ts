@@ -2133,7 +2133,7 @@ export const graphChallenges: Challenge[] = [
     difficulty: "hard",
     category: "Graphs",
     description:
-      "Level 14. Given n nodes (0-indexed), weighted directed edges [u, v, w] (can have negative weights), and a source node, find shortest distances to all nodes. Return an array of distances, or null if a negative cycle exists. Use Infinity for unreachable nodes.",
+      "Level 14. Given n nodes (0-indexed), weighted directed edges [u, v, w] (can have negative weights), and a source node, find shortest distances to all nodes. Return an array of distances, or null if a negative cycle exists. Use infinity (a very large sentinel value) for unreachable nodes.",
     examples: [
       "bellmanFord(5, [[0,1,6],[0,2,7],[1,2,8],[1,3,5],[1,4,-4],[2,3,-3],[2,4,9],[3,1,-2],[4,0,2],[4,3,7]], 0) => [0,2,7,4,-2]",
     ],
@@ -2466,7 +2466,7 @@ export const graphChallenges: Challenge[] = [
     difficulty: "medium",
     category: "Graphs",
     description:
-      "Level 9. Given n nodes (0-indexed), weighted undirected edges [u, v, w], and a source node, find the shortest distances from source to all nodes. Return an array of distances. Use Infinity for unreachable nodes.",
+      "Level 9. Given n nodes (0-indexed), weighted undirected edges [u, v, w], and a source node, find the shortest distances from source to all nodes. Return an array of distances. Use infinity (a very large sentinel value) for unreachable nodes.",
     examples: [
       "dijkstra(4, [[0,1,1],[0,2,4],[1,2,2],[2,3,1]], 0) => [0,1,3,4]",
     ],
@@ -2505,7 +2505,7 @@ export const graphChallenges: Challenge[] = [
     difficulty: "medium",
     category: "Graphs",
     description:
-      "Level 7. Given an m x n grid where -1 is a wall, 0 is a gate, and Infinity (use 2147483647) is an empty room, fill each empty room with the distance to its nearest gate. If it is impossible to reach a gate, leave as 2147483647.",
+      "Level 7. Given an m x n grid where -1 is a wall, 0 is a gate, and 2147483647 represents an empty room, fill each empty room with the distance to its nearest gate. If it is impossible to reach a gate, leave as 2147483647.",
     examples: [
       "wallsAndGates([[2147483647,-1,0,2147483647],[2147483647,2147483647,2147483647,-1],[2147483647,-1,2147483647,-1],[0,-1,2147483647,2147483647]]) => [[3,-1,0,1],[2,2,1,-1],[1,-1,2,-1],[0,-1,3,4]]",
     ],

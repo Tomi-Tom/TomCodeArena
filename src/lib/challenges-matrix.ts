@@ -54,7 +54,7 @@ export const matrixChallenges: Challenge[] = [
     difficulty: "1-beginner",
     category: "Matrix",
     description:
-      "Level 1-beginner. Given an m x n matrix of integers, return an object with two arrays: 'rows' containing the sum of each row, and 'cols' containing the sum of each column.",
+      "Level 1-beginner. Given an m x n matrix of integers, return a structure with two arrays: 'rows' containing the sum of each row, and 'cols' containing the sum of each column.",
     examples: [
       "rowColSum([[1,2],[3,4]]) => { rows: [3,7], cols: [4,6] }",
     ],
@@ -926,7 +926,7 @@ export const matrixChallenges: Challenge[] = [
     difficulty: "19-legendary",
     category: "Matrix",
     description:
-      "Level 19-impossible-. Given an m x n grayscale image matrix, apply the Sobel edge detection operator. Compute horizontal gradient Gx and vertical gradient Gy using 3x3 Sobel kernels: Gx=[[-1,0,1],[-2,0,2],[-1,0,1]], Gy=[[-1,-2,-1],[0,0,0],[1,2,1]]. For each pixel, compute magnitude = Math.floor(Math.sqrt(Gx^2 + Gy^2)). Clamp to [0,255]. Border pixels = 0.",
+      "Level 19-impossible-. Given an m x n grayscale image matrix, apply the Sobel edge detection operator. Compute horizontal gradient Gx and vertical gradient Gy using 3x3 Sobel kernels: Gx=[[-1,0,1],[-2,0,2],[-1,0,1]], Gy=[[-1,-2,-1],[0,0,0],[1,2,1]]. For each pixel, compute magnitude = floor(sqrt(Gx^2 + Gy^2)). Clamp to [0,255]. Border pixels = 0.",
     examples: [
       "edgeDetect([[0,0,0],[0,255,0],[0,0,0]]) => [[0,0,0],[0,360,0],[0,0,0]] (clamped to 255)",
     ],
