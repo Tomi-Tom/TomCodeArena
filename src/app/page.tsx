@@ -39,13 +39,13 @@ export default function Home() {
   const [challenges] = useState<Challenge[]>(getChallenges());
   const [score, setScore] = useState(0);
   const [tierFilter, setTierFilter] = useState<"all" | TierName>("all");
+  const [selectedThemes, setSelectedThemes] = useState<Set<string>>(new Set());
+  const [selectedLangs, setSelectedLangs] = useState<Set<string>>(new Set());
   const [bests, setBests] = useState<Record<string, number | null>>({});
   const [mounted, setMounted] = useState(false);
   const [streak, setStreak] = useState({ current: 0, best: 0, lastDate: "" });
   const [recommendedId, setRecommendedId] = useState<string>("fizzbuzz");
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
 
   useEffect(() => {
     setMounted(true);
@@ -62,24 +62,21 @@ export default function Home() {
     if (next) setRecommendedId(next.id);
   }, [challenges]);
 
-  // Track which category section is visible
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveCategory(entry.target.getAttribute("data-category"));
-          }
-        }
-      },
-      { rootMargin: "-80px 0px -60% 0px", threshold: 0 }
-    );
-    const refs = sectionRefs.current;
-    for (const el of Object.values(refs)) {
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
-  }, [tierFilter]);
+  const toggleTheme = useCallback((cat: string) => {
+    setSelectedThemes((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) next.delete(cat); else next.add(cat);
+      return next;
+    });
+  }, []);
+
+  const toggleLang = useCallback((cat: string) => {
+    setSelectedLangs((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) next.delete(cat); else next.add(cat);
+      return next;
+    });
+  }, []);
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLAnchorElement>, index: number) => {
     const card = cardRefs.current[index];
@@ -104,35 +101,44 @@ export default function Home() {
     card.style.setProperty("--holo-ry", "0deg");
   }, []);
 
-  const scrollToCategory = useCallback((category: string) => {
-    const el = sectionRefs.current[category];
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, []);
-
-  const filtered = useMemo(() => {
+  // Apply tier filter
+  const tierFiltered = useMemo(() => {
     let result = challenges;
     if (tierFilter !== "all") {
       result = result.filter((c) => getDifficultyInfo(c.difficulty).tier === tierFilter);
     }
-    result = [...result].sort((a, b) => getDifficultyInfo(a.difficulty).level - getDifficultyInfo(b.difficulty).level);
-    return result;
+    return [...result].sort((a, b) => getDifficultyInfo(a.difficulty).level - getDifficultyInfo(b.difficulty).level);
   }, [challenges, tierFilter]);
 
-  const groupedByCategory = useMemo(() => {
+  // Group all by category
+  const allGrouped = useMemo(() => {
     const groups: Record<string, Challenge[]> = {};
-    for (const c of filtered) {
+    for (const c of tierFiltered) {
       if (!groups[c.category]) groups[c.category] = [];
       groups[c.category].push(c);
     }
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
-  }, [filtered]);
+  }, [tierFiltered]);
 
-  const themeCategories = useMemo(() => groupedByCategory.filter(([cat]) => !LANGUAGE_CATEGORIES.has(cat)), [groupedByCategory]);
-  const languageCategories = useMemo(() => groupedByCategory.filter(([cat]) => LANGUAGE_CATEGORIES.has(cat)), [groupedByCategory]);
+  const allThemes = useMemo(() => allGrouped.filter(([cat]) => !LANGUAGE_CATEGORIES.has(cat)), [allGrouped]);
+  const allLangs = useMemo(() => allGrouped.filter(([cat]) => LANGUAGE_CATEGORIES.has(cat)), [allGrouped]);
 
+  // Filtered view based on checkbox selection
+  const visibleThemes = useMemo(() => {
+    if (selectedThemes.size === 0) return allThemes;
+    return allThemes.filter(([cat]) => selectedThemes.has(cat));
+  }, [allThemes, selectedThemes]);
+
+  const visibleLangs = useMemo(() => {
+    if (selectedLangs.size === 0) return allLangs;
+    return allLangs.filter(([cat]) => selectedLangs.has(cat));
+  }, [allLangs, selectedLangs]);
+
+  const totalVisible = visibleThemes.reduce((s, [, c]) => s + c.length, 0) + visibleLangs.reduce((s, [, c]) => s + c.length, 0);
   const solved = Object.values(bests).filter((v) => v !== null).length;
+
+  // Flat list for card refs indexing
+  const allVisibleChallenges = useMemo(() => [...visibleThemes, ...visibleLangs].flatMap(([, cs]) => cs), [visibleThemes, visibleLangs]);
 
   return (
     <div className="flex flex-col min-h-full">
@@ -174,7 +180,6 @@ export default function Home() {
       {/* Hero */}
       <section className="flex flex-col items-center justify-center py-16 sm:py-24 px-6 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.04)_0%,transparent_60%)] pointer-events-none" />
-
         <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-center mb-5 animate-slide-in relative z-10" style={{ letterSpacing: "-0.03em", lineHeight: "0.95" }}>
           Compete. Code. <span className="shimmer-text">Conquer.</span>
         </h1>
@@ -209,9 +214,7 @@ export default function Home() {
               {streak.current > 0 ? (
                 <StreakFlame count={streak.current} />
               ) : (
-                <>
-                  <span className="text-arena-yellow font-bold text-lg tabular-nums">0</span> streak
-                </>
+                <><span className="text-arena-yellow font-bold text-lg tabular-nums">0</span> streak</>
               )}
             </div>
             {streak.best > 0 && (
@@ -237,14 +240,9 @@ export default function Home() {
               const pct = total > 0 ? Math.round((done / total) * 100) : 0;
               return (
                 <div key={tier} className="flex flex-col items-center gap-1">
-                  <span className={`font-display text-[0.6rem] font-semibold uppercase ${colors.text}`} style={{ letterSpacing: "0.15em" }}>
-                    {tier}
-                  </span>
+                  <span className={`font-display text-[0.6rem] font-semibold uppercase ${colors.text}`} style={{ letterSpacing: "0.15em" }}>{tier}</span>
                   <div className="w-16 sm:w-20 h-1 bg-arena-dark overflow-hidden border border-arena-border">
-                    <div
-                      className={`h-full transition-all duration-700 ${colors.bar}`}
-                      style={{ width: `${pct}%` }}
-                    />
+                    <div className={`h-full transition-all duration-700 ${colors.bar}`} style={{ width: `${pct}%` }} />
                   </div>
                   <span className="text-xs text-arena-muted tabular-nums">{done}/{total}</span>
                 </div>
@@ -291,132 +289,142 @@ export default function Home() {
             })}
           </div>
         </div>
-
         <div className="text-xs text-arena-muted">
-          {filtered.length} challenges in {groupedByCategory.length} categories
+          {totalVisible} challenges
+          {(selectedThemes.size > 0 || selectedLangs.size > 0) && (
+            <button onClick={() => { setSelectedThemes(new Set()); setSelectedLangs(new Set()); }} className="ml-2 text-arena-green hover:underline">
+              Clear filters
+            </button>
+          )}
         </div>
       </div>
 
       {/* Main layout: sidebar + grid */}
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pb-8 flex-1 flex gap-6">
-        {/* Category sidebar — desktop */}
+        {/* Sidebar — desktop */}
         <nav className="hidden lg:block w-48 shrink-0">
-          <div className="sticky top-20 space-y-5 max-h-[calc(100vh-120px)] overflow-y-auto pr-1">
-            {themeCategories.length > 0 && (
-              <div>
-                <div className="font-display text-[0.6rem] text-arena-muted mb-2 font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Themes</div>
-                <div className="space-y-0.5">
-                  {themeCategories.map(([category, cats]) => {
-                    const isActive = activeCategory === category;
-                    const solvedCount = mounted ? cats.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
-                    return (
-                      <button
-                        key={category}
-                        onClick={() => scrollToCategory(category)}
-                        className={`w-full text-left px-3 py-1.5 text-xs transition-all flex items-center justify-between gap-2 ${
-                          isActive
-                            ? "text-arena-green border-l border-arena-green bg-gold-ghost"
-                            : "text-arena-muted hover:text-foreground border-l border-transparent hover:border-arena-border"
+          <div className="sticky top-20 space-y-6 max-h-[calc(100vh-120px)] overflow-y-auto pr-1">
+            {/* Categories (themes) */}
+            <div>
+              <div className="font-display text-[0.6rem] text-arena-muted mb-2 font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Categories</div>
+              <div className="space-y-0.5">
+                {allThemes.map(([category, cats]) => {
+                  const checked = selectedThemes.has(category);
+                  const solvedCount = mounted ? cats.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
+                  return (
+                    <label
+                      key={category}
+                      className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs transition-all cursor-pointer ${
+                        checked
+                          ? "text-arena-green bg-gold-ghost"
+                          : "text-arena-muted hover:text-foreground"
+                      }`}
+                    >
+                      <span
+                        className={`w-3 h-3 shrink-0 border flex items-center justify-center transition-all ${
+                          checked ? "border-arena-green bg-arena-green" : "border-arena-border"
                         }`}
+                        style={{ borderRadius: "2px" }}
                       >
-                        <span className="truncate">{category}</span>
-                        <span className="tabular-nums shrink-0 opacity-50">{solvedCount > 0 ? `${solvedCount}/` : ""}{cats.length}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                        {checked && (
+                          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#030303" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        )}
+                      </span>
+                      <input type="checkbox" checked={checked} onChange={() => toggleTheme(category)} className="sr-only" />
+                      <span className="truncate flex-1">{category}</span>
+                      <span className="tabular-nums shrink-0 opacity-50">{solvedCount > 0 ? `${solvedCount}/` : ""}{cats.length}</span>
+                    </label>
+                  );
+                })}
               </div>
-            )}
-            {languageCategories.length > 0 && (
-              <div>
-                <div className="font-display text-[0.6rem] text-arena-muted mb-2 font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Languages</div>
-                <div className="space-y-0.5">
-                  {languageCategories.map(([category, cats]) => {
-                    const isActive = activeCategory === category;
-                    const solvedCount = mounted ? cats.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
-                    return (
-                      <button
-                        key={category}
-                        onClick={() => scrollToCategory(category)}
-                        className={`w-full text-left px-3 py-1.5 text-xs transition-all flex items-center justify-between gap-2 ${
-                          isActive
-                            ? "text-arena-green border-l border-arena-green bg-gold-ghost"
-                            : "text-arena-muted hover:text-foreground border-l border-transparent hover:border-arena-border"
+            </div>
+            {/* Languages */}
+            <div>
+              <div className="font-display text-[0.6rem] text-arena-muted mb-2 font-semibold uppercase" style={{ letterSpacing: "0.2em" }}>Languages</div>
+              <div className="space-y-0.5">
+                {allLangs.map(([category, cats]) => {
+                  const checked = selectedLangs.has(category);
+                  const solvedCount = mounted ? cats.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
+                  return (
+                    <label
+                      key={category}
+                      className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs transition-all cursor-pointer ${
+                        checked
+                          ? "text-arena-green bg-gold-ghost"
+                          : "text-arena-muted hover:text-foreground"
+                      }`}
+                    >
+                      <span
+                        className={`w-3 h-3 shrink-0 border flex items-center justify-center transition-all ${
+                          checked ? "border-arena-green bg-arena-green" : "border-arena-border"
                         }`}
+                        style={{ borderRadius: "2px" }}
                       >
-                        <span className="truncate">{category}</span>
-                        <span className="tabular-nums shrink-0 opacity-50">{solvedCount > 0 ? `${solvedCount}/` : ""}{cats.length}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                        {checked && (
+                          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#030303" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        )}
+                      </span>
+                      <input type="checkbox" checked={checked} onChange={() => toggleLang(category)} className="sr-only" />
+                      <span className="truncate flex-1">{category}</span>
+                      <span className="tabular-nums shrink-0 opacity-50">{solvedCount > 0 ? `${solvedCount}/` : ""}{cats.length}</span>
+                    </label>
+                  );
+                })}
               </div>
-            )}
+            </div>
           </div>
         </nav>
 
-        {/* Category nav — mobile (horizontal scroll) */}
+        {/* Mobile filter pills */}
         <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-arena-border glass">
           <div className="flex overflow-x-auto py-2 px-3 gap-1">
-            {themeCategories.length > 0 && (
-              <>
-                <span className="font-display shrink-0 px-2 py-1.5 text-[0.55rem] text-arena-muted uppercase" style={{ letterSpacing: "0.1em" }}>Themes</span>
-                {themeCategories.map(([category]) => {
-                  const isActive = activeCategory === category;
-                  return (
-                    <button
-                      key={category}
-                      onClick={() => scrollToCategory(category)}
-                      className={`font-display shrink-0 px-3 py-1.5 text-[0.6rem] uppercase transition-all whitespace-nowrap ${
-                        isActive
-                          ? "text-arena-green border-b border-arena-green"
-                          : "text-arena-muted border-b border-transparent"
-                      }`}
-                      style={{ letterSpacing: "0.1em" }}
-                    >
-                      {category}
-                    </button>
-                  );
-                })}
-              </>
-            )}
-            {languageCategories.length > 0 && (
-              <>
-                <span className="shrink-0 w-px h-5 bg-arena-border self-center mx-1" />
-                <span className="font-display shrink-0 px-2 py-1.5 text-[0.55rem] text-arena-muted uppercase" style={{ letterSpacing: "0.1em" }}>Lang</span>
-                {languageCategories.map(([category]) => {
-                  const isActive = activeCategory === category;
-                  return (
-                    <button
-                      key={category}
-                      onClick={() => scrollToCategory(category)}
-                      className={`font-display shrink-0 px-3 py-1.5 text-[0.6rem] uppercase transition-all whitespace-nowrap ${
-                        isActive
-                          ? "text-arena-green border-b border-arena-green"
-                          : "text-arena-muted border-b border-transparent"
-                      }`}
-                      style={{ letterSpacing: "0.1em" }}
-                    >
-                      {category}
-                    </button>
-                  );
-                })}
-              </>
-            )}
+            <span className="font-display shrink-0 px-2 py-1.5 text-[0.55rem] text-arena-muted uppercase" style={{ letterSpacing: "0.1em" }}>Cat</span>
+            {allThemes.map(([category]) => {
+              const active = selectedThemes.has(category);
+              return (
+                <button
+                  key={category}
+                  onClick={() => toggleTheme(category)}
+                  className={`font-display shrink-0 px-3 py-1.5 text-[0.6rem] uppercase transition-all whitespace-nowrap ${
+                    active
+                      ? "text-arena-green border-b border-arena-green"
+                      : "text-arena-muted border-b border-transparent"
+                  }`}
+                  style={{ letterSpacing: "0.1em" }}
+                >
+                  {category}
+                </button>
+              );
+            })}
+            <span className="shrink-0 w-px h-5 bg-arena-border self-center mx-1" />
+            <span className="font-display shrink-0 px-2 py-1.5 text-[0.55rem] text-arena-muted uppercase" style={{ letterSpacing: "0.1em" }}>Lang</span>
+            {allLangs.map(([category]) => {
+              const active = selectedLangs.has(category);
+              return (
+                <button
+                  key={category}
+                  onClick={() => toggleLang(category)}
+                  className={`font-display shrink-0 px-3 py-1.5 text-[0.6rem] uppercase transition-all whitespace-nowrap ${
+                    active
+                      ? "text-arena-green border-b border-arena-green"
+                      : "text-arena-muted border-b border-transparent"
+                  }`}
+                  style={{ letterSpacing: "0.1em" }}
+                >
+                  {category}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Challenge Grid */}
         <div className="flex-1 min-w-0 space-y-10 lg:pb-0 pb-14">
-          {groupedByCategory.map(([category, categoryChallenges]) => {
+          {/* Themes sections */}
+          {visibleThemes.map(([category, categoryChallenges]) => {
             const solvedCount = mounted ? categoryChallenges.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
             return (
-              <section
-                key={category}
-                data-category={category}
-                ref={(el) => { sectionRefs.current[category] = el; }}
-                style={{ scrollMarginTop: "80px" }}
-              >
+              <section key={category}>
                 <div className="flex items-center gap-3 mb-4">
                   <h2 className="font-display text-base font-semibold text-foreground" style={{ letterSpacing: "-0.02em" }}>{category}</h2>
                   <span className="font-display text-[0.6rem] text-arena-muted px-2 py-0.5 bg-gold-ghost border border-arena-border" style={{ borderRadius: "2px" }}>
@@ -432,7 +440,7 @@ export default function Home() {
                     const isSolved = mounted && bests[c.id] !== null && bests[c.id] !== undefined;
                     const info = getDifficultyInfo(c.difficulty);
                     const colors = TIER_COLORS[info.tier];
-                    const cardIndex = filtered.indexOf(c);
+                    const cardIndex = allVisibleChallenges.indexOf(c);
                     return (
                       <Link
                         key={c.id}
@@ -441,9 +449,7 @@ export default function Home() {
                         onMouseMove={(e) => handleMouseMove(e, cardIndex)}
                         onMouseLeave={(e) => handleMouseLeave(e, cardIndex)}
                         className={`animate-slide-in holo-card group block border p-5 transition-all duration-200 ${
-                          isSolved
-                            ? "border-gold-dim/20 bg-arena-card"
-                            : "border-arena-border bg-arena-card"
+                          isSolved ? "border-gold-dim/20 bg-arena-card" : "border-arena-border bg-arena-card"
                         }`}
                         style={{ borderRadius: "2px", animationDelay: `${i * 50}ms` }}
                       >
@@ -456,29 +462,20 @@ export default function Home() {
                               {c.title}
                             </h3>
                           </div>
-                          <span
-                            className={`font-display text-[0.65rem] font-bold px-2 py-0.5 border shrink-0 ml-2 ${colors.bg} ${colors.border} ${colors.text}`}
-                            style={{ borderRadius: "2px" }}
-                          >
+                          <span className={`font-display text-[0.65rem] font-bold px-2 py-0.5 border shrink-0 ml-2 ${colors.bg} ${colors.border} ${colors.text}`} style={{ borderRadius: "2px" }}>
                             Lv.{info.level}
                           </span>
                         </div>
-                        <p className="text-sm text-arena-muted mb-3 line-clamp-2 relative z-10">
-                          {c.description}
-                        </p>
+                        <p className="text-sm text-arena-muted mb-3 line-clamp-2 relative z-10">{c.description}</p>
                         <div className="flex items-center gap-2 mb-3 relative z-10">
                           <span className={`text-xs ${colors.text}`}>{info.tier}</span>
                         </div>
                         <div className="flex items-center justify-between text-xs text-arena-muted relative z-10">
                           <span>{c.testCases.length} test cases</span>
                           {isSolved ? (
-                            <span className="text-arena-green flex items-center gap-1">
-                              Best: {bests[c.id]}s
-                            </span>
+                            <span className="text-arena-green flex items-center gap-1">Best: {bests[c.id]}s</span>
                           ) : (
-                            <span className="text-arena-muted/50 group-hover:text-arena-green/50 transition-colors">
-                              Not solved
-                            </span>
+                            <span className="text-arena-muted/50 group-hover:text-arena-green/50 transition-colors">Not solved</span>
                           )}
                         </div>
                       </Link>
@@ -488,14 +485,90 @@ export default function Home() {
               </section>
             );
           })}
-          {filtered.length === 0 && (
+
+          {/* Separator between themes and languages */}
+          {visibleThemes.length > 0 && visibleLangs.length > 0 && (
+            <div className="flex items-center gap-4 py-4">
+              <div className="flex-1 h-px bg-arena-border" />
+              <span className="font-display text-[0.6rem] text-arena-muted uppercase" style={{ letterSpacing: "0.2em" }}>Languages</span>
+              <div className="flex-1 h-px bg-arena-border" />
+            </div>
+          )}
+
+          {/* Language sections */}
+          {visibleLangs.map(([category, categoryChallenges]) => {
+            const solvedCount = mounted ? categoryChallenges.filter((ch) => bests[ch.id] !== null && bests[ch.id] !== undefined).length : 0;
+            return (
+              <section key={category}>
+                <div className="flex items-center gap-3 mb-4">
+                  <h2 className="font-display text-base font-semibold text-foreground" style={{ letterSpacing: "-0.02em" }}>{category}</h2>
+                  <span className="font-display text-[0.6rem] text-arena-muted px-2 py-0.5 bg-gold-ghost border border-arena-border" style={{ borderRadius: "2px" }}>
+                    {categoryChallenges.length}
+                  </span>
+                  {mounted && solvedCount > 0 && (
+                    <span className="text-xs text-arena-green">{solvedCount}/{categoryChallenges.length} solved</span>
+                  )}
+                  <div className="flex-1 h-px bg-arena-border" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {categoryChallenges.map((c, i) => {
+                    const isSolved = mounted && bests[c.id] !== null && bests[c.id] !== undefined;
+                    const info = getDifficultyInfo(c.difficulty);
+                    const colors = TIER_COLORS[info.tier];
+                    const cardIndex = allVisibleChallenges.indexOf(c);
+                    return (
+                      <Link
+                        key={c.id}
+                        ref={(el) => { cardRefs.current[cardIndex] = el; }}
+                        href={`/challenge/${c.id}`}
+                        onMouseMove={(e) => handleMouseMove(e, cardIndex)}
+                        onMouseLeave={(e) => handleMouseLeave(e, cardIndex)}
+                        className={`animate-slide-in holo-card group block border p-5 transition-all duration-200 ${
+                          isSolved ? "border-gold-dim/20 bg-arena-card" : "border-arena-border bg-arena-card"
+                        }`}
+                        style={{ borderRadius: "2px", animationDelay: `${i * 50}ms` }}
+                      >
+                        <div className="flex items-start justify-between mb-3 relative z-10">
+                          <div className="flex items-center gap-2 min-w-0">
+                            {isSolved && (
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-arena-green shrink-0 animate-glow-pulse"><polyline points="20 6 9 17 4 12"/></svg>
+                            )}
+                            <h3 className="font-display font-semibold text-base group-hover:text-arena-green transition-colors truncate" style={{ letterSpacing: "-0.02em" }}>
+                              {c.title}
+                            </h3>
+                          </div>
+                          <span className={`font-display text-[0.65rem] font-bold px-2 py-0.5 border shrink-0 ml-2 ${colors.bg} ${colors.border} ${colors.text}`} style={{ borderRadius: "2px" }}>
+                            Lv.{info.level}
+                          </span>
+                        </div>
+                        <p className="text-sm text-arena-muted mb-3 line-clamp-2 relative z-10">{c.description}</p>
+                        <div className="flex items-center gap-2 mb-3 relative z-10">
+                          <span className={`text-xs ${colors.text}`}>{info.tier}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-arena-muted relative z-10">
+                          <span>{c.testCases.length} test cases</span>
+                          {isSolved ? (
+                            <span className="text-arena-green flex items-center gap-1">Best: {bests[c.id]}s</span>
+                          ) : (
+                            <span className="text-arena-muted/50 group-hover:text-arena-green/50 transition-colors">Not solved</span>
+                          )}
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+
+          {totalVisible === 0 && (
             <div className="text-center py-16 text-arena-muted">
-              <p className="text-lg mb-2">No challenges match this filter</p>
+              <p className="text-lg mb-2">No challenges match these filters</p>
               <button
-                onClick={() => setTierFilter("all")}
+                onClick={() => { setTierFilter("all"); setSelectedThemes(new Set()); setSelectedLangs(new Set()); }}
                 className="text-arena-green hover:underline text-sm"
               >
-                Show all challenges
+                Clear all filters
               </button>
             </div>
           )}
