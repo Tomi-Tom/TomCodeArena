@@ -258,6 +258,7 @@ export default function ChallengePage() {
   const [expandedTest, setExpandedTest] = useState<number | null>(null);
   const [showVictoryOverlay, setShowVictoryOverlay] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const [cursorInfo, setCursorInfo] = useState({ line: 1, col: 1 });
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const opponentRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -266,6 +267,16 @@ export default function ChallengePage() {
   const highlightRef = useRef<HTMLPreElement>(null);
 
   const currentLang: Language = getLanguage(languageId) || LANGUAGES[0];
+
+  const updateCursorInfo = useCallback(() => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const pos = ta.selectionStart;
+    const before = ta.value.substring(0, pos);
+    const line = (before.match(/\n/g) || []).length + 1;
+    const col = pos - before.lastIndexOf("\n");
+    setCursorInfo({ line, col });
+  }, []);
 
   // Sync scroll between textarea and highlight overlay
   const handleScroll = useCallback(() => {
@@ -432,38 +443,181 @@ export default function ChallengePage() {
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (e.key === "Tab") {
-        e.preventDefault();
-        const target = e.currentTarget;
-        const start = target.selectionStart;
-        const end = target.selectionEnd;
-        const newCode = code.substring(0, start) + "  " + code.substring(end);
-        setCode(newCode);
-        setTimeout(() => {
-          target.selectionStart = target.selectionEnd = start + 2;
-        }, 0);
-      }
-      // Auto-close brackets
-      const pairs: Record<string, string> = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`" };
-      if (pairs[e.key]) {
-        const target = e.currentTarget;
-        const start = target.selectionStart;
-        const end = target.selectionEnd;
-        if (start === end) {
-          e.preventDefault();
-          const newCode = code.substring(0, start) + e.key + pairs[e.key] + code.substring(end);
-          setCode(newCode);
-          setTimeout(() => {
-            target.selectionStart = target.selectionEnd = start + 1;
-          }, 0);
-        }
-      }
+      const target = e.currentTarget;
+      const start = target.selectionStart;
+      const end = target.selectionEnd;
+      const hasSelection = start !== end;
+
+      // Cmd/Ctrl+Enter → run
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
         handleRun();
+        return;
+      }
+
+      // Cmd/Ctrl+D → duplicate line
+      if ((e.metaKey || e.ctrlKey) && e.key === "d") {
+        e.preventDefault();
+        const lineStart = code.lastIndexOf("\n", start - 1) + 1;
+        const lineEnd = code.indexOf("\n", start);
+        const line = code.substring(lineStart, lineEnd === -1 ? code.length : lineEnd);
+        const insertPos = lineEnd === -1 ? code.length : lineEnd;
+        const newCode = code.substring(0, insertPos) + "\n" + line + code.substring(insertPos);
+        setCode(newCode);
+        setTimeout(() => {
+          const newPos = start + line.length + 1;
+          target.selectionStart = target.selectionEnd = newPos;
+        }, 0);
+        return;
+      }
+
+      // Cmd/Ctrl+/ → toggle comment
+      if ((e.metaKey || e.ctrlKey) && e.key === "/") {
+        e.preventDefault();
+        const prefix = currentLang.commentPrefix + " ";
+        const lineStart = code.lastIndexOf("\n", start - 1) + 1;
+        const lineEnd = code.indexOf("\n", start);
+        const line = code.substring(lineStart, lineEnd === -1 ? code.length : lineEnd);
+        let newCode: string;
+        let cursorDelta: number;
+        if (line.trimStart().startsWith(currentLang.commentPrefix)) {
+          // Uncomment
+          const idx = line.indexOf(currentLang.commentPrefix);
+          const removeLen = line[idx + currentLang.commentPrefix.length] === " " ? prefix.length : currentLang.commentPrefix.length;
+          newCode = code.substring(0, lineStart + idx) + line.substring(idx + removeLen) + code.substring(lineEnd === -1 ? code.length : lineEnd);
+          cursorDelta = -removeLen;
+        } else {
+          // Comment
+          const indent = line.match(/^(\s*)/)?.[1] || "";
+          newCode = code.substring(0, lineStart) + indent + prefix + line.substring(indent.length) + code.substring(lineEnd === -1 ? code.length : lineEnd);
+          cursorDelta = prefix.length;
+        }
+        setCode(newCode);
+        setTimeout(() => {
+          target.selectionStart = target.selectionEnd = Math.max(lineStart, start + cursorDelta);
+        }, 0);
+        return;
+      }
+
+      // Tab / Shift+Tab → indent/dedent (supports selection)
+      if (e.key === "Tab") {
+        e.preventDefault();
+        if (hasSelection) {
+          // Multi-line indent/dedent
+          const lineStart = code.lastIndexOf("\n", start - 1) + 1;
+          const selectedText = code.substring(lineStart, end);
+          const lines = selectedText.split("\n");
+          let modified: string[];
+          if (e.shiftKey) {
+            modified = lines.map((l) => l.startsWith("  ") ? l.substring(2) : l.startsWith("\t") ? l.substring(1) : l);
+          } else {
+            modified = lines.map((l) => "  " + l);
+          }
+          const joined = modified.join("\n");
+          const newCode = code.substring(0, lineStart) + joined + code.substring(end);
+          setCode(newCode);
+          setTimeout(() => {
+            target.selectionStart = lineStart;
+            target.selectionEnd = lineStart + joined.length;
+          }, 0);
+        } else if (e.shiftKey) {
+          // Dedent current line
+          const lineStart = code.lastIndexOf("\n", start - 1) + 1;
+          const lineText = code.substring(lineStart);
+          if (lineText.startsWith("  ")) {
+            const newCode = code.substring(0, lineStart) + lineText.substring(2);
+            setCode(newCode);
+            setTimeout(() => { target.selectionStart = target.selectionEnd = Math.max(lineStart, start - 2); }, 0);
+          }
+        } else {
+          const newCode = code.substring(0, start) + "  " + code.substring(end);
+          setCode(newCode);
+          setTimeout(() => { target.selectionStart = target.selectionEnd = start + 2; }, 0);
+        }
+        return;
+      }
+
+      // Enter → auto-indent
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const lineStart = code.lastIndexOf("\n", start - 1) + 1;
+        const currentLine = code.substring(lineStart, start);
+        const indent = currentLine.match(/^(\s*)/)?.[1] || "";
+        const charBefore = code[start - 1];
+        const charAfter = code[start];
+        const openers: Record<string, string> = { "{": "}", "(": ")", "[": "]" };
+
+        if (charBefore && openers[charBefore] && charAfter === openers[charBefore]) {
+          // Cursor between brackets: expand with extra indent
+          const newCode = code.substring(0, start) + "\n" + indent + "  " + "\n" + indent + code.substring(end);
+          setCode(newCode);
+          setTimeout(() => {
+            const pos = start + 1 + indent.length + 2;
+            target.selectionStart = target.selectionEnd = pos;
+          }, 0);
+        } else {
+          // Extra indent after opener at end of line
+          const trimmed = currentLine.trimEnd();
+          const lastChar = trimmed[trimmed.length - 1];
+          const extraIndent = lastChar && "{([".includes(lastChar) ? "  " : "";
+          const newCode = code.substring(0, start) + "\n" + indent + extraIndent + code.substring(end);
+          setCode(newCode);
+          setTimeout(() => {
+            target.selectionStart = target.selectionEnd = start + 1 + indent.length + extraIndent.length;
+          }, 0);
+        }
+        return;
+      }
+
+      // Backspace → smart dedent (remove 2 spaces if at indent boundary)
+      if (e.key === "Backspace" && !hasSelection) {
+        const lineStart = code.lastIndexOf("\n", start - 1) + 1;
+        const beforeCursor = code.substring(lineStart, start);
+        if (beforeCursor.length >= 2 && beforeCursor.length % 2 === 0 && /^\s+$/.test(beforeCursor)) {
+          e.preventDefault();
+          const newCode = code.substring(0, start - 2) + code.substring(start);
+          setCode(newCode);
+          setTimeout(() => { target.selectionStart = target.selectionEnd = start - 2; }, 0);
+          return;
+        }
+        // Skip over closing bracket/quote if it's the auto-inserted pair
+        const charBefore = code[start - 1];
+        const charAfter = code[start];
+        const closers: Record<string, string> = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`" };
+        if (charBefore && closers[charBefore] === charAfter) {
+          e.preventDefault();
+          const newCode = code.substring(0, start - 1) + code.substring(start + 1);
+          setCode(newCode);
+          setTimeout(() => { target.selectionStart = target.selectionEnd = start - 1; }, 0);
+          return;
+        }
+      }
+
+      // Auto-close brackets and quotes
+      const pairs: Record<string, string> = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`" };
+      if (pairs[e.key] && !hasSelection) {
+        // Skip over closing char if typing the same closer
+        if (code[start] === e.key && (e.key === '"' || e.key === "'" || e.key === "`" || e.key === ")" || e.key === "]" || e.key === "}")) {
+          e.preventDefault();
+          setTimeout(() => { target.selectionStart = target.selectionEnd = start + 1; }, 0);
+          return;
+        }
+        e.preventDefault();
+        const newCode = code.substring(0, start) + e.key + pairs[e.key] + code.substring(end);
+        setCode(newCode);
+        setTimeout(() => { target.selectionStart = target.selectionEnd = start + 1; }, 0);
+        return;
+      }
+
+      // Skip over closing bracket/quote when typing it
+      const closingChars = new Set([")", "]", "}"]);
+      if (closingChars.has(e.key) && code[start] === e.key) {
+        e.preventDefault();
+        setTimeout(() => { target.selectionStart = target.selectionEnd = start + 1; }, 0);
+        return;
       }
     },
-    [code, handleRun]
+    [code, handleRun, currentLang]
   );
 
   if (!challenge) {
@@ -838,13 +992,28 @@ export default function ChallengePage() {
                 <textarea
                   ref={textareaRef}
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={(e) => { setCode(e.target.value); setTimeout(updateCursorInfo, 0); }}
                   onKeyDown={handleKeyDown}
+                  onKeyUp={updateCursorInfo}
+                  onClick={updateCursorInfo}
                   onScroll={handleScroll}
                   spellCheck={false}
                   className="absolute inset-0 w-full h-full bg-transparent text-transparent caret-arena-green p-4 font-mono text-sm leading-6 resize-none focus:outline-none border-none selection:bg-arena-green/20"
                   style={{ tabSize: 2, caretColor: "var(--color-arena-green)" }}
                 />
+              </div>
+            </div>
+            {/* Editor status bar */}
+            <div className="flex items-center justify-between px-4 py-1 bg-arena-dark border-t border-arena-border/50 text-[0.6rem] text-arena-muted font-display" style={{ letterSpacing: "0.05em" }}>
+              <div className="flex items-center gap-3">
+                <span>Ln {cursorInfo.line}, Col {cursorInfo.col}</span>
+                <span className="opacity-40">|</span>
+                <span>{code.split("\n").length} lines</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="hidden sm:inline opacity-50">Tab = 2 spaces</span>
+                <span className="hidden sm:inline opacity-40">|</span>
+                <span className="hidden sm:inline opacity-50">{navigator?.platform?.includes("Mac") ? "⌘" : "Ctrl"}+/ comment</span>
               </div>
             </div>
           </div>
